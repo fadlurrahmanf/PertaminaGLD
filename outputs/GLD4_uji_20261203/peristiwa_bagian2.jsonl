@@ -1,0 +1,3 @@
+{"waktu_utc": "2026-12-02T21:42:56.270+00:00", "kind": "mulai", "detail": {"study": true, "interval": 0.5, "outside_mode": "study"}}
+{"waktu_utc": "2026-12-02T21:42:56.272+00:00", "kind": "lanjutan_tanpa_perintah_power", "detail": {"expected_power": true}}
+{"waktu_utc": "2026-12-02T23:48:17.532+00:00", "kind": "akhir", "detail": {"state": "dihentikan", "message": "Rekaman dihentikan oleh pengguna.", "phase": "satu_jam"}}

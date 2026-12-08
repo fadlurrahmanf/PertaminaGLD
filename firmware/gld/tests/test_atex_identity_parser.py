@@ -41,7 +41,7 @@ int main() {
  // output API, so accidentally restoring secret echo fails compilation.
  Serial.feed("GET_INFX\bO\n"); assert(parseSerialCommand(c) && c.type==GldSerialCommandType::GetInfo);
  Serial.feed("SET_MODE dataset\n"); assert(parseSerialCommand(c) && c.type==GldSerialCommandType::SetMode && c.mode==GldMode::DATASET);
-#if PGL_GLD_BOARD_PROFILE_GLD_ATEX && PGL_GLD_DATASET_WORKFLOW
+#if PGL_GLD_BOARD_PROFILE_GLD_ATEX && (PGL_GLD_DATASET_WORKFLOW || PGL_GLD_24V_CYCLE_CANDIDATE)
  Serial.feed(prefix+json.substr(0,20)); assert(!parseSerialCommand(c));
  Serial.feed(json.substr(20)+"\n"); assert(parseSerialCommand(c) && c.type==GldSerialCommandType::GetAtexIdentityJson && std::string(c.payload)==json);
  Serial0.feed(prefix+json+"\n"); assert(parseSerialCommand(c) && c.type==GldSerialCommandType::GetAtexIdentityJson);
@@ -73,9 +73,9 @@ class ParserTests(unittest.TestCase):
    (d/'parser.cpp').write_text(compat(SRC.read_text(encoding='utf-8')))
    harness=HARNESS.replace('namespace pgl::gld { GldMode gldModeFromString(const char*) { return GldMode::DATASET; } }', 'namespace pgl { namespace gld { GldMode gldModeFromString(const char*) { return GldMode::DATASET; } } }')
    (d/'main.cpp').write_text(harness)
-   for a,w in [(1,1),(0,1),(1,0)]:
-    exe=d/f't{a}{w}.exe'
-    cmd=[CXX,'-std=c++17','-static','-ffunction-sections','-fdata-sections','-Wl,--gc-sections',f'-DPGL_GLD_BOARD_PROFILE_GLD_ATEX={a}',f'-DPGL_GLD_DATASET_WORKFLOW={w}','-DARDUINO_ARCH_ESP32=1',f'-I{d}',f'-I{INC}',f'-I{SHARED}',str(d/'parser.cpp'),str(d/'main.cpp'),'-o',str(exe)]
+   for a,w,c in [(1,1,0),(0,1,0),(1,0,0),(1,0,1),(0,0,1)]:
+    exe=d/f't{a}{w}{c}.exe'
+    cmd=[CXX,'-std=c++17','-static','-ffunction-sections','-fdata-sections','-Wl,--gc-sections',f'-DPGL_GLD_BOARD_PROFILE_GLD_ATEX={a}',f'-DPGL_GLD_DATASET_WORKFLOW={w}',f'-DPGL_GLD_24V_CYCLE_CANDIDATE={c}','-DARDUINO_ARCH_ESP32=1',f'-I{d}',f'-I{INC}',f'-I{SHARED}',str(d/'parser.cpp'),str(d/'main.cpp'),'-o',str(exe)]
     env=dict(os.environ); env['PATH']=str(Path(CXX).parent)+os.pathsep+env['PATH']
     subprocess.run(cmd,check=True,env=env); subprocess.run([str(exe)],check=True,env=env)
 

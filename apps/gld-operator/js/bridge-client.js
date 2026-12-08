@@ -10,7 +10,8 @@ import { setDatasetState, handleDatasetMqttEvent, renderDatasetSession } from ".
 
 const DEFAULT_BRIDGE_ORIGIN = "http://127.0.0.1:5174";
 let bridgeToken = "";
-let serialRecoveryInFlight = false;
+let serialRecoveryInFlight = null;
+let gld4UploadOwnsSerial = false;
 let serialRecoveryListenerInstalled = false;
 const telemetryCursors = new Map();
 let telemetryVisibilityListenerInstalled = false;
@@ -189,38 +190,61 @@ export async function initBridge() {
   }
 }
 
+export async function holdGld4UploadSerial() {
+  gld4UploadOwnsSerial = true;
+  const release = () => { gld4UploadOwnsSerial = false; };
+  try {
+    await serialRecoveryInFlight;
+    if (!(await stopPolling())) throw new Error("Polling belum berhenti. Upload GLD4 ditahan.");
+    clearSerialResponseWatch();
+    clearSerialCommandQueue();
+    resetSerialLiveness();
+    return release;
+  } catch (error) {
+    release();
+    throw error;
+  }
+}
+
 function installSerialRecoveryListener() {
   if (serialRecoveryListenerInstalled) return;
   serialRecoveryListenerInstalled = true;
   window.addEventListener("gld-serial-unresponsive", async (event) => {
-    if (serialRecoveryInFlight || event.detail?.slot !== state.activeSlot || !state.bridgeAvailable) return;
-    serialRecoveryInFlight = true;
-    appendLog("SERIAL_RECOVERY closing and reopening the active COM port", "in");
+    if (gld4UploadOwnsSerial || serialRecoveryInFlight || event.detail?.slot !== state.activeSlot || !state.bridgeAvailable) return;
+    serialRecoveryInFlight = recoverUnresponsiveSerial();
     try {
-      await disconnectSerial();
-      await wait(600);
-      const connected = await connectBridgeSerialOnly({ resetSnapshot: true });
-      if (!connected) return;
-      resetSerialLiveness();
-      await wait(300);
-      await sendCommand("APP_PING");
-      await wait(300);
-      await sendCommand("GET_INFO");
-      await wait(300);
-      await sendCommand("GET_STATUS");
-      await wait(300);
-      // A full Nulling run restarts the ESP.  Its completion profile lives in
-      // NVS, so fetch it explicitly after reconnect rather than relying on
-      // transient NULLING_ lines that may have occurred during the reboot.
-      await sendCommand("GET_QC_STATUS");
-      appendLog("SERIAL_RECOVERY handshake sent; waiting for GLD response", "in");
-    } catch (error) {
-      appendLog(`SERIAL_RECOVERY_ERROR ${error.message}`, "in");
-      setBadge(elements.connectionBadge, "GLD reconnect failed", "error");
+      await serialRecoveryInFlight;
     } finally {
-      serialRecoveryInFlight = false;
+      serialRecoveryInFlight = null;
     }
   });
+}
+
+async function recoverUnresponsiveSerial() {
+  appendLog("SERIAL_RECOVERY closing and reopening the active COM port", "in");
+  try {
+    await disconnectSerial();
+    await wait(600);
+    if (gld4UploadOwnsSerial) return;
+    const connected = await connectBridgeSerialOnly({ resetSnapshot: true });
+    if (!connected) return;
+    resetSerialLiveness();
+    await wait(300);
+    await sendCommand("APP_PING");
+    await wait(300);
+    await sendCommand("GET_INFO");
+    await wait(300);
+    await sendCommand("GET_STATUS");
+    await wait(300);
+    // A full Nulling run restarts the ESP.  Its completion profile lives in
+    // NVS, so fetch it explicitly after reconnect rather than relying on
+    // transient NULLING_ lines that may have occurred during the reboot.
+    await sendCommand("GET_QC_STATUS");
+    appendLog("SERIAL_RECOVERY handshake sent; waiting for GLD response", "in");
+  } catch (error) {
+    appendLog(`SERIAL_RECOVERY_ERROR ${error.message}`, "in");
+    setBadge(elements.connectionBadge, "GLD reconnect failed", "error");
+  }
 }
 
 export function startBridgeHealthPoll() {

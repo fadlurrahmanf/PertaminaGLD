@@ -26,6 +26,7 @@ class Device(FakeRingDevice):
         self.transition_seq = 0
         self.last_transition = None
         self.prediction_ready = True
+        self.sht40_csv = False
         self.transition_fault = None
         self.model = dict(profile_id="fixture-model1", scaler_profile_id="fixture-scaler1",
             runtime_version="fixture-runtime", production_approved=True, output_elements=2, class_map=[0, 3])
@@ -34,7 +35,7 @@ class Device(FakeRingDevice):
         return dict(super().hello(), protocol="gld-dataset-wifi/3", model=copy.deepcopy(self.model),
             paused=self.paused, transition_seq=self.transition_seq, prediction_enabled=self.prediction_enabled,
             prediction_ready=self.prediction_ready, capabilities=dict(pause=True, **{"continue": True},
-                durable_replay=True, prediction=True, requires_protocol3_client=True))
+                durable_replay=True, prediction=True, requires_protocol3_client=True, sht40_csv=self.sht40_csv))
 
     def ack(self, wire, peer, result="ok"):
         peer.messages.append(dict(type="ack", cmd=wire["cmd"], command_id=wire["command_id"],
@@ -102,6 +103,9 @@ class Device(FakeRingDevice):
             predicted_class=1 if valid else None, gas_class=3 if valid else None,
             confidence=.875 if valid else None, inference_duration_ms=7 if self.prediction_enabled else 0)
         row["sensor_gain"] = [1, 2, 4, 8, 16, 32, 64, 1]
+        if self.sht40_csv:
+            row["temperature_c"] = None if before == 1 else 25.0 + before
+            row["humidity_pct"] = None if before == 1 else 62.5 + before
         if peer is not None:
             self.offer(peer)
 
@@ -212,6 +216,21 @@ class WorkflowTests(unittest.TestCase):
         self.service.configure(dict(label="fixture", mode="direct", fields=dict(prediction=False,gain=False,status=False,timing=False)))
         self.assertTrue(self.service.lock(True)["configured"])
         with self.assertRaises(RuntimeError): self.service.configure({"label": "changed"})
+
+    def test_sht40_columns_preserve_capture_values_through_replay_and_continue(self):
+        self.device.sht40_csv = True
+        self.begin(); self.capture(2)
+        self.lose(); self.device.acquire(2); self.recover()
+        self.service.stop()
+        rows = self.rows()
+        self.assertEqual([(r['Temp (°C)'], r['Humidity (%)']) for r in rows],
+                         [('25.0', '62.5'), ('', ''), ('27.0', '64.5'), ('28.0', '65.5')])
+        self.assertTrue(self.service.verification['verified'])
+        records = self.assert_all_fields()
+        self.assertIsNone(records[1]['temperature_c'])
+        self.service.lock(False); self.service.lock(True)
+        self.service.continue_recording(); self.capture(1); self.service.stop()
+        self.assertEqual(len(self.rows()), 5)
 
     def test_default_csv_destination_is_new_and_requires_ready_connection(self):
         with self.assertRaises(RuntimeError):

@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "env": "gld_atex_model_1_running_dataset_candidate",
+  "port": "COM3",
+  "firmwareVersion": "0.8.30-gld4.4",
+  "protocolVersion": "0.2.0",
+  "gitCommit": "83d4cef192960b55604dbf52af05f71bbd7e6514",
+  "verifiedFiles": 1,
+  "nvsReset": false
+}

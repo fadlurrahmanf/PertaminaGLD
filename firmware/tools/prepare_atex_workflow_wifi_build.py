@@ -25,7 +25,7 @@ def configure(env):
     helper = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(helper)
     try:
-        if name not in helper.CANDIDATES:
+        if name not in helper.CANDIDATES + helper.RUNNING_DATASET_CANDIDATES + (helper.THERMAL_STUDY_CANDIDATE,):
             raise ValueError()
         expected = project / ".pio" / "build-atex-private-candidates" / name
         helper._reject_redirects(build)

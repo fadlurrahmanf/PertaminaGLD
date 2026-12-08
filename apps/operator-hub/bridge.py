@@ -100,6 +100,14 @@ GATEWAY_MQTT_TRANSPORTS = (
     {"value": "non_tls", "label": "MQTT non-TLS"},
     {"value": "tls", "label": "MQTT over TLS"},
 )
+GLD4_CYCLE_BENCH_ENV = "gld_atex_model_1_24v_cycle_candidate"
+GLD4_DATASET_BENCH_ENV = "gld_atex_model_1_workflow_candidate"
+GLD4_THERMAL_STUDY_ENV = "gld4_dual_thermal_study"
+GLD4_MODEL_BENCH_ENVIRONMENTS = {f"gld_atex_model_{model}_running_dataset_candidate": model for model in (1, 2, 3)}
+GLD4_BENCH_ENVIRONMENTS = {GLD4_CYCLE_BENCH_ENV, GLD4_DATASET_BENCH_ENV, GLD4_THERMAL_STUDY_ENV, *GLD4_MODEL_BENCH_ENVIRONMENTS}
+# Older choices remain valid targets for an already open client and recovery,
+# but the new picker should only present the three current model choices.
+HIDDEN_GLD_PICKER_ENVIRONMENTS = {GLD4_CYCLE_BENCH_ENV, GLD4_DATASET_BENCH_ENV, GLD4_THERMAL_STUDY_ENV, "gld_atex"}
 GLD_FIRMWARE_MODELS = (
     {
         "value": "gld",
@@ -121,6 +129,13 @@ GLD_FIRMWARE_MODELS = (
     {"value": "model_2_dataset_workflow_wifi", "label": "GLD1 Model 2 - Hotspot Wizard Dataset", "environment": "gld_model_2_dataset_workflow_wifi"},
     {"value": "model_3_dataset_workflow_wifi", "label": "GLD1 Model 3 - Hotspot Wizard Dataset", "environment": "gld_model_3_dataset_workflow_wifi"},
     {"value": "gld_atex", "label": "GasleakDetector - GLD ATEX (GPIO7 fan)", "environment": "gld_atex"},
+    {"value": "gld4_cycle_bench", "label": "GLD4 Model 1 - Siklus 24V (kandidat uji)",
+     "environment": "gld_atex_model_1_24v_cycle_candidate"},
+    {"value": "gld4_dataset_bench", "label": "GLD4 Model 1 - Dataset Wi-Fi (kandidat uji)",
+     "environment": "gld_atex_model_1_workflow_candidate"},
+    {"value": "gld4_thermal_study", "label": "GLD4 - Uji dua board", "environment": GLD4_THERMAL_STUDY_ENV},
+    *({"value": f"gld4_model_{model}_bench", "label": f"GLD4 Model {model}", "environment": environment}
+      for environment, model in GLD4_MODEL_BENCH_ENVIRONMENTS.items()),
     *({"value": f"atex_model_{model}_dataset_workflow_wifi", "label": f"GLD ATEX Model {model} - Board {model}",
        "environment": f"gld_atex_model_{model}_dataset_workflow_wifi"} for model in (1, 2, 3)),
 )
@@ -283,7 +298,9 @@ def firmware_package_options() -> dict[str, object]:
     }
     return {
         "gld": {
-            "models": [dict(model) for model in GLD_FIRMWARE_MODELS],
+            "models": [dict(model) for model in GLD_FIRMWARE_MODELS
+                       if model["environment"] not in HIDDEN_GLD_PICKER_ENVIRONMENTS
+                       and model["environment"] not in ATEX_WORKFLOW_MODELS],
             "environments": {
                 str(model["value"]): str(model["environment"])
                 for model in GLD_FIRMWARE_MODELS
@@ -561,6 +578,23 @@ def validated_atex_evidence(package: object, environment: str) -> dict[str, obje
     return evidence
 
 
+def validated_gld4_bench_profile(package: dict[str, object], manifest: dict[str, object]) -> str:
+    """Tie device readback to the child-verified application image."""
+    evidence = package.get("gld4BenchEvidence")
+    files = manifest.get("flashFiles")
+    if not isinstance(evidence, dict) or not isinstance(files, list) or len(files) != 1:
+        raise RuntimeError("GLD4 candidate validation evidence unavailable")
+    file = files[0]
+    profile = evidence.get("profileId")
+    digest = evidence.get("sha256")
+    if (not isinstance(file, dict) or file.get("path") != "firmware.bin" or
+            file.get("offset") != "0x00010000" or
+            not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None or
+            digest != file.get("sha256") or not isinstance(profile, str) or not profile):
+        raise RuntimeError("GLD4 candidate validation evidence mismatch")
+    return profile
+
+
 def package_manifest_summary(environment: str) -> dict[str, object]:
     """Read one exact selectable package manifest without breaking overview.
 
@@ -693,9 +727,11 @@ def recent_line_sequence(host: str, device: str, prefixes: str | tuple[str, ...]
     return None
 
 
-def simple_device_state(host: str, device: str, query: bool = False) -> dict[str, object]:
+def simple_device_state(host: str, device: str, query: bool = False, *, info_timeout: float = 2.5) -> dict[str, object]:
     status = child_request(host, device, "GET", "/api/serial/status?slot=1")
     state: dict[str, object] = {"device": device, "connected": bool(status.get("connected")), "port": status.get("port"), "info": None}
+    if device == "gld":
+        state["telemetryStream"] = status.get("telemetryStream")
     if not state["connected"]:
         return state
     recent = child_request(host, device, "GET", "/api/serial/recent?slot=1&after=0")
@@ -704,7 +740,7 @@ def simple_device_state(host: str, device: str, query: bool = False) -> dict[str
         command = "GET_GATEWAY_ADDRESS" if device == "gw" else "GET_INFO"
         child_request(host, device, "POST", "/api/serial/write", {"slot": 1, "line": command})
     prefix = "GW_GATEWAY_ADDRESS_JSON" if device == "gw" else "GLD_INFO_JSON" if device == "gld" else "CH_INFO_JSON"
-    info = recent_matching(host, device, prefix, after if query else 0, 2.5 if query else 0.1)
+    info = recent_matching(host, device, prefix, after if query else 0, info_timeout if query else 0.1)
     if device == "gw" and query and info:
         current = child_request(host, device, "GET", "/api/serial/recent?slot=1&after=0")
         child_request(host, device, "POST", "/api/serial/write", {"slot": 1, "line": "GET_STATUS"})
@@ -748,24 +784,31 @@ def wait_for_readback(host: str, device: str, port: str, timeout: float = 20.0) 
     raise RuntimeError(f"device did not return for verified read-back: {last_error}")
 
 
+def read_atex_identity(host: str, state: dict[str, object], port: str, target_id: str) -> dict[str, object]:
+    stream = state.get("telemetryStream")
+    if (str(state.get("port") or "").upper() != port.upper() or
+            not isinstance(stream, str) or not stream):
+        raise RuntimeError("ATEX serial stream or port changed during verification")
+    result = child_request(host, "gld", "POST", "/api/serial/atex-identity",
+                           {"slot": 1, "port": port, "targetDeviceId": target_id}, timeout=15.0)
+    identity = result.get("identity")
+    if (result.get("ok") is not True or result.get("telemetryStream") != stream or
+            not isinstance(identity, dict) or
+            re.fullmatch(r"[0-9A-F]{4}", str(identity.get("deviceId") or "")) is None or
+            (target_id and identity.get("deviceId") != target_id) or
+            not isinstance(identity.get("nonce"), str) or
+            re.fullmatch(r"[0-9a-f]{32}", identity["nonce"]) is None):
+        raise RuntimeError("ATEX serial stream changed or nonce identity invalid")
+    return identity
+
+
 def wait_for_atex_readback(host: str, port: str, target_id: str, timeout: float = 35.0) -> dict[str, object]:
     """Connect before, never retry after, one backend-leased nonce challenge."""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         state = child_request(host, "gld", "GET", "/api/serial/status?slot=1")
         if state.get("connected"):
-            stream = state.get("telemetryStream")
-            if (str(state.get("port") or "").upper() != port.upper() or
-                    not isinstance(stream, str) or not stream):
-                raise RuntimeError("ATEX serial stream or port changed during verification")
-            result = child_request(host, "gld", "POST", "/api/serial/atex-identity",
-                                   {"slot": 1, "port": port, "targetDeviceId": target_id}, timeout=15.0)
-            identity = result.get("identity")
-            if (result.get("ok") is not True or result.get("telemetryStream") != stream or
-                    not isinstance(identity, dict) or
-                    not isinstance(identity.get("nonce"), str) or
-                    re.fullmatch(r"[0-9a-f]{32}", identity["nonce"]) is None):
-                raise RuntimeError("ATEX serial stream changed or nonce identity invalid")
+            identity = read_atex_identity(host, state, port, target_id)
             return {"device": "gld", "connected": True, "port": port,
                     "info": {**identity, "model": {"profileId": identity.get("modelProfileId")}}}
         try:
@@ -1300,7 +1343,13 @@ class Handler(SimpleHTTPRequestHandler):
             raise ValueError("valid COM port required")
         host = self.server.server_address[0] or "127.0.0.1"
         child_request(host, device, "POST", "/api/serial/connect", {"slot": 1, "port": port, "baud": 115200})
-        state = simple_device_state(host, device, query=True)
+        # Thermal study can connect immediately after power-on, while GLD is
+        # still completing boot diagnostics. Send GET_INFO only once and wait
+        # boundedly for its fresh response; no identity or flash gate is skipped.
+        if device == "gld" and payload.get("thermalStudy") is True:
+            state = simple_device_state(host, device, query=True, info_timeout=30.0)
+        else:
+            state = simple_device_state(host, device, query=True)
         state["needsInitialFirmware"] = bool(state.get("connected") and not state.get("info"))
         detail = f"{port}; connected and identified" if state.get("info") else f"{port}; connected but firmware identity was not detected"
         add_activity(device, "Connect", detail)
@@ -1614,7 +1663,12 @@ class Handler(SimpleHTTPRequestHandler):
             env = str(selection["environment"])
         require_atex_release(env)
         initial_firmware = bool(payload.get("initialFirmware"))
+        recovery = payload.get("gld4Recovery") is True
+        if recovery and (device != "gld" or env not in GLD4_BENCH_ENVIRONMENTS):
+            raise ValueError("Pilihan ini hanya untuk firmware kandidat GLD4")
         reset_nvs = True if initial_firmware else bool(payload.get("resetNvs"))
+        if env in GLD4_BENCH_ENVIRONMENTS and (initial_firmware or reset_nvs or payload.get("benchConfirmed") is not True):
+            raise ValueError("Kandidat GLD4 memerlukan konfirmasi board fisik dan Reset NVS OFF")
         if device == "gld" and env in GLD_DATASET_WIFI_ENVIRONMENTS | GLD_DATASET_REPLAY_ENVIRONMENTS | GLD_DATASET_WORKFLOW_ENVIRONMENTS and (initial_firmware or reset_nvs) and not (initial_firmware and env in GLD_DATASET_WORKFLOW_ENVIRONMENTS):
             raise ValueError(
                 "Hotspot Dataset memerlukan GLD yang sudah memiliki profil nulling valid. "
@@ -1631,13 +1685,41 @@ class Handler(SimpleHTTPRequestHandler):
         if local_package.get("requiresNvsResetBeforeBoot") and not reset_nvs:
             raise ValueError("GLD1 v0.8.38 rollback wajib Reset NVS; konfigurasi, nulling dan binding model akan dihapus")
         host = self.server.server_address[0] or "127.0.0.1"
-        state = simple_device_state(host, device, query=not initial_firmware)
+        state = simple_device_state(host, device, query=not initial_firmware and not recovery)
         if not state.get("connected"):
             raise RuntimeError("connect the device first")
         if state.get("port") != port:
             raise RuntimeError("selected port must match the connected device")
-        if not initial_firmware and not state.get("info"):
+        if not initial_firmware and not recovery and not state.get("info"):
             raise RuntimeError("connect and identify the device first")
+        if env in GLD4_BENCH_ENVIRONMENTS and not recovery:
+            info = state.get("info") if isinstance(state.get("info"), dict) else {}
+            power = info.get("power") if isinstance(info.get("power"), dict) else {}
+            model_status = info.get("model") if isinstance(info.get("model"), dict) else {}
+            board_profile = info.get("boardProfile")
+            nulling_missing = (type(model_status.get("activeNullingProfileId")) is not int or
+                               model_status.get("activeNullingProfileId") < 1)
+            # The physical COM7 board was identified by its owner as GLD4;
+            # its old GLD2-labelled image lacks the newer ATEX identity marker.
+            # Keep the migration limited to this exact study image, old version,
+            # 24 V and still-owned stream; never infer it for any other upload.
+            stream = state.get("telemetryStream")
+            legacy_com7_study = (
+                os.environ.get("GLD4_STUDY_COM7_LEGACY_CONFIRMED") == "1" and
+                env == GLD4_THERMAL_STUDY_ENV and device == "gld" and port == "COM7" and
+                board_profile == "GLD2 WROOM-1U-N16R8" and info.get("firmwareVersion") == "0.8.30" and
+                power.get("mode") == "24v" and power.get("externalPower") is True and
+                isinstance(stream, str) and bool(stream)
+            )
+            if ((board_profile not in {"GLD3 WROOM-1U-N16R8", "GLD ATEX MotherBoardGLDVer2"} and not legacy_com7_study) or
+                    power.get("mode") != "24v" or not power.get("externalPower") or
+                    (env != GLD4_THERMAL_STUDY_ENV and nulling_missing)):
+                raise RuntimeError("Kandidat GLD4 memerlukan board fisik terkonfirmasi, firmware yang dikenali, catu 24 V dan profil nulling aktif")
+            if board_profile == "GLD ATEX MotherBoardGLDVer2":
+                target_id = expected_identity_after_upload(device, info.get("deviceId"), False)
+                identity = read_atex_identity(host, state, port, target_id)
+                if identity.get("boardProfile") != board_profile:
+                    raise RuntimeError("GLD4 board identity differs before flashing")
         if env in ATEX_WORKFLOW_MODELS:
             detected = state.get("info") if isinstance(state.get("info"), dict) else {}
             if detected.get("boardProfile") != "GLD ATEX MotherBoardGLDVer2":
@@ -1645,21 +1727,30 @@ class Handler(SimpleHTTPRequestHandler):
         package = child_request(host, device, "GET", firmware_package_api_path(env))
         manifest = validate_selected_package(package, env)
         atex_evidence = validated_atex_evidence(package, env) if env in ATEX_WORKFLOW_MODELS else None
+        bench_profile = validated_gld4_bench_profile(package, manifest) if env in GLD4_BENCH_ENVIRONMENTS else None
         if initial_firmware and env in GLD_DATASET_WORKFLOW_ENVIRONMENTS and manifest.get("capabilities") != {"nativeSerial": True, "datasetWifi": True}:
             raise ValueError("Firmware awal Workflow memerlukan package native serial yang tervalidasi")
         request: dict[str, object] = {"env": env, "port": port, "manifest": package.get("manifest"), "packageFiles": package.get("packageFiles"), "resetNvs": reset_nvs, "slot": 1}
+        if env in GLD4_BENCH_ENVIRONMENTS:
+            request["benchConfirmed"] = True
+            stream = state.get("telemetryStream")
+            if isinstance(stream, str) and stream:
+                request["expectedTelemetryStream"] = stream
+            elif env in GLD4_MODEL_BENCH_ENVIRONMENTS or env == GLD4_THERMAL_STUDY_ENV:
+                raise RuntimeError("GLD4 selected serial stream is unavailable")
         if initial_firmware:
             request["initialFirmware"] = True
         if reset_nvs:
             request["resetNvsConfirmation"] = "RESET NVS"
         info = state.get("info") if isinstance(state.get("info"), dict) else {}
         current_identifier = info.get("deviceId" if device == "gld" else "chId" if device == "ch" else "gatewayId")
-        expected_identifier = expected_identity_after_upload(device, current_identifier, reset_nvs)
+        expected_identifier = "" if recovery else expected_identity_after_upload(device, current_identifier, reset_nvs)
         request["targetDeviceId"] = expected_identifier
         # A packaged ESP flash normally takes far longer than the short API timeout
         # used for status/configuration calls. Keep this bounded, but do not mark a
         # legitimate flash as failed after only 12 seconds.
-        result = child_request(host, device, "POST", "/api/firmware/upload", request, timeout=240.0)
+        result = child_request(host, device, "POST", "/api/firmware/upload", request,
+                               timeout=750.0 if env in GLD4_BENCH_ENVIRONMENTS else 240.0)
         capabilities = manifest.get("capabilities")
         native_workflow = (
             env in GLD_DATASET_WORKFLOW_ENVIRONMENTS
@@ -1693,7 +1784,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "boardFormFactor": None, "mqttTransport": None,
             })
             return
-        readback = (wait_for_atex_readback(host, port, expected_identifier, timeout=35.0) if atex_evidence is not None
+        readback = (wait_for_atex_readback(host, port, expected_identifier, timeout=35.0) if atex_evidence is not None or env in GLD4_BENCH_ENVIRONMENTS
                     else wait_for_readback(host, device, port, timeout=35.0))
         expected_version = manifest.get("firmwareVersion")
         actual_version = (readback.get("info") or {}).get("firmwareVersion")
@@ -1702,8 +1793,15 @@ class Handler(SimpleHTTPRequestHandler):
         readback_id = (readback.get("info") or {}).get("deviceId" if device == "gld" else "chId" if device == "ch" else "gatewayId")
         actual_id = str(readback_id or "").upper().removeprefix("0X")
         expected_id = expected_identifier
-        if actual_id != expected_id:
+        if expected_id and actual_id != expected_id:
             raise RuntimeError(f"flash completed but identity read-back differs: expected {expected_id}, got {readback_id}")
+        if not expected_id:
+            expected_id = actual_id
+        if env in GLD4_BENCH_ENVIRONMENTS:
+            info = readback.get("info") or {}
+            if (info.get("boardProfile") != "GLD ATEX MotherBoardGLDVer2" or
+                    info.get("modelProfileId") != bench_profile):
+                raise RuntimeError("flash completed but GLD4 candidate board/model readback differs")
         if device == "gld" and atex_evidence is not None:
             readback_info = readback.get("info") if isinstance(readback.get("info"), dict) else {}
             if readback_info.get("boardProfile") != "GLD ATEX MotherBoardGLDVer2":
@@ -1750,7 +1848,8 @@ class Handler(SimpleHTTPRequestHandler):
                 aes_key_restored = True
         action = "Initial firmware upload" if initial_firmware else "Firmware upload"
         package_version = str(manifest.get("firmwareVersion") or "unknown")
-        identity_detail = f"identity reset to default {expected_id}" if reset_nvs else f"identity preserved as {expected_id}"
+        identity_detail = (f"identity read after flash: {expected_id}" if recovery else
+                           f"identity reset to default {expected_id}" if reset_nvs else f"identity preserved as {expected_id}")
         add_activity(device, action, f"{port}; exact package {env} v{package_version} verified; NVS {'reset' if reset_nvs else 'preserved'}; {identity_detail}; AES {'restored' if aes_key_restored else 'unchanged'}")
         json_response(
             self,
@@ -1917,6 +2016,7 @@ def main() -> int:
     parser.add_argument("--mqtt-broker-host", default="", help="specific local LAN IPv4 for the embedded MQTT broker")
     parser.add_argument("--no-children", action="store_true", help="don't spawn gld/ch/gw bridges (assume already running)")
     parser.add_argument("--open-browser", action="store_true", help="open the ready GLD Expert console in the default browser")
+    parser.add_argument("--open-hub", action="store_true", help="open the Operator Hub page in the default browser")
     args = parser.parse_args()
 
     # 1. Validate configuration.
@@ -1965,6 +2065,8 @@ def main() -> int:
         print(f"Operator Hub parent: {hub_url}")
         print(f"GLD Expert console: {gld_url}")
         gld_ready = args.no_children or "gld" not in unavailable
+        if args.open_hub and not webbrowser.open(hub_url):
+            print(f"HUB_BROWSER_OPEN_FAILED Open this URL manually: {hub_url}")
         if args.open_browser and gld_ready and not webbrowser.open(gld_url):
             print(f"HUB_BROWSER_OPEN_FAILED Open this URL manually: {gld_url}")
         elif args.open_browser and not gld_ready:

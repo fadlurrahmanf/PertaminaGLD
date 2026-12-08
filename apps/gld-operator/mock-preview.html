@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a20">
+    <title>GLD Operator Expert - UI Preview</title>
+    <link rel="stylesheet" href="./css/mock-preview.css">
+    <script src="./js/mock-preview.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="Kembali ke GLD Operator aktif">
+          <span class="brand-mark" aria-hidden="true">GLD</span>
+          <span class="brand-copy">
+            <strong>Pertamina</strong>
+            <small>Operator Expert</small>
+          </span>
+        </a>
+
+        <div class="device-strip" aria-label="Status perangkat contoh">
+          <span class="status-pill status-pill--preview"><i></i> UI PREVIEW</span>
+          <span class="status-chip"><small>DEVICE</small><strong>DEMO ONLY</strong></span>
+          <span class="status-chip"><small>TARGET CH</small><strong>Belum dibaca</strong></span>
+          <span class="status-chip"><small>PORT</small><strong>--</strong></span>
+          <span class="status-chip"><small>LINK</small><strong>Simulasi</strong></span>
+        </div>
+
+        <a class="live-link" href="./index.html">Buka console aktif <span aria-hidden="true">-&gt;</span></a>
+      </header>
+
+      <nav class="primary-nav" role="tablist" aria-label="Halaman Operator Expert">
+        <button class="nav-tab is-active" id="tab-running" type="button" role="tab" aria-selected="true" aria-controls="panel-running" data-view="running">Running</button>
+        <button class="nav-tab" id="tab-dataset" type="button" role="tab" aria-selected="false" aria-controls="panel-dataset" data-view="dataset">Dataset</button>
+        <button class="nav-tab" id="tab-nulling" type="button" role="tab" aria-selected="false" aria-controls="panel-nulling" data-view="nulling">Nulling</button>
+        <button class="nav-tab" id="tab-qc" type="button" role="tab" aria-selected="false" aria-controls="panel-qc" data-view="qc">Quality Control</button>
+        <button class="nav-tab" id="tab-log" type="button" role="tab" aria-selected="false" aria-controls="panel-log" data-view="log">Serial Log</button>
+        <button class="nav-tab" id="tab-expert" type="button" role="tab" aria-selected="false" aria-controls="panel-expert" data-view="expert">Expert</button>
+      </nav>
+
+      <main class="content">
+        <div class="preview-notice" role="status">
+          <span class="notice-dot" aria-hidden="true"></span>
+          <span><strong>Mockup tampilan saja.</strong> Angka dan status di halaman ini contoh; tombol perangkat dinonaktifkan dan tidak mengirim perintah ke GLD.</span>
+        </div>
+
+        <section class="view is-active" id="panel-running" role="tabpanel" aria-labelledby="tab-running" data-panel="running">
+          <header class="page-heading">
+            <div><p class="eyebrow">MONITORING</p><h1>Running</h1><p class="page-description">Ringkasan sensor, prediksi, dan status alarm dalam satu tampilan.</p></div>
+            <div class="heading-actions"><span class="tag tag--muted">Menunggu telemetry</span><button type="button" disabled>Switch to Running</button></div>
+          </header>
+
+          <div class="running-overview">
+            <section class="panel prediction-panel">
+              <div class="panel-heading"><div><p class="eyebrow">PREDIKSI GAS</p><h2>Hasil deteksi</h2></div><span class="state-badge">BELUM ADA DATA</span></div>
+              <div class="prediction-result"><strong>--</strong><span>Confidence</span><b>--</b></div>
+              <div class="alarm-state"><span class="alarm-icon" aria-hidden="true">!</span><div><strong>Alarm tidak diketahui</strong><small>Hubungkan GLD untuk membaca status aktual.</small></div></div>
+            </section>
+
+            <section class="panel environment-panel">
+              <div class="panel-heading"><div><p class="eyebrow">LINGKUNGAN</p><h2>Suhu & kelembapan</h2></div><span class="mini-status">SHT40 / 0x44</span></div>
+              <div class="environment-values"><div><small>SUHU</small><strong>-- <em>C</em></strong></div><div><small>RH</small><strong>-- <em>%</em></strong></div></div>
+              <div class="sensor-health"><span><i></i>TCA9548A</span><span>Belum ada telemetry</span></div>
+            </section>
+
+            <section class="panel control-panel">
+              <div class="panel-heading"><div><p class="eyebrow">KONTROL</p><h2>Mode perangkat</h2></div><span class="mini-status">Read-only preview</span></div>
+              <div class="control-row"><span>Mode alarm</span><strong>--</strong></div>
+              <div class="control-buttons"><button type="button" disabled>Alarm ON</button><button type="button" disabled>Alarm OFF</button></div>
+              <small class="helper-text">Kontrol aktif tersedia pada console asli.</small>
+            </section>
+          </div>
+
+          <section class="panel telemetry-panel">
+            <div class="panel-heading panel-heading--row"><div><p class="eyebrow">TELEMETRY</p><h2>Delapan kanal sensor</h2></div><div class="heading-actions"><span class="mini-status">Rentang 1 menit</span><button type="button" disabled>Poll 500 ms</button></div></div>
+            <div class="sensor-grid">
+              <article class="sensor-card"><span>MQ-8</span><strong>-- <small>V</small></strong><i></i></article>
+              <article class="sensor-card"><span>MQ-135</span><strong>-- <small>V</small></strong><i></i></article>
+              <article class="sensor-card"><span>MQ-3</span><strong>-- <small>V</small></strong><i></i></article>
+              <article class="sensor-card"><span>MQ-5</span><strong>-- <small>V</small></strong><i></i></article>
+              <article class="sensor-card"><span>MQ-4</span><strong>-- <small>V</small></strong><i></i></article>
+              <article class="sensor-card"><span>MQ-7</span><strong>-- <small>V</small></strong><i></i></article>
+              <article class="sensor-card"><span>MQ-6</span><strong>-- <small>V</small></strong><i></i></article>
+              <article class="sensor-card"><span>MQ-2</span><strong>-- <small>V</small></strong><i></i></article>
+            </div>
+            <div class="chart-panel">
+              <div class="chart-labels"><span>VOLTAGE / V</span><span>Data akan muncul setelah GLD terhubung</span></div>
+              <svg class="chart-placeholder" viewBox="0 0 1000 180" role="img" aria-label="Placeholder grafik telemetry">
+                <path class="chart-gridline" d="M0 30H1000M0 75H1000M0 120H1000M0 165H1000"></path>
+                <path class="chart-gridline chart-gridline--vertical" d="M125 0V180M250 0V180M375 0V180M500 0V180M625 0V180M750 0V180M875 0V180"></path>
+                <path class="chart-line chart-line--teal" d="M0 122C70 118 92 128 150 111S240 105 300 116 390 127 450 95 560 93 615 105 720 112 770 83 895 92 1000 58"></path>
+                <path class="chart-line chart-line--amber" d="M0 78C90 84 110 67 175 76S285 90 340 65 450 73 510 80 625 59 690 69 780 79 835 54 930 61 1000 42"></path>
+                <rect class="chart-empty-mask" x="0" y="0" width="1000" height="180"></rect>
+                <text x="500" y="98" text-anchor="middle">BELUM ADA SAMPEL</text>
+              </svg>
+              <div class="chart-legend"><span><i class="legend-dot legend-dot--teal"></i>MQ-8</span><span><i class="legend-dot legend-dot--amber"></i>MQ-135</span><span class="legend-muted">+ 6 sensor</span></div>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="panel-dataset" role="tabpanel" aria-labelledby="tab-dataset" data-panel="dataset" hidden>
+          <header class="page-heading"><div><p class="eyebrow">AKUISISI</p><h1>Dataset</h1><p class="page-description">Persiapan sesi, pemantauan sampel, dan verifikasi CSV.</p></div><span class="tag tag--muted">Belum ada sesi aktif</span></header>
+          <div class="step-rail" aria-label="Langkah persiapan sesi"><span class="step is-current"><b>01</b><span>Koneksi GLD</span></span><span class="step"><b>02</b><span>File CSV</span></span><span class="step"><b>03</b><span>Kolom</span></span><span class="step"><b>04</b><span>Mode rekam</span></span><span class="step"><b>05</b><span>Label sesi</span></span></div>
+          <div class="dataset-layout">
+            <section class="panel setup-panel"><div class="panel-heading"><div><p class="eyebrow">PERSIAPAN</p><h2>Konfigurasi sesi</h2></div><span class="mini-status">5 langkah</span></div>
+              <div class="setup-item"><span class="step-number">1</span><div><strong>Hubungkan GLD</strong><small>Scan dan pilih perangkat</small></div><button type="button" disabled>Scan</button></div>
+              <div class="setup-item"><span class="step-number">2</span><div><strong>Lokasi CSV</strong><small>Belum ada file dipilih</small></div><button type="button" disabled>Pilih file</button></div>
+              <div class="setup-item"><span class="step-number">3</span><div><strong>Kolom tambahan</strong><small>Prediksi / gain / status sensor</small></div><span class="check-preview">Opsional</span></div>
+              <div class="setup-item"><span class="step-number">4</span><div><strong>Saat koneksi putus</strong><small>Rekam langsung atau pulih otomatis</small></div><span class="check-preview">Pilih mode</span></div>
+              <div class="setup-item"><span class="step-number">5</span><div><strong>Label pengujian</strong><small>Timestamp dibuat saat sesi dimulai</small></div><span class="check-preview">Belum diisi</span></div>
+            </section>
+            <div class="dataset-monitor">
+              <section class="panel"><div class="panel-heading"><div><p class="eyebrow">SESI</p><h2>Ringkasan rekaman</h2></div><span class="state-badge">IDLE</span></div><div class="metric-grid"><div><small>TERSIMPAN</small><strong>0 <em>sampel</em></strong></div><div><small>DURASI</small><strong>00:00</strong></div><div><small>OUTPUT</small><strong>Belum dipilih</strong></div></div><div class="progress-track"><span></span></div><div class="button-row"><button type="button" disabled>Start rekaman</button><button type="button" disabled>Stop</button><button type="button" disabled>Export CSV</button></div></section>
+              <section class="panel"><div class="panel-heading"><div><p class="eyebrow">LIVE DATA</p><h2>Tren sensor</h2></div><span class="mini-status">Interval 500 ms</span></div><div class="chart-compact"><span>Grafik delapan sensor akan tampil di sini</span><i></i></div></section>
+            </div>
+          </div>
+          <section class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">DATA TERBARU</p><h2>Sampel</h2></div><button type="button" disabled>Download snapshot</button></div><div class="table-scroll"><table><thead><tr><th>Waktu</th><th>Sumber</th><th>Seq</th><th>Label</th><th>MQ-8</th><th>MQ-135</th><th>MQ-3</th><th>MQ-5</th><th>MQ-4</th><th>MQ-7</th><th>MQ-6</th><th>MQ-2</th></tr></thead><tbody><tr><td colspan="12">Belum ada sampel.</td></tr></tbody></table></div></section>
+        </section>
+
+        <section class="view" id="panel-nulling" role="tabpanel" aria-labelledby="tab-nulling" data-panel="nulling" hidden>
+          <header class="page-heading"><div><p class="eyebrow">KALIBRASI</p><h1>Nulling</h1><p class="page-description">Status delapan kanal dan detail proses kalibrasi.</p></div><div class="heading-actions"><span class="tag tag--muted">Belum ada proses</span><button type="button" disabled>Switch to Nulling</button></div></header>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">RINGKASAN</p><h2>Status kanal</h2></div><div class="button-row"><button type="button" disabled>Retry failed</button><button type="button" disabled>Retry all</button></div></div>
+            <div class="nulling-grid">
+              <article class="null-card"><header><b>01</b><strong>MQ-8</strong><span>Belum dijalankan</span></header><div class="null-track"><i></i></div><small>DAC -- / Tegangan --</small></article>
+              <article class="null-card"><header><b>02</b><strong>MQ-135</strong><span>Belum dijalankan</span></header><div class="null-track"><i></i></div><small>DAC -- / Tegangan --</small></article>
+              <article class="null-card"><header><b>03</b><strong>MQ-3</strong><span>Belum dijalankan</span></header><div class="null-track"><i></i></div><small>DAC -- / Tegangan --</small></article>
+              <article class="null-card"><header><b>04</b><strong>MQ-5</strong><span>Belum dijalankan</span></header><div class="null-track"><i></i></div><small>DAC -- / Tegangan --</small></article>
+              <article class="null-card"><header><b>05</b><strong>MQ-4</strong><span>Belum dijalankan</span></header><div class="null-track"><i></i></div><small>DAC -- / Tegangan --</small></article>
+              <article class="null-card"><header><b>06</b><strong>MQ-7</strong><span>Belum dijalankan</span></header><div class="null-track"><i></i></div><small>DAC -- / Tegangan --</small></article>
+              <article class="null-card"><header><b>07</b><strong>MQ-6</strong><span>Belum dijalankan</span></header><div class="null-track"><i></i></div><small>DAC -- / Tegangan --</small></article>
+              <article class="null-card"><header><b>08</b><strong>MQ-2</strong><span>Belum dijalankan</span></header><div class="null-track"><i></i></div><small>DAC -- / Tegangan --</small></article>
+            </div>
+          </section>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">AKTIVITAS</p><h2>Raw nulling log</h2></div><div class="button-row"><button type="button" disabled>Pause</button><button type="button" disabled>Export log</button></div></div><pre class="terminal">Preview mode aktif - log GLD tidak ditampilkan.</pre></section>
+        </section>
+
+        <section class="view" id="panel-qc" role="tabpanel" aria-labelledby="tab-qc" data-panel="qc" hidden>
+          <header class="page-heading"><div><p class="eyebrow">INSPEKSI</p><h1>Quality Control</h1><p class="page-description">Pilih kategori dan kanal untuk melihat status pengujian.</p></div><button type="button" disabled>QC-OFF</button></header>
+          <div class="subnav"><button class="is-selected" type="button" disabled>Sensor MQ</button><button type="button" disabled>TPL</button><button type="button" disabled>LoRa STAR</button></div>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">KANAL SENSOR</p><h2>Hasil pemeriksaan</h2></div><span class="mini-status">Pilih kanal pada console aktif</span></div>
+            <div class="qc-grid">
+              <article class="qc-card"><span>MQ-8</span><strong>--</strong><small>Menunggu data</small></article><article class="qc-card"><span>MQ-135</span><strong>--</strong><small>Menunggu data</small></article><article class="qc-card"><span>MQ-3</span><strong>--</strong><small>Menunggu data</small></article><article class="qc-card"><span>MQ-5</span><strong>--</strong><small>Menunggu data</small></article><article class="qc-card"><span>MQ-4</span><strong>--</strong><small>Menunggu data</small></article><article class="qc-card"><span>MQ-7</span><strong>--</strong><small>Menunggu data</small></article><article class="qc-card"><span>MQ-6</span><strong>--</strong><small>Menunggu data</small></article><article class="qc-card"><span>MQ-2</span><strong>--</strong><small>Menunggu data</small></article>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="panel-log" role="tabpanel" aria-labelledby="tab-log" data-panel="log" hidden>
+          <header class="page-heading"><div><p class="eyebrow">DIAGNOSTIK</p><h1>Serial Log</h1><p class="page-description">Log serial mentah dan perintah perangkat.</p></div><div class="heading-actions"><button type="button" disabled>Pause</button><button type="button" disabled>Download</button><button type="button" disabled>Clear</button></div></header>
+          <section class="panel log-panel"><div class="panel-heading"><div><p class="eyebrow">SESSION</p><h2>Output GLD</h2></div><span class="status-pill status-pill--preview"><i></i> SIMULASI</span></div><pre class="terminal terminal--large">PREVIEW_MODE active
+SERIAL  menunggu koneksi perangkat
+STATUS  log aktual tersedia pada console aktif</pre></section>
+        </section>
+
+        <section class="view" id="panel-expert" role="tabpanel" aria-labelledby="tab-expert" data-panel="expert" hidden>
+          <header class="page-heading"><div><p class="eyebrow">KONFIGURASI LANJUTAN</p><h1>Expert</h1><p class="page-description">Terminal, readback konfigurasi, dan perangkat.</p></div><span class="tag tag--muted">Aksi nonaktif pada preview</span></header>
+          <div class="expert-layout">
+            <section class="panel"><div class="panel-heading"><div><p class="eyebrow">SERIAL COMMAND</p><h2>Expert terminal</h2></div><button type="button" disabled>Unlock</button></div><div class="command-row"><input type="text" placeholder="GET_STATUS" disabled><button type="button" disabled>Send</button></div><p class="helper-text">Perintah terminal hanya tersedia pada console aktif.</p></section>
+            <section class="panel"><div class="panel-heading"><div><p class="eyebrow">READBACK GLD</p><h2>Konfigurasi perangkat</h2></div><span class="mini-status">Belum dibaca</span></div><div class="readback-grid"><div><small>DEVICE ID</small><strong>--</strong></div><div><small>TARGET CH</small><strong>--</strong></div><div><small>MODE</small><strong>--</strong></div><div><small>FIRMWARE</small><strong>--</strong></div></div></section>
+          </div>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">PENGATURAN</p><h2>Timeout & konfigurasi</h2></div><span class="mini-status">Tampilan ringkas</span></div><div class="settings-grid"><label>Serial response timeout<input type="text" value="5000 ms" disabled></label><label>Dataset ready timeout<input type="text" value="40000 ms" disabled></label><label>Dataset stuck threshold<input type="text" value="7000 ms" disabled></label></div></section>
+        </section>
+      </main>
+
+      <footer class="footer"><span>GLD Operator Expert - Mock Preview</span><span>Console aktif tidak diubah</span></footer>
+    </div>
+  </body>
+</html>

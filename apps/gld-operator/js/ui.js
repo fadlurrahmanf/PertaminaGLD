@@ -55,6 +55,7 @@ export async function withBusy(button, busyLabel, fn) {
 // serial log without re-parsing raw serial data themselves - appendLog is
 // the single place every outgoing command and incoming line passes through.
 const logSubscribers = [];
+let logRenderTimer = null;
 
 export function onAppendLog(fn) {
   logSubscribers.push(fn);
@@ -67,12 +68,18 @@ export function appendLog(line, direction = "in") {
   if (state.logs.length > 3000) state.logs.splice(0, state.logs.length - 3000);
   if (state.logPaused) {
     state.logPausedCount += 1;
-    applyLogPauseVisibility();
-  } else {
-    elements.serialLog.textContent = state.logs.join("\n");
-    elements.serialLog.scrollTop = elements.serialLog.scrollHeight;
   }
+  if (logRenderTimer === null) logRenderTimer = setTimeout(() => {
+    logRenderTimer = null;
+    if (state.logPaused) applyLogPauseVisibility();
+    else renderSerialLog();
+  }, 100);
   logSubscribers.forEach((fn) => fn(entry, line, direction));
+}
+
+function renderSerialLog() {
+  elements.serialLog.textContent = state.logs.join("\n");
+  elements.serialLog.scrollTop = elements.serialLog.scrollHeight;
 }
 
 // Pausing the Log tab only stops re-rendering the <pre> - every line still
@@ -91,8 +98,7 @@ export function togglePauseLog() {
   state.logPaused = !state.logPaused;
   if (!state.logPaused) {
     state.logPausedCount = 0;
-    elements.serialLog.textContent = state.logs.join("\n");
-    elements.serialLog.scrollTop = elements.serialLog.scrollHeight;
+    renderSerialLog();
   }
   applyLogPauseVisibility();
 }

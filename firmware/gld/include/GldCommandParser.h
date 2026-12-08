@@ -48,7 +48,7 @@ enum class GldSerialCommandType : uint8_t {
     CancelFullScaleSweep,
     InjectTplDone,
     InjectTplClr,
-#if defined(PGL_GLD_BOARD_PROFILE_GLD_ATEX) && PGL_GLD_BOARD_PROFILE_GLD_ATEX && defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
+#if defined(PGL_GLD_BOARD_PROFILE_GLD_ATEX) && PGL_GLD_BOARD_PROFILE_GLD_ATEX && ((defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW) || (defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE))
     GetAtexIdentityJson,
 #endif
 };

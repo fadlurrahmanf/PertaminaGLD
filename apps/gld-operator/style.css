@@ -4,14 +4,54 @@
 @import "./css/layout.css";
 @import "./css/components.css?v=20260825-alarm-auto-manual-1";
 @import "./css/nulling.css";
+
+.gld4-cycle-status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--hairline);
+  border-inline-start: 3px solid var(--accent-2);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: .86rem;
+}
+.gld4-cycle-status[hidden] { display: none; }
+.gld4-cycle-status[data-warning="true"] { border-inline-start-color: var(--warn); }
+.gld4-cycle-status h3 { color: var(--text-muted); }
+.gld4-cycle-status__state p { margin-top: var(--space-1); color: var(--text-muted); }
+.gld4-cycle-status__readouts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: var(--space-1) var(--space-3);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.gld4-cycle-status__readouts [data-cycle-timer],
+.gld4-cycle-status__readouts [data-cycle-samples] { font-weight: 700; }
+.target-ch-gauge[data-state="verified"] { border-color: var(--ok); }
+.target-ch-gauge[data-state="pending"] { border-color: var(--warn); }
+.target-ch-gauge[data-state="verified"] #targetChVerification { color: var(--ok); }
+.target-ch-gauge[data-state="pending"] #targetChVerification { color: var(--warn); }
+.target-ch-gauge small { color: var(--text-muted); font-size: 10px; white-space: nowrap; }
+@media (max-width: 800px) {
+  .gld4-cycle-status { grid-template-columns: 1fr; }
+  .gld4-cycle-status__readouts { justify-content: start; }
+}
+
 /* Firmware flash confirmation stays above drawers and makes the target COM explicit. */
 .upload-dialog { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 20px; }
 .upload-dialog.open { display: grid; }
 .upload-dialog-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 68%); }
-.upload-dialog-box { position: relative; width: min(460px, 100%); padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 24px 64px rgb(0 0 0 / 45%); }
+.upload-dialog-box { position: relative; width: min(460px, 100%); padding: 22px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface); box-shadow: 0 24px 64px rgb(0 0 0 / 45%); }
 .upload-dialog-box h2 { margin-top: 0; }
 .upload-dialog-field { display: grid; gap: 7px; margin: 18px 0; font-weight: 700; }
 .upload-dialog-field select { width: 100%; }
+.upload-dialog-check { display: flex; align-items: flex-start; gap: 9px; margin: 14px 0 8px; font-weight: 700; }
+.upload-dialog-check input { flex: 0 0 auto; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--accent); }
 .pin-dialog { z-index: 90; }
 .pin-dialog .upload-dialog-field input { width: 100%; }
 .pin-dialog [hidden] { display: none !important; }

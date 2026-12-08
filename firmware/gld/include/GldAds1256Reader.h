@@ -14,6 +14,7 @@ enum class GldAds1256Status : uint8_t {
     NotReady,
     DrdyTimeout,
     InvalidChannel,
+    GainMismatch,
 };
 
 struct GldAds1256Reading {
@@ -32,6 +33,8 @@ public:
     uint8_t readAdconRegister();
     uint8_t readDrateRegister();
     GldAds1256Reading readChannel(uint8_t channel);
+    // Explicit fixed-gain read for the GLD4 calibration trial; no AGC.
+    GldAds1256Reading readChannelFixedGain64(uint8_t channel);
     bool ready() const { return initialized_; }
 
 private:

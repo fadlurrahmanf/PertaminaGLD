@@ -45,6 +45,66 @@ def synthetic_package(model):
 
 
 class AtexAdmission(unittest.TestCase):
+    def test_regular_any_package_accepts_unknown_identity_without_challenge(self):
+        env = "gld"
+        manifest = {"environment": env, "boardProfile": "GLD1"}
+        payload = dict(env=env, port="COM999", targetDeviceId="", manifest=manifest,
+                       packageFiles={}, resetNvs=False)
+        fake = mock.Mock()
+        fake.disconnect.side_effect = RuntimeError("reached disconnect")
+        with mock.patch.object(bridge, "validate_firmware_package", return_value=(manifest, [])) as validate, \
+             mock.patch.object(bridge, "_require_flash_reservation"), \
+             mock.patch.object(bridge, "slot_holding_port", return_value=None), \
+             mock.patch.object(bridge, "get_serial_bridge", return_value=fake), \
+             self.assertRaisesRegex(RuntimeError, "reached disconnect"):
+            bridge._firmware_upload_reserved(payload)
+        self.assertEqual(validate.call_args.args[-1], "")
+        fake.challenge_atex_identity.assert_not_called()
+
+    def test_package_with_specific_id_rejects_unknown_target(self):
+        manifest, files, _ = synthetic_package(1)
+        manifest["deviceId"] = "1001"
+        with self.assertRaisesRegex(RuntimeError, "does not match target ID"):
+            bridge.validate_firmware_package(manifest, files, manifest["environment"], "")
+
+    def test_gld4_unknown_identity_reaches_flash_without_connected_slot(self):
+        env = "gld_atex_model_2_running_dataset_candidate"
+        manifest = {"environment": env, "boardProfile": "GLD ATEX MotherBoardGLDVer2 / GPIO7 fan"}
+        payload = dict(env=env, port="COM999", targetDeviceId="", benchConfirmed=True,
+                       manifest=manifest, packageFiles={}, resetNvs=False)
+        fake = mock.Mock()
+        fake.disconnect.side_effect = RuntimeError("reached disconnect")
+        with mock.patch.object(bridge, "validate_firmware_package", return_value=(manifest, [])) as validate, \
+             mock.patch.object(bridge, "validate_gld4_bench_image"), \
+             mock.patch.object(bridge, "_require_flash_reservation"), \
+             mock.patch.object(bridge, "slot_holding_port", return_value=None), \
+             mock.patch.object(bridge, "get_serial_bridge", return_value=fake), \
+             self.assertRaisesRegex(RuntimeError, "reached disconnect"):
+            bridge._firmware_upload_reserved(payload)
+        self.assertEqual(validate.call_args.args[-1], "")
+        fake.challenge_atex_identity.assert_not_called()
+
+    def test_gld4_supplied_stream_must_still_match(self):
+        env = "gld_atex_model_2_running_dataset_candidate"
+        manifest = {"environment": env, "boardProfile": "GLD ATEX MotherBoardGLDVer2 / GPIO7 fan"}
+        payload = dict(env=env, port="COM999", targetDeviceId="", benchConfirmed=True,
+                       manifest=manifest, packageFiles={}, resetNvs=False, expectedTelemetryStream="old")
+        fake = mock.Mock()
+        fake.status.return_value = {"connected": True, "port": "COM999", "telemetryStream": "new"}
+        with mock.patch.object(bridge, "validate_firmware_package", return_value=(manifest, [])), \
+             mock.patch.object(bridge, "validate_gld4_bench_image"), \
+             mock.patch.object(bridge, "_require_flash_reservation"), \
+             mock.patch.object(bridge, "slot_holding_port", return_value=1), \
+             mock.patch.object(bridge, "get_serial_bridge", return_value=fake), \
+             self.assertRaisesRegex(RuntimeError, "serial connection changed"):
+            bridge._firmware_upload_reserved(payload)
+        fake.disconnect.assert_not_called()
+
+    def test_unknown_id_does_not_open_regular_or_atex_upload(self):
+        for env in ("gld", "gld_atex"):
+            with self.subTest(env=env), self.assertRaises(RuntimeError):
+                bridge._firmware_upload_reserved(dict(env=env, port="COM999", targetDeviceId=""))
+
     def test_three_environments_are_validated_and_model_bound(self):
         for model in (1, 2, 3):
             manifest, files, profile = synthetic_package(model)

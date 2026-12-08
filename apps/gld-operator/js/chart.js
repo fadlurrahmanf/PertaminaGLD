@@ -176,7 +176,48 @@ export function renderLegend(labels, legendEl = elements.legend, channelIndices 
 const ANALYSIS_MIN_SAMPLES = 5;
 const ANALYSIS_ONE_MINUTE_MS = 60 * 1000;
 const ANALYSIS_DIRECTION_WINDOW_MS = 5 * 1000;
+const GLD4_STABILITY_MAX_AGE_MS = 3000;
 const analysisDirectionState = new Map();
+
+// Firmware is the sole authority for GLD4 admission and display. Missing,
+// stale, partial, or malformed snapshots cannot be presented as stable.
+function gld4FirmwareStability(channel, now = Date.now()) {
+  const status = state.status;
+  const info = state.info;
+  const waiting = { text: "Menunggu", tone: "collecting", span: NaN, trend: NaN, direction: "—", duration: NaN };
+  if (info?.boardProfile !== "GLD ATEX MotherBoardGLDVer2" || !info.deviceId ||
+      !state.connected || String(status?.deviceId || "").toUpperCase() !== String(info.deviceId).toUpperCase()) return waiting;
+  const s = status?.telemetry?.stability;
+  const received = status?._operatorReceivedMs;
+  const telemetry = status?.telemetry;
+  // A fresh diagnostic mask explains why a channel is waiting even when its
+  // ADC observation is invalid and telemetry.valid is therefore false.
+  const recentStatus = Number.isFinite(received) && now >= received && now - received <= GLD4_STABILITY_MAX_AGE_MS;
+  if (recentStatus && s?.available === true) {
+    if (Number.isInteger(s.saturatedMask) && s.saturatedMask >= 0 && s.saturatedMask <= 255 && (s.saturatedMask & (1 << channel))) return { ...waiting, text: "Menunggu · ADC jenuh" };
+    if (Number.isInteger(s.adcErrorMask) && s.adcErrorMask >= 0 && s.adcErrorMask <= 255 && (s.adcErrorMask & (1 << channel))) return { ...waiting, text: "Menunggu · ADC tidak valid" };
+  }
+  if (telemetry?.valid !== true || !Array.isArray(telemetry.sensorStatus) || telemetry.sensorStatus[channel] !== 0 ||
+      !Array.isArray(telemetry.sensorVoltage) || typeof telemetry.sensorVoltage[channel] !== "number" || !Number.isFinite(telemetry.sensorVoltage[channel]) ||
+      s?.available !== true || s.fresh !== true || !Number.isFinite(received) ||
+      now < received || now - received > GLD4_STABILITY_MAX_AGE_MS ||
+      !Number.isFinite(s.ageMs) || s.ageMs < 0 || s.ageMs + now - received > GLD4_STABILITY_MAX_AGE_MS ||
+      !Number.isInteger(s.sampleCount) || s.sampleCount < ANALYSIS_MIN_SAMPLES ||
+      !Array.isArray(s.channels) || s.channels.length !== 8) return waiting;
+  const entry = s.channels[channel];
+  if (!entry || !["menunggu", "stabil", "bergerak"].includes(entry.state) ||
+      !["+", "-", "="].includes(entry.direction) ||
+      !Number.isFinite(entry.directionDurationMs) || entry.directionDurationMs < 0) return waiting;
+  const label = entry.state === "stabil"
+    ? { text: "Stabil", tone: "stable" }
+    : entry.state === "menunggu" ? { text: "Menunggu", tone: "collecting" }
+      : entry.direction === "+" ? { text: "Menaik", tone: "up" }
+        : entry.direction === "-" ? { text: "Menurun", tone: "down" }
+          : { text: "Menunggu", tone: "collecting" };
+  return { ...label, span: Number.isFinite(entry.spanV) ? entry.spanV : NaN,
+    trend: Number.isFinite(entry.trendVPerMin) ? entry.trendVPerMin : NaN,
+    direction: entry.direction, duration: entry.directionDurationMs };
+}
 
 function analysisCell(text, className = "") {
   const cell = document.createElement("td");
@@ -269,8 +310,9 @@ function renderRunningAnalysisTable() {
   const rangeMs = Number(elements.rangeSelect.value) * 1000;
   const visible = runningHistoryPoints().filter((point) => point.ts >= now - rangeMs);
   const labels = latestFeatureOrder(visible);
+  const isGld4 = state.info?.boardProfile === "GLD ATEX MotherBoardGLDVer2";
   body.replaceChildren();
-  if (!visible.length) {
+  if (!visible.length && !isGld4) {
     const row = document.createElement("tr");
     row.append(analysisCell("Menunggu telemetri.", "chart-analysis-empty"));
     row.firstChild.colSpan = 9;
@@ -280,23 +322,29 @@ function renderRunningAnalysisTable() {
 
   for (const ch of ALL_SENSOR_CHANNELS) {
     const points = visible
-      .map((point) => ({ ts: point.ts, value: Number(point.sensorVoltage?.[ch]), gain: Number(point.sensorGain?.[ch]) }))
+      .map((point) => ({ ts: point.ts, value: isGld4
+        ? (point.sensorStatus?.[ch] === 0 && typeof point.sensorVoltage?.[ch] === "number" ? point.sensorVoltage[ch] : NaN)
+        : Number(point.sensorVoltage?.[ch]), gain: isGld4 && point.sensorGain?.[ch] == null ? NaN : Number(point.sensorGain?.[ch]) }))
       .filter((point) => Number.isFinite(point.value));
     // Direction is deliberately independent from the chart zoom: it always
     // compares the present sample with the newest valid sample at least five
     // seconds earlier in the retained telemetry stream.
     const historyPoints = runningHistoryPoints()
-      .map((point) => ({ ts: point.ts, value: Number(point.sensorVoltage?.[ch]) }))
+      .map((point) => ({ ts: point.ts, value: isGld4
+        ? (point.sensorStatus?.[ch] === 0 && typeof point.sensorVoltage?.[ch] === "number" ? point.sensorVoltage[ch] : NaN)
+        : Number(point.sensorVoltage?.[ch]) }))
       .filter((point) => Number.isFinite(point.value));
     const row = document.createElement("tr");
     if (!isSensorChartSeriesVisible(ch)) row.classList.add("is-hidden");
     const last = points.at(-1);
-    const current = last?.value;
-    const directionReference = directionReferencePoint(historyPoints, last?.ts);
+    const freshLast = !isGld4 || (state.connected === true && Number.isFinite(last?.ts) && now >= last.ts && now - last.ts <= GLD4_STABILITY_MAX_AGE_MS);
+    const current = freshLast ? last?.value : NaN;
+    const directionReference = freshLast ? directionReferencePoint(historyPoints, last?.ts) : null;
     const delta = directionReference && last ? last.value - directionReference.value : NaN;
-    const direction = Number.isFinite(delta) ? analysisDirection(delta) : "—";
+    const firmwareStatus = isGld4 ? gld4FirmwareStability(ch, now) : null;
+    const direction = isGld4 ? firmwareStatus.direction : Number.isFinite(delta) ? analysisDirection(delta) : "—";
     const previousDirection = analysisDirectionState.get(ch);
-    const directionState = direction === "—"
+    const directionState = isGld4 ? { duration: firmwareStatus.duration, changed: false } : direction === "—"
       ? { duration: previousDirection && Number.isFinite(last?.ts) ? last.ts - previousDirection.since : NaN, changed: false }
       : trackedAnalysisDirectionDuration(ch, direction, last?.ts, points.length);
     const min = points.length ? Math.min(...points.map((point) => point.value)) : NaN;
@@ -307,13 +355,14 @@ function renderRunningAnalysisTable() {
     // Status intentionally communicates just the confirmed five-second
     // direction. A direction younger than ten seconds is not confirmed yet.
     const directionConfirmed = Number.isFinite(directionState.duration) && directionState.duration >= 10_000;
-    const status = !directionConfirmed || direction === "=" || direction === "—"
+    const legacyStatus = !directionConfirmed || direction === "=" || direction === "—"
       ? { text: "Stabil", tone: "stable" }
       : direction === "+"
         ? { text: "Menaik", tone: "up" }
         : { text: "Menurun", tone: "down" };
+    const status = isGld4 ? firmwareStatus : legacyStatus;
     const gainValues = [...new Set(points.map((point) => point.gain).filter(Number.isFinite))];
-    const gain = Number.isFinite(last?.gain) ? `x${last.gain}` : "-";
+    const gain = freshLast && Number.isFinite(last?.gain) ? `x${last.gain}` : "-";
     const gainTone = gainValues.length > 1 ? "gain-shift" : "";
     row.classList.add(`status-${status.tone}`);
     if (directionState.changed) row.classList.add("direction-flash");
@@ -325,9 +374,9 @@ function renderRunningAnalysisTable() {
       analysisCell(formatAnalysisMilliVolts(delta), delta > 0 ? "up" : delta < 0 ? "down" : "flat"),
       analysisCell(direction, direction === "+" ? "up" : direction === "-" ? "down" : "flat"),
       analysisCell(formatAnalysisDuration(directionState.duration)),
-      analysisCell(formatAnalysisMilliVolts(peakToPeak), evaluatedStability.tone),
-      analysisCell(trend.text, trend.tone),
-      analysisCell(status.text, status.tone)
+      analysisCell(formatAnalysisMilliVolts(isGld4 ? status.span : peakToPeak), isGld4 ? status.tone : evaluatedStability.tone),
+      analysisCell(isGld4 ? (Number.isFinite(status.trend) ? `${(status.trend * 1000).toFixed(2)} mV/min` : "Menunggu") : trend.text, isGld4 ? status.tone : trend.tone),
+      analysisCell(status.text, isGld4 ? `gld4-status gld4-status-${status.tone}` : status.tone)
     );
     body.append(row);
   }

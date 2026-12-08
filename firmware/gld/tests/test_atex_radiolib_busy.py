@@ -318,19 +318,25 @@ class AtexRadioBusyTests(unittest.TestCase):
         original = subprocess.run(["git", "show", "HEAD:" + relative], cwd=ROOT, check=True,
                                   capture_output=True, text=True).stdout
         current = (ROOT / relative).read_text(encoding="utf-8")
-        result = []
-        skipped = False
-        for line in current.splitlines(keepends=True):
-            if line.startswith("#if defined(PGL_GLD_BOARD_PROFILE_GLD_ATEX)"):
-                self.assertFalse(skipped)
-                skipped = True
-            elif skipped and line.startswith("#endif"):
-                skipped = False
-            elif not skipped:
-                result.append(line)
-        self.assertFalse(skipped)
-        self.assertEqual([line for line in original.splitlines() if line.strip()],
-                         [line for line in "".join(result).splitlines() if line.strip()])
+        def non_atex_lines(source):
+            result = []
+            depth = 0
+            for line in source.splitlines():
+                directive = line.lstrip()
+                if depth:
+                    if directive.startswith("#if"):
+                        depth += 1
+                    elif directive.startswith("#endif"):
+                        depth -= 1
+                    elif depth == 1 and directive.startswith(("#else", "#elif")):
+                        self.fail("Unexpected alternative branch in an ATEX-only declaration")
+                elif directive.startswith("#if defined(PGL_GLD_BOARD_PROFILE_GLD_ATEX)"):
+                    depth = 1
+                elif line.strip():
+                    result.append(line)
+            self.assertEqual(depth, 0)
+            return result
+        self.assertEqual(non_atex_lines(original), non_atex_lines(current))
 
 
 if __name__ == "__main__":

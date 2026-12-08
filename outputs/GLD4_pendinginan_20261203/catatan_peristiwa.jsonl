@@ -1,0 +1,3 @@
+{"waktu_utc": "2026-12-02T19:03:13.719+00:00", "kind": "mulai", "detail": {"study": true, "interval": 0.5, "outside_mode": "study"}}
+{"waktu_utc": "2026-12-02T19:03:14.304+00:00", "kind": "perintah_power", "detail": {"enabled": false, "ack": "ok", "readback": "menunggu"}}
+{"waktu_utc": "2026-12-02T20:14:28.406+00:00", "kind": "akhir", "detail": {"state": "tidak_lengkap", "message": "Rekaman dihentikan sebelum seluruh fase studi selesai.", "phase": "pendinginan"}}

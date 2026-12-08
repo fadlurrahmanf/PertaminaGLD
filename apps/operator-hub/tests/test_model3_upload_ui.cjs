@@ -92,9 +92,11 @@ async function simple(modelCase) {
     }}
   });
   const source=read('apps/operator-hub/public/js/hub.js');
-  const start=source.indexOf('function requestFirmwareUploadOptions(');
-  assert.notEqual(start,-1);
-  vm.runInContext(source.slice(start,source.indexOf('\n}',start)+2),context);
+  for (const name of ['isGld4BenchEnvironment','requestFirmwareUploadOptions']) {
+    const start=source.indexOf(`function ${name}(`);
+    assert.notEqual(start,-1);
+    vm.runInContext(source.slice(start,source.indexOf('\n}',start)+2),context);
+  }
   const resultPromise=context.requestFirmwareUploadOptions({device:'gld',port:'COM999',initialFirmware:false});
   const model=dialog.querySelector('#firmwareUploadModel');
   model.value=modelCase.value;

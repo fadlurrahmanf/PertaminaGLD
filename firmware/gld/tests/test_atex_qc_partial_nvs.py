@@ -10,6 +10,7 @@ def extract(s,signature):
    if depth==0:return s[a:i+1]
  raise ValueError(signature)
 CPP=r'''
+bool atexConfigRecoveryRequired=false;
 #include <cassert>
 #include <cstdint>
 #include <cstring>

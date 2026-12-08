@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GLD Operator</title>
-    <link rel="stylesheet" href="./style.css?v=20261015-lora-three-cards-row-1">
+    <link rel="stylesheet" href="./style.css?v=20261201-target-ch-compact">
     <link rel="stylesheet" href="./css/wireless-dataset.css?v=20261102-stage1">
       <link rel="stylesheet" href="./css/dataset-workflow.css?v=20261112-average-controls-v2">
   </head>
@@ -21,6 +21,9 @@
           <span id="bridgeBadge" class="tag">bridge: checking</span>
           <span class="strip-gauge"><span>Port</span><strong id="portLabel">browser selected</strong></span>
           <span class="strip-gauge"><span>ID</span><strong id="topDeviceStatus">Unknown</strong></span>
+          <span id="targetChGauge" class="strip-gauge target-ch-gauge" data-state="unknown" role="status" aria-live="polite" title="Waiting for a target CH readback from the GLD.">
+            <span>Target CH</span><strong id="targetChValue">Unknown</strong><small id="targetChVerification" data-target-ch-verification>Waiting for readback</small>
+          </span>
           <span class="strip-gauge"><span>Mode</span><strong id="topModeStatus">Unknown</strong></span>
           <span class="strip-gauge"><span>Power</span><strong id="powerMode">Unknown</strong></span>
           <span class="strip-gauge"><span>LoRa</span><strong id="loraValue">Unknown</strong></span>
@@ -121,6 +124,18 @@
             </div>
             <p id="sensorWarmupNotice" class="running-mode-notice" role="status" aria-live="polite" hidden></p>
             <p id="runningModeNotice" class="running-mode-notice" role="status" hidden></p>
+            <section id="gld4CycleStatus" class="gld4-cycle-status" aria-labelledby="gld4CycleTitle" hidden>
+              <h3 id="gld4CycleTitle">Siklus GLD4 · 24 V</h3>
+              <div class="gld4-cycle-status__state" role="status">
+                <strong data-cycle-phase></strong>
+                <p data-cycle-detail></p>
+              </div>
+              <div class="gld4-cycle-status__readouts">
+                <span data-cycle-timer role="timer" hidden></span>
+                <span data-cycle-samples hidden></span>
+                <span data-cycle-power hidden></span>
+              </div>
+            </section>
             <div class="telemetry-row">
               <div id="sensorChannelsLeft" class="sensor-channel-list" aria-label="Sensor channels 1-4 voltage and gain"></div>
               <div class="chart-wrap">
@@ -732,17 +747,32 @@
         <section class="upload-dialog-box" role="dialog" aria-modal="true" aria-labelledby="firmwareUploadDialogTitle">
           <h2 id="firmwareUploadDialogTitle">Upload Firmware</h2>
           <p id="firmwareUploadPackage" class="status-line">No firmware package loaded.</p>
-          <label class="upload-dialog-field">Firmware environment
-            <select id="firmwareUploadEnv" aria-label="Firmware environment"><option value="gld">GLD1</option><option value="gld_v2">GLD2 - Board GLD V2</option><option value="gld_atex">GLD ATEX - MotherBoardGLDVer2 (GPIO7 fan)</option><option value="gldFieldtest">GLD Fieldtest</option></select>
+          <label class="upload-dialog-field">Board
+            <select id="firmwareUploadEnv">
+              <option value="gld">GLD1</option>
+              <option value="gld_v2">GLD2 - Board GLD V2</option>
+              <option value="gld4">GLD4</option>
+              <option value="gldFieldtest">GLD Fieldtest</option>
+            </select>
           </label>
-          <label class="upload-dialog-field">Model yang di-inject
+          <div id="firmwareGld4ModelWrap" hidden>
+            <label class="upload-dialog-field">Model GLD4
+              <select id="firmwareGld4Model">
+                <option value="1">Model 1</option>
+                <option value="2">Model 2</option>
+                <option value="3">Model 3</option>
+              </select>
+            </label>
+          </div>
+          <div id="firmwareUploadModelWrap"><label class="upload-dialog-field">Model yang di-inject
             <select id="firmwareUploadModel" aria-label="Model yang di-inject"><option value="model_1_dataset_workflow_wifi">Model 1 — Board 1 (LPG, Clean Air)</option><option value="model_2_dataset_workflow_wifi">Model 2 — Board 2 (LPG, Clean Air)</option><option value="model_3_dataset_workflow_wifi">Model 3 — Board 3 (LPG, Clean Air)</option><option value="model_1_h2_dataset_workflow_wifi">Model 1 (H2, LPG, Clean Air)</option><option value="model_4" disabled>Model 4 — artefak belum tersedia</option></select>
           </label>
-          <p id="firmwareUploadModelStatus" class="status-line">Pilih model yang sesuai dengan board dan paket firmware yang akan diprogram.</p>
+          <p id="firmwareUploadModelStatus" class="status-line">Pilih model yang sesuai dengan board dan paket firmware yang akan diprogram.</p></div>
           <label class="upload-dialog-field">Target COM
             <select id="firmwareUploadPort" aria-label="Target COM for firmware upload"></select>
           </label>
-          <label class="upload-dialog-field"><input id="firmwareResetNvs" type="checkbox"> Reset NVS?</label>
+          <label class="upload-dialog-check"><input id="firmwareResetNvs" type="checkbox" aria-describedby="firmwareResetNvsHelp firmwareGld4ResetNvsHelp"> Reset NVS?</label>
+          <p id="firmwareGld4ResetNvsHelp" class="status-line" hidden>Paket GLD4 ini hanya memperbarui aplikasi. Reset NVS tidak tersedia. Konfigurasi dan profil nulling tetap tersimpan.</p>
           <p id="firmwareResetNvsHelp" class="status-line">Unchecked: retain all NVS parameters. Checked: erase NVS, then boot with all defaults embedded in this firmware, including GLD ID <code>1001</code>.</p>
           <p id="firmwareResetNvsWarning" class="status-line" role="alert" hidden>WAJIB Reset NVS untuk GLD1 v0.8.38 berbasis 69a493c: format profil dari firmware lebih baru tidak kompatibel saat downgrade. Centang Reset NVS secara eksplisit sebelum Upload. Semua konfigurasi, hasil nulling, dan binding akan dihapus. Setelah upload, lakukan setup ulang, nulling 8/8, lalu bind model kembali.</p>
           <p id="firmwareUploadStatus" class="status-line" aria-live="polite">Choose the COM port to flash.</p>
@@ -824,6 +854,6 @@
       </div>
     </div>
 
-    <script type="module" src="./js/main.js?v=20261112-average-history-v8"></script>
+    <script type="module" src="./js/main.js?v=20261201-target-ch-readback"></script>
   </body>
 </html>

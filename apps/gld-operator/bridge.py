@@ -137,6 +137,11 @@ GLD_DATASET_REPLAY_ENVIRONMENTS = frozenset({
     "gld_model_1_dataset_replay_wifi", "gld_model_2_dataset_replay_wifi", "gld_model_3_dataset_replay_wifi",
 })
 ATEX_WORKFLOW_MODELS = {f"gld_atex_model_{model}_dataset_workflow_wifi": model for model in (1, 2, 3)}
+GLD4_CYCLE_BENCH_ENV = "gld_atex_model_1_24v_cycle_candidate"
+GLD4_DATASET_BENCH_ENV = "gld_atex_model_1_workflow_candidate"
+GLD4_THERMAL_STUDY_ENV = "gld4_dual_thermal_study"
+GLD4_MODEL_BENCH_ENVIRONMENTS = {f"gld_atex_model_{model}_running_dataset_candidate" for model in (1, 2, 3)}
+GLD4_BENCH_ENVIRONMENTS = {GLD4_CYCLE_BENCH_ENV, GLD4_DATASET_BENCH_ENV, GLD4_THERMAL_STUDY_ENV, *GLD4_MODEL_BENCH_ENVIRONMENTS}
 # The known legacy ATEX image lacks an ATEX runtime marker. This narrow deny
 # catches an accidental env/manifest relabel; hashes are not authentication.
 ATEX_KNOWN_BLOCKED_FIRMWARE_SHA256 = frozenset({
@@ -1691,6 +1696,11 @@ def reject_atex_manifest_before_release(payload: dict[str, Any]) -> None:
     """
     manifest = payload.get("manifest")
     profile = str(manifest.get("boardProfile") or "") if isinstance(manifest, dict) else ""
+    # The exact, explicitly selected bench candidate has its own strict image
+    # verifier below. It does not open any general ATEX release path.
+    if (payload.get("env") in GLD4_BENCH_ENVIRONMENTS and
+            isinstance(manifest, dict) and manifest.get("environment") in GLD4_BENCH_ENVIRONMENTS):
+        return
     if "ATEX" in profile.upper():
         raise RuntimeError("ATEX upload held: integration and device release gates are not complete")
 
@@ -1792,6 +1802,17 @@ def verify_atex_upload_identity(upload_bridge: Any, port: str, target_id: str, t
     upload_bridge.challenge_atex_identity(port, target_id, timeout)
 
 
+def validate_gld4_bench_image(manifest, verified_files, target_id, reset_nvs):
+    import importlib.util
+    path = REPO_ROOT / "firmware" / "tools" / "gld4_cycle_bench_contract.py"
+    spec = importlib.util.spec_from_file_location("gld4_cycle_bench_contract", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("GLD4 candidate verifier unavailable")
+    contract = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(contract)
+    return contract.validate(manifest, verified_files, target_id, reset_nvs)
+
+
 def _firmware_upload_reserved(payload: dict[str, Any], slot: int = 1, *, _reservation: object | None = None) -> dict[str, Any]:
     env = str(payload.get("env") or "").strip()
     require_atex_release(env)
@@ -1803,15 +1824,26 @@ def _firmware_upload_reserved(payload: dict[str, Any], slot: int = 1, *, _reserv
         raise RuntimeError("invalid firmware environment")
     if not re.fullmatch(r"COM\d+", port, re.IGNORECASE):
         raise RuntimeError("port must be a Windows COM port such as COM10")
-    if not re.fullmatch(r"[0-9A-F]{4}", target_id) or not (GLD_ID_MIN <= int(target_id, 16) <= GLD_ID_MAX):
+    # Fresh boards cannot report an ID before the first flash.  A missing ID
+    # is accepted for ordinary uploads only; package validation below still
+    # rejects an ID-specific manifest when the target ID is unknown.  The
+    # ATEX workflow retains its separately verified identity contract.
+    unknown_identity = not target_id and env not in ATEX_WORKFLOW_MODELS
+    if not unknown_identity and (not re.fullmatch(r"[0-9A-F]{4}", target_id) or not (GLD_ID_MIN <= int(target_id, 16) <= GLD_ID_MAX)):
         raise RuntimeError("targetDeviceId must be a GLD ID in 1001-FEFF")
     manifest, verified_files = validate_firmware_package(
         payload.get("manifest"), payload.get("packageFiles"), env, target_id
     )
+    if env in GLD4_BENCH_ENVIRONMENTS:
+        if (payload.get("benchConfirmed") is not True or payload.get("skipPreflight") is True or
+                payload.get("initialFirmware") is True):
+            raise RuntimeError("GLD4 bench upload requires confirmed board and preflight")
+        validate_gld4_bench_image(manifest, verified_files, target_id, reset_nvs)
     if any(b"GLD ATEX MotherBoardGLDVer2" in data or
            hashlib.sha256(data).hexdigest() in ATEX_KNOWN_BLOCKED_FIRMWARE_SHA256
            for _item, data in verified_files):
-        raise RuntimeError("ATEX upload held: integration and device release gates are not complete")
+        if env not in GLD4_BENCH_ENVIRONMENTS:
+            raise RuntimeError("ATEX upload held: integration and device release gates are not complete")
     if env in ATEX_WORKFLOW_MODELS:
         validate_atex_workflow(manifest, payload.get("packageFiles"), env, target_id)
     native_initial = (payload.get("initialFirmware") is True and
@@ -1844,6 +1876,12 @@ def _firmware_upload_reserved(payload: dict[str, Any], slot: int = 1, *, _reserv
     if env in ATEX_WORKFLOW_MODELS and holder != slot:
         raise RuntimeError("ATEX upload held: selected port must be connected in the selected slot")
     upload_bridge = get_serial_bridge(holder if holder is not None else slot)
+    if env in GLD4_BENCH_ENVIRONMENTS and "expectedTelemetryStream" in payload:
+        stream = payload.get("expectedTelemetryStream")
+        current = upload_bridge.status()
+        if (not isinstance(stream, str) or not stream or current.get("telemetryStream") != stream or
+                current.get("connected") is not True or current.get("port", "").upper() != port.upper()):
+            raise RuntimeError("GLD4 upload held: selected serial connection changed")
     if env in ATEX_WORKFLOW_MODELS:
         # Challenge owns the stream through the verified disconnect.
         verify_atex_upload_identity(upload_bridge, port, target_id)
@@ -1874,6 +1912,10 @@ def _firmware_upload_reserved(payload: dict[str, Any], slot: int = 1, *, _reserv
             "--chip", str(manifest["chip"]), "--port", port,
             "--baud", str(manifest["baud"]),
         ]
+        if env in GLD4_BENCH_ENVIRONMENTS:
+            # The stub repeatedly stopped responding on this bench. Use the
+            # ESP ROM loader for this pinned app-only recovery image.
+            esptool_args.append("--no-stub")
         if preerase_nvs:
             # Pre-erase left the chip in ROM: do not boot the app in between.
             esptool_args.extend(["--before", "no_reset"])
@@ -1882,7 +1924,13 @@ def _firmware_upload_reserved(payload: dict[str, Any], slot: int = 1, *, _reserv
             target = temp_dir / item["path"]
             target.write_bytes(content)
             esptool_args.extend([item["offset"], str(target)])
-        cmd = shared_esptool_command(esptool_args)
+        if env in GLD4_BENCH_ENVIRONMENTS:
+            runner = REPO_ROOT / "apps" / "lib" / "run_esptool_gld4_recovery.py"
+            if not runner.is_file():
+                raise RuntimeError("GLD4 recovery esptool runner unavailable")
+            cmd = [sys.executable, str(runner), *esptool_args]
+        else:
+            cmd = shared_esptool_command(esptool_args)
         events.emit("upload_start", {
             "cmd": f"verified shared esptool flash ({len(verified_files)} files)",
             "firmwareVersion": manifest["firmwareVersion"],
@@ -1923,7 +1971,9 @@ def _firmware_upload_reserved(payload: dict[str, Any], slot: int = 1, *, _reserv
         last_output_at = started_at
         while True:
             now = time.monotonic()
-            if now - started_at >= FIRMWARE_UPLOAD_TOTAL_TIMEOUT_SEC or now - last_output_at >= FIRMWARE_UPLOAD_IDLE_TIMEOUT_SEC:
+            total_timeout = 720.0 if env in GLD4_BENCH_ENVIRONMENTS else FIRMWARE_UPLOAD_TOTAL_TIMEOUT_SEC
+            idle_timeout = 90.0 if env in GLD4_BENCH_ENVIRONMENTS else FIRMWARE_UPLOAD_IDLE_TIMEOUT_SEC
+            if now - started_at >= total_timeout or now - last_output_at >= idle_timeout:
                 proc.terminate()
                 try:
                     proc.wait(timeout=3.0)
@@ -2157,6 +2207,11 @@ class Handler(SimpleHTTPRequestHandler):
                     raise RuntimeError("invalid firmware environment")
                 package_dir = REPO_ROOT / "apps" / "operator-hub" / "firmware-packages" / package_env / "latest"
                 manifest = json.loads((package_dir / "manifest.json").read_text(encoding="utf-8"))
+                if package_env in GLD4_BENCH_ENVIRONMENTS:
+                    entries = manifest.get("flashFiles") if isinstance(manifest, dict) else None
+                    if (not isinstance(entries, list) or len(entries) != 1 or
+                            not isinstance(entries[0], dict) or entries[0].get("path") != "firmware.bin"):
+                        raise RuntimeError("invalid GLD4 candidate file list")
                 if package_env in ATEX_WORKFLOW_MODELS:
                     entries = manifest.get("flashFiles") if isinstance(manifest, dict) else None
                     if not isinstance(entries, list) or len(entries) != 4 or any(
@@ -2166,6 +2221,9 @@ class Handler(SimpleHTTPRequestHandler):
                         raise RuntimeError("invalid ATEX package file list")
                 package_files = {str(item["path"]): base64.b64encode((package_dir / str(item["path"])).read_bytes()).decode("ascii") for item in manifest["flashFiles"]}
                 response = {"manifest": manifest, "packageFiles": package_files}
+                if package_env in GLD4_BENCH_ENVIRONMENTS:
+                    _, verified = validate_firmware_package(manifest, package_files, package_env, "1001")
+                    response["gld4BenchEvidence"] = validate_gld4_bench_image(manifest, verified, "1001", False)
                 if package_env in ATEX_WORKFLOW_MODELS:
                     package_id = str(manifest.get("deviceId") or "").upper()
                     target = "1001" if package_id == "ANY" else package_id

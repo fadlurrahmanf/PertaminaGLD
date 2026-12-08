@@ -3,7 +3,7 @@
 
 import { $, elements, state } from "./state.js";
 import { appendLog, getField, switchTab, showBanner, showConfirm } from "./ui.js";
-import { bridgeFetch, refreshPorts, updateSelectedPortDetail, connectSerial, disconnectSerial } from "./bridge-client.js";
+import { bridgeFetch, refreshPorts, updateSelectedPortDetail, connectBridgeSerialOnly, connectSerial, disconnectSerial, holdGld4UploadSerial } from "./bridge-client.js";
 import { applyAndAlert, sendCommand } from "./serial-protocol.js";
 import { requireUnlock } from "./security.js";
 import { restoreGldConfigAfterReset } from "./dataset.js";
@@ -31,11 +31,17 @@ const ATEX_MODEL_SLOTS = Object.fromEntries([1, 2, 3].map((model) => [
   `model_${model}_dataset_workflow_wifi`,
   { label: `Model ${model} — Board ${model}`, available: false,
     environment: `gld_atex_model_${model}_dataset_workflow_wifi`,
-    detail: "Paket ATEX masih dalam verifikasi." }
+    detail: "Rilis Dataset Wi-Fi ATEX belum dibuka. Pilih board GLD4 untuk kandidat uji." }
 ]));
 
+const GLD4_MODELS = new Map([1, 2, 3].map((model) => [String(model), {
+  environment: `gld_atex_model_${model}_running_dataset_candidate`,
+  label: `Model ${model} — LPG, Clean Air`,
+}]));
+const GLD4_BENCH_ENVIRONMENTS = new Set(Array.from(GLD4_MODELS.values(), ({ environment }) => environment));
 let builtinPackageRequestId = 0;
 let verifiedAtexPackage = null;
+let gld4BenchUploadInProgress = false;
 const isAtexWorkflow = (environment) => /^gld_atex_model_[123]_dataset_workflow_wifi$/.test(environment || "");
 
 function isDatasetWifiEnvironment(environment) {
@@ -54,7 +60,7 @@ function requireUploadSlot(slot) {
   if (state.activeSlot !== slot) throw new Error("Slot GLD berubah saat upload; pilih kembali slot perangkat dan periksa statusnya.");
 }
 
-async function readNativeWorkflowInfo(port, slot, timeoutMs, expectedStream = null) {
+async function readNativeWorkflowInfo(port, slot, timeoutMs, expectedStream = null, statusOnly = false) {
   requireUploadSlot(slot);
   const checkPort = async () => {
     requireUploadSlot(slot);
@@ -75,7 +81,7 @@ async function readNativeWorkflowInfo(port, slot, timeoutMs, expectedStream = nu
   if (!Number.isSafeInteger(before.sequence) || before.sequence < 0) throw new Error("Urutan log COM tidak valid; baca ulang identitas GLD.");
   let cursor = before.sequence;
   await bridgeFetch("/api/serial/write", {
-    method: "POST", timeoutMs: 3_000, body: JSON.stringify({ slot, line: "GET_INFO" })
+    method: "POST", timeoutMs: 3_000, body: JSON.stringify({ slot, line: statusOnly ? "GET_STATUS" : "GET_INFO" })
   });
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -84,10 +90,15 @@ async function readNativeWorkflowInfo(port, slot, timeoutMs, expectedStream = nu
     for (const item of recent.lines || []) {
       if (!Number.isSafeInteger(item.sequence) || item.sequence <= cursor) continue;
       cursor = item.sequence;
-      const match = /^GLD_INFO_JSON\s+(\{.*\})\s*$/.exec(String(item.line || "").trim());
+      const pattern = statusOnly ? /^GLD_STATUS_JSON\s+(\{.*\})\s*$/ : /^GLD_INFO_JSON\s+(\{.*\})\s*$/;
+      const match = pattern.exec(String(item.line || "").trim());
       if (!match) continue;
       let info;
       try { info = JSON.parse(match[1]); } catch { throw new Error("GET_INFO GLD tidak valid; upload ditahan."); }
+      if (statusOnly) {
+        await checkPort();
+        return info;
+      }
       const deviceId = String(info?.deviceId || "").toUpperCase();
       if (!isGldId(deviceId)) throw new Error("ID dari GET_INFO GLD tidak valid; upload ditahan.");
       await checkPort();
@@ -100,7 +111,7 @@ async function readNativeWorkflowInfo(port, slot, timeoutMs, expectedStream = nu
 
 async function readAtexFreshIdentity(port, slot, timeoutMs, expectedStream, expectedDeviceId) {
   requireUploadSlot(slot);
-  if (!isGldId(expectedDeviceId)) throw new Error("ID ATEX sebelum flash tidak tersedia.");
+  if (expectedDeviceId && !isGldId(expectedDeviceId)) throw new Error("ID ATEX tidak valid.");
   const result = await bridgeFetch("/api/serial/atex-identity", { method: "POST", timeoutMs,
     body: JSON.stringify({ slot, port, targetDeviceId: expectedDeviceId }) });
   requireUploadSlot(slot);
@@ -112,22 +123,65 @@ async function readAtexFreshIdentity(port, slot, timeoutMs, expectedStream, expe
 }
 
 async function verifyNativeWorkflowReadback(manifest, expectedDeviceId, port, slot) {
-  if (isAtexWorkflow(manifest.environment)) {
+  const bench = GLD4_BENCH_ENVIRONMENTS.has(manifest.environment);
+  if (isAtexWorkflow(manifest.environment) || bench) {
     requireUploadSlot(slot);
-    const serial = await bridgeFetch(`/api/serial/status?slot=${slot}`, { timeoutMs: 3_000 });
+    let serial = await bridgeFetch(`/api/serial/status?slot=${slot}`, { timeoutMs: 3_000 });
     requireUploadSlot(slot);
     if (!serial.connected || String(serial.port || "").toUpperCase() !== port.toUpperCase() ||
         typeof serial.telemetryStream !== "string" || !serial.telemetryStream) {
       throw new Error("Identitas koneksi serial ATEX tidak tersedia atau port berubah.");
     }
-    const identity = await readAtexFreshIdentity(port, slot, 12_000, serial.telemetryStream, expectedDeviceId);
+    // A blank target means no pre-flash identity was available.  Read it
+    // only after flash on the newly connected stream, then bind the nonce
+    // challenge to that actual ID rather than sending an empty placeholder.
+    let challengeDeviceId = expectedDeviceId;
+    if (bench && !challengeDeviceId) {
+      const info = await readNativeWorkflowInfo(port, slot, 35_000, serial.telemetryStream);
+      if (!info) throw new Error(`Flash selesai, tetapi GET_INFO dari ${port} belum diterima.`);
+      challengeDeviceId = info.deviceId;
+    }
+    let identity;
+    const attempts = bench ? 4 : 1;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        identity = await readAtexFreshIdentity(port, slot, 12_000, serial.telemetryStream, challengeDeviceId);
+        break;
+      } catch (error) {
+        // GLD4 may still be scanning the sensor board at the first challenge.
+        if (attempt === attempts || error.message !== "ATEX upload held: nonce identity response timed out") throw error;
+        const current = await bridgeFetch(`/api/serial/status?slot=${slot}`, { timeoutMs: 3_000 });
+        requireUploadSlot(slot);
+        if (!current.connected || String(current.port || "").toUpperCase() !== port.toUpperCase() ||
+            current.telemetryStream !== serial.telemetryStream) {
+          throw new Error("Koneksi GLD4 berubah saat menunggu verifikasi setelah reboot.");
+        }
+        // The backend quarantines a sent nonce after timeout. Reopen the same
+        // port to create a fresh stream before issuing another read-only nonce;
+        // never retry on the ambiguous stream or repeat the flash.
+        requireUploadSlot(slot);
+        elements.portSelect.value = port;
+        if (!(await connectBridgeSerialOnly({ resetSnapshot: true }))) {
+          throw new Error(`Tidak dapat membuka kembali ${port} untuk verifikasi.`);
+        }
+        requireUploadSlot(slot);
+        const fresh = await bridgeFetch(`/api/serial/status?slot=${slot}`, { timeoutMs: 3_000 });
+        requireUploadSlot(slot);
+        if (!fresh.connected || String(fresh.port || "").toUpperCase() !== port.toUpperCase() ||
+            typeof fresh.telemetryStream !== "string" || !fresh.telemetryStream ||
+            fresh.telemetryStream === serial.telemetryStream) {
+          throw new Error("Sambungan baru untuk verifikasi GLD4 belum terkonfirmasi.");
+        }
+        serial = fresh;
+      }
+    }
     if (typeof manifest.firmwareVersion !== "string" || !manifest.firmwareVersion ||
         identity.firmwareVersion !== manifest.firmwareVersion) {
       throw new Error("Flash selesai, tetapi versi firmware nonce ATEX tidak cocok.");
     }
     const deviceId = String(identity.deviceId || "").toUpperCase();
     if (identity.boardProfile !== "GLD ATEX MotherBoardGLDVer2" || !isGldId(deviceId) ||
-        !expectedDeviceId || deviceId !== expectedDeviceId) {
+        (challengeDeviceId && deviceId !== challengeDeviceId)) {
       throw new Error("Flash selesai, tetapi identitas board atau ID ATEX tidak cocok.");
     }
     if (!verifiedAtexPackage || verifiedAtexPackage.environment !== manifest.environment ||
@@ -155,13 +209,19 @@ function requiresGld1DowngradeReset(manifest) {
 
 function updateFirmwareResetGuard() {
   const required = requiresGld1DowngradeReset(state.manifest);
+  const bench = $("firmwareUploadEnv").value === "gld4";
+  const reset = $("firmwareResetNvs");
+  $("firmwareGld4ResetNvsHelp").hidden = !bench;
+  if (bench) reset.checked = false;
+  reset.disabled = bench;
   const warning = $("firmwareResetNvsWarning");
   const help = $("firmwareResetNvsHelp");
   if (warning) warning.hidden = !required;
-  if (help) help.hidden = required;
-  const ready = Boolean(state.manifest && /^COM\d+$/i.test($("firmwareUploadPort")?.value) &&
-    (!isAtexWorkflow(state.manifest.environment) || verifiedAtexPackage?.environment === state.manifest.environment));
-  const consented = !required || $("firmwareResetNvs")?.checked === true;
+  if (help) help.hidden = required || bench;
+  const ready = Boolean(!gld4BenchUploadInProgress && state.manifest && /^COM\d+$/i.test($("firmwareUploadPort")?.value) &&
+    (!bench || selectedGld4Firmware()?.environment === state.manifest.environment) &&
+    (!(bench || isAtexWorkflow(state.manifest.environment)) || verifiedAtexPackage?.environment === state.manifest.environment));
+  const consented = !required || reset.checked;
   $("firmwareUploadConfirmBtn").disabled = !ready || !consented;
   return ready && consented;
 }
@@ -200,7 +260,7 @@ export async function loadManifestFile(fileList) {
 
 function validateManifestForUpload(manifest, env, targetDeviceId) {
   if (!manifest) return "Select a complete schema-v2 firmware package directory first";
-  if (!isGldId(targetDeviceId)) return "target GLD ID must be in 1001-FEFF";
+  if (!isGldId(targetDeviceId) && !(!targetDeviceId && String(manifest.deviceId || "").toUpperCase() === "ANY")) return "target GLD ID must be in 1001-FEFF";
   if (manifest.schemaVersion !== 2 || manifest.packageType !== "pertamina-gld-prebuilt-firmware") return "firmware package must use the trusted schema-v2 format";
   const manifestEnv = manifest.environment;
   if (manifestEnv !== env) return `manifest environment ${manifestEnv} does not match selected env ${env}`;
@@ -298,6 +358,10 @@ export function handleFirmwareUploadProgress(payload) {
   );
 }
 
+function selectedGld4Firmware() {
+  return GLD4_MODELS.get($("firmwareGld4Model").value);
+}
+
 function selectedModelSlot(environment = "gld") {
   const slots = environment === "gld_atex" ? ATEX_MODEL_SLOTS : GLD_MODEL_SLOTS;
   return slots[$("firmwareUploadModel")?.value] || {
@@ -308,6 +372,9 @@ function selectedModelSlot(environment = "gld") {
 
 function updateModelSelection() {
   const environment = $("firmwareUploadEnv")?.value;
+  const gld4 = environment === "gld4";
+  $("firmwareGld4ModelWrap").hidden = !gld4;
+  $("firmwareUploadModelWrap").hidden = gld4;
   const selector = $("firmwareUploadModel");
   const status = $("firmwareUploadModelStatus");
   const supportsModel = environment === "gld" || environment === "gld_atex";
@@ -353,7 +420,7 @@ export async function uploadFirmware() {
   await loadBuiltinPackage($("firmwareUploadEnv").value);
   setUploadProgress(0, "Menunggu upload dimulai…");
   const ready = updateFirmwareResetGuard();
-  setUploadDialogStatus(ready ? "Ready to upload." : requiresGld1DowngradeReset(state.manifest)
+  setUploadDialogStatus(ready ? "Siap upload." : requiresGld1DowngradeReset(state.manifest)
     ? "Paket ini wajib Reset NVS. Baca peringatan dan centang Reset NVS untuk melanjutkan."
     : "Choose a valid package and COM port first.");
   setUploadDialog(true);
@@ -370,13 +437,27 @@ async function loadBuiltinPackage(environment) {
   if (model && !model.available) {
     state.manifest = null;
     state.manifestPackageFiles = new Map();
-    $("firmwareUploadPackage").textContent = `${model.label} belum memiliki package firmware yang dapat diverifikasi.`;
+    $("firmwareUploadPackage").textContent = environment === "gld_atex"
+      ? `Upload Dataset Wi-Fi ATEX ditahan. ${model.detail}`
+      : `${model.label} belum memiliki package firmware yang dapat diverifikasi.`;
     return;
   }
   try {
-    const packageEnvironment = model?.environment || environment;
+    const gld4Firmware = environment === "gld4" ? selectedGld4Firmware() : null;
+    if (environment === "gld4" && !gld4Firmware) throw new Error("Pilih firmware GLD4.");
+    const packageEnvironment = gld4Firmware?.environment || model?.environment || environment;
     const result = await bridgeFetch(`/api/firmware/package?env=${encodeURIComponent(packageEnvironment)}`);
     if (requestId !== builtinPackageRequestId) return;
+    if (GLD4_BENCH_ENVIRONMENTS.has(packageEnvironment)) {
+      const evidence = result.gld4BenchEvidence;
+      const image = result.manifest?.flashFiles?.[0];
+      if (result.manifest?.environment !== packageEnvironment || result.manifest?.flashFiles?.length !== 1 ||
+          image?.path !== "firmware.bin" || image?.offset !== "0x00010000" ||
+          !evidence?.profileId || !/^[a-f0-9]{64}$/.test(evidence.sha256 || "") || evidence.sha256 !== image.sha256) {
+        throw new Error("Paket kandidat GLD4 tidak lolos verifikasi.");
+      }
+      verifiedAtexPackage = { environment: packageEnvironment, profileId: evidence.profileId };
+    }
     if (isAtexWorkflow(packageEnvironment)) {
       const evidence = result.atexEvidence;
       const modelNumber = Number(/^gld_atex_model_([123])_dataset_workflow_wifi$/.exec(packageEnvironment)?.[1]);
@@ -392,17 +473,86 @@ async function loadBuiltinPackage(environment) {
     state.manifest = result.manifest;
     state.manifestPackageFiles = new Map(Object.entries(result.packageFiles || {}));
     if (requiresGld1DowngradeReset(state.manifest)) $("firmwareResetNvs").checked = false;
-    const selectionText = model
+    const selectionText = gld4Firmware ? `GLD4 · ${gld4Firmware.label} (kandidat uji)` : model
       ? `${environment === "gld_atex" ? "GLD ATEX" : "GLD1"} · ${model.label} — ${model.detail} · package ${state.manifest.environment}`
       : `Environment ${state.manifest.environment}`;
-    $("firmwareUploadPackage").textContent = `Firmware terpilih: ${selectionText} · v${state.manifest.firmwareVersion}`;
+    $("firmwareUploadPackage").textContent = `Firmware terpilih: ${selectionText} · v${state.manifest.firmwareVersion}${gld4Firmware ? " · Paket hanya aplikasi; board pabrik juga memerlukan bootloader dan tabel partisi." : ""}`;
   } catch (error) {
     if (requestId !== builtinPackageRequestId) return;
     state.manifest = null;
     state.manifestPackageFiles = new Map();
     $("firmwareUploadPackage").textContent = `Package belum tersedia: ${error.message}`;
   }
-  updateFirmwareResetGuard();
+  const ready = updateFirmwareResetGuard();
+  if (environment === "gld4") setUploadDialogStatus(ready ? "Siap upload." : "Pilih paket GLD4 yang tersedia dan port COM.");
+}
+
+async function performGld4BenchUpload(manifest, port) {
+  if ($("firmwareUploadEnv").value !== "gld4" ||
+      manifest.environment !== selectedGld4Firmware()?.environment || !updateFirmwareResetGuard()) return;
+  gld4BenchUploadInProgress = true;
+  const slot = state.activeSlot;
+  const locked = ["firmwareUploadConfirmBtn", "firmwareUploadCancelBtn", "firmwareUploadEnv",
+    "firmwareUploadModel", "firmwareGld4Model", "firmwareUploadPort"];
+  locked.forEach((id) => { $(id).disabled = true; });
+  let flashCompleted = false;
+  let releaseSerial;
+  try {
+    setUploadProgress(0, "Memeriksa perangkat…");
+    setUploadDialogStatus(`Memeriksa GLD4 pada ${port}…`, "loading");
+    releaseSerial = await holdGld4UploadSerial();
+    const readSerialStatus = async () => {
+      requireUploadSlot(slot);
+      const status = await bridgeFetch(`/api/serial/status?slot=${slot}`, { timeoutMs: 3_000 });
+      requireUploadSlot(slot);
+      return status;
+    };
+    const onPort = (status) => status.connected && String(status.port || "").toUpperCase() === port.toUpperCase();
+    elements.portSelect.value = port;
+    let serial = await readSerialStatus();
+    if (!onPort(serial)) {
+      if (!(await connectBridgeSerialOnly({ resetSnapshot: true }))) throw new Error(`Tidak dapat membuka ${port}.`);
+      serial = await readSerialStatus();
+    }
+    if (!onPort(serial) || !serial.telemetryStream) throw new Error("Koneksi target belum terkonfirmasi.");
+    // A board without application firmware cannot provide an identity.
+    // Verify its actual ID only after flashing; the package does not write it.
+    const targetDeviceId = "";
+    const warning = validateManifestForUpload(manifest, manifest.environment, targetDeviceId);
+    if (warning) throw new Error(warning);
+    const packageFiles = await readPackageFiles(manifest);
+    const currentSerial = await readSerialStatus();
+    if (!onPort(currentSerial) || currentSerial.telemetryStream !== serial.telemetryStream) {
+      throw new Error("Koneksi GLD4 berubah sebelum upload. Pilih kembali port dan ulangi.");
+    }
+    setUploadDialogStatus(`Mengunggah kandidat GLD4 ke ${port} dengan Reset NVS mati…`, "loading");
+    const result = await bridgeFetch("/api/firmware/upload", {
+      method: "POST", timeoutMs: 750_000,
+      body: JSON.stringify({ env: manifest.environment, port, targetDeviceId, resetNvs: false, benchConfirmed: true,
+        expectedTelemetryStream: serial.telemetryStream, manifest, packageFiles, slot })
+    });
+    if (result.ok !== true || result.nvsReset !== false) throw new Error("Hasil flash tidak dapat diverifikasi.");
+    flashCompleted = true;
+    setUploadProgress(99, "Memverifikasi perangkat setelah reboot…");
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    requireUploadSlot(slot);
+    elements.portSelect.value = port;
+    if (!(await connectBridgeSerialOnly({ resetSnapshot: true }))) throw new Error(`Tidak dapat membuka kembali ${port}.`);
+    const verified = await verifyNativeWorkflowReadback(manifest, targetDeviceId, port, slot);
+    setUploadProgress(100, "Firmware kandidat terverifikasi.");
+    setUploadDialogStatus(`Firmware kandidat terverifikasi pada ${port} untuk GLD ${verified.deviceId}. NVS dipertahankan.`, "success");
+    setUploadDialog(false);
+  } catch (error) {
+    const message = `${flashCompleted ? "Flash selesai, verifikasi gagal" : "Upload ditahan atau gagal"}. ${error.message}`;
+    appendLog(`UPLOAD_ERROR ${message}`, "in");
+    setUploadDialogStatus(message, "error");
+  } finally {
+    releaseSerial?.();
+    gld4BenchUploadInProgress = false;
+    locked.forEach((id) => { $(id).disabled = false; });
+    updateModelSelection();
+    updateFirmwareResetGuard();
+  }
 }
 
 async function performFirmwareUpload() {
@@ -415,6 +565,10 @@ async function performFirmwareUpload() {
   const port = $("firmwareUploadPort").value;
   const env = state.manifest?.environment || "gld";
   const manifest = state.manifest;
+  if (GLD4_BENCH_ENVIRONMENTS.has(env)) {
+    await performGld4BenchUpload(manifest, port);
+    return;
+  }
   const nativeWorkflow = hasNativeWorkflowSerial(manifest);
   if (isAtexWorkflow(env) && (!verifiedAtexPackage || verifiedAtexPackage.environment !== env)) {
     setUploadDialogStatus("Upload ditahan: package ATEX belum diverifikasi.", "warn");
@@ -423,7 +577,7 @@ async function performFirmwareUpload() {
   // For identity-preserving Hotspot uploads, the manual Inject ID input is
   // intentionally independent. It must never decide the identity readback.
   let targetDeviceId = nativeWorkflow
-    ? (String(manifest.deviceId || "").toUpperCase() === "ANY" ? "1001" : String(manifest.deviceId || "").toUpperCase())
+    ? (String(manifest.deviceId || "").toUpperCase() === "ANY" ? (isAtexWorkflow(env) ? "1001" : "") : String(manifest.deviceId || "").toUpperCase())
     : getField("targetDeviceId").toUpperCase();
   if (!/^COM\d+$/i.test(port)) {
     appendLog("UPLOAD_SKIPPED select a COM port first", "in");
@@ -461,7 +615,7 @@ async function performFirmwareUpload() {
   let flashCompleted = false;
   try {
     setUploadProgress(0, "Menyiapkan upload…");
-    if (nativeWorkflow) {
+    if (nativeWorkflow && isAtexWorkflow(env)) {
       setUploadDialogStatus(`Membaca ID GLD dari ${port}; ID tersimpan pada perangkat akan dipertahankan…`, "loading");
       requireUploadSlot(uploadSlot);
       await connectSerial();
@@ -526,7 +680,7 @@ async function performFirmwareUpload() {
       appendLog(`UPLOAD_ID_VERIFIED ${port} GLD ${verifiedInfo.deviceId}`, "in");
     }
     setUploadDialogStatus(state.connected
-      ? `Upload berhasil. Connected to ${port}.${verifiedInfo ? ` GLD ${verifiedInfo.deviceId}.` : ""}${nativeWorkflow && !preservedDeviceId ? " ID sebelum flash tidak terbaca; pelestarian ID belum dapat dibandingkan." : ""}`
+      ? `Upload berhasil. Connected to ${port}.${verifiedInfo ? ` GLD ${verifiedInfo.deviceId}.` : ""}${nativeWorkflow && !preservedDeviceId ? " ID awal tidak diperiksa; pelestarian ID belum dapat dibandingkan." : ""}`
       : `Upload berhasil, tetapi reconnect ke ${port} gagal. Periksa Port Setup.`, state.connected && !(nativeWorkflow && !preservedDeviceId) ? "success" : "warn");
     if (state.connected && result.nvsReset) {
       setUploadDialogStatus(`Upload berhasil. NVS direset - reapplying AES key…`, "loading");
@@ -561,6 +715,10 @@ async function performFirmwareUpload() {
 }
 
 export function initFirmwareUploadDialog() {
+  for (const option of $("firmwareGld4Model")?.options || []) {
+    const model = GLD4_MODELS.get(option.value);
+    if (model) option.textContent = model.label;
+  }
   window.addEventListener("gld-upload-progress", (event) => handleFirmwareUploadProgress(event.detail));
   $("firmwareUploadCancelBtn")?.addEventListener("click", () => setUploadDialog(false));
   document.querySelectorAll("[data-upload-dialog-close]").forEach((node) => node.addEventListener("click", () => setUploadDialog(false)));
@@ -574,8 +732,14 @@ export function initFirmwareUploadDialog() {
     await loadBuiltinPackage($("firmwareUploadEnv").value);
     updateFirmwareResetGuard();
   });
+  $("firmwareGld4Model")?.addEventListener("change", async () => {
+    await loadBuiltinPackage($("firmwareUploadEnv").value);
+  });
   $("firmwareUploadPort")?.addEventListener("change", () => {
-    updateFirmwareResetGuard();
+    const ready = updateFirmwareResetGuard();
+    if ($("firmwareUploadEnv").value === "gld4") {
+      setUploadDialogStatus(ready ? "Siap upload." : "Pilih paket GLD4 yang tersedia dan port COM.");
+    }
   });
   $("firmwareResetNvs")?.addEventListener("change", updateFirmwareResetGuard);
 }

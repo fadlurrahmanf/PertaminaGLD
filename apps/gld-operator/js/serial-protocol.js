@@ -5,7 +5,7 @@ import { $, elements, state, encoder, SENSOR_NAMES, SENSOR_MUX_CHANNELS, SENSOR_
 import { setText, setBadge, appendLog, getField, setField, wait, showAlert, showBanner, saveUiSession } from "./ui.js";
 import { syncDeviceSummary, renderFleetPanel } from "./fleet.js";
 import { pruneHistory, drawChart, isSensorChartSeriesVisible, toggleSensorChartSeries } from "./chart.js";
-import { renderNullingChannels, latestFeatureOrderForNulling, updateNullingMeta, appendNulling } from "./nulling.js";
+import { renderNullingChannels, latestFeatureOrderForNulling, updateNullingMeta, appendNulling, invalidateNullingRunContext } from "./nulling.js";
 import {
   updateDatasetFromStatus, maybeCaptureDatasetTelemetry, trackDatasetRuntimeLine, handleDatasetSerialLine
 } from "./dataset.js";
@@ -15,8 +15,23 @@ import { bridgeFetch, connectBridgeSerialOnly } from "./bridge-client.js";
 import { renderExpertStatus, resetExpertStatus } from "./expert.js";
 import { modelBindingState } from "./model-binding.js";
 import { createWarmupNotice, mergeWarmupTelemetry, warmupBlocksPrediction } from "./warmup-notice.js";
+import { createGld4CycleStatus } from "./gld4-cycle-status.js";
 
 const warmupNotice = createWarmupNotice($("sensorWarmupNotice"), SENSOR_NAMES);
+const gld4CycleStatus = createGld4CycleStatus($("gld4CycleStatus"));
+let gld4StabilityExpiryTimer = null;
+
+function noteGld4StabilitySnapshot(status, receivedMs) {
+  if (!status?.telemetry?.stability) return;
+  status._operatorReceivedMs = receivedMs;
+  if (gld4StabilityExpiryTimer !== null) clearTimeout(gld4StabilityExpiryTimer);
+  // Expire the visual status even if the serial stream stops unexpectedly.
+  gld4StabilityExpiryTimer = setTimeout(() => {
+    gld4StabilityExpiryTimer = null;
+    drawChart();
+    if (elements.nullingMeta) updateNullingMeta();
+  }, 3100);
+}
 
 // ---- generic parse helpers ----
 
@@ -213,9 +228,12 @@ function clearSerialResponseWatchIfStartedAt(startedAt) {
 
 export function resetDeviceSnapshot() {
   warmupNotice.reset();
+  gld4CycleStatus.reset();
+  invalidateNullingRunContext();
   state.info = null;
   state.status = null;
   state.mode = "unknown";
+  setTargetChReadback(null);
   syncRunningModeUi();
   setText("deviceId", "Unknown");
   setText("currentChAddress", "Unknown");
@@ -239,12 +257,50 @@ export function resetDeviceSnapshot() {
   renderSensorCheck();
   resetExpertStatus();
   resetQcStatus();
+  renderNullingChannels();
   syncDeviceSummary();
+}
+
+function setTargetChReadback(targetChId, source) {
+  const gauge = $("targetChGauge");
+  const value = $("targetChValue");
+  const verification = $("targetChVerification");
+  if (!gauge || !value || !verification) return;
+
+  const rawId = String(targetChId ?? "").trim().replace(/^0x/i, "");
+  const numericId = /^[\da-f]{1,4}$/i.test(rawId) ? Number.parseInt(rawId, 16) : NaN;
+  if (!Number.isInteger(numericId) || numericId < 0x0010 || numericId > 0x0fff) {
+    gauge.dataset.state = "unknown";
+    value.textContent = "Unknown";
+    verification.textContent = "Waiting for readback";
+    gauge.title = "Waiting for a valid target CH readback from the GLD.";
+    return false;
+  }
+
+  const address = `0x${numericId.toString(16).toUpperCase().padStart(4, "0")}`;
+  const timestamp = new Date();
+  gauge.dataset.state = "verified";
+  value.textContent = address;
+  verification.textContent = `Verified ${source} · ${timestamp.toLocaleTimeString()}`;
+  gauge.title = `Configured target read from GLD ${source} at ${timestamp.toLocaleString()}. This does not confirm that the CH is online or receiving alarms.`;
+  return true;
+}
+
+function setTargetChReadbackPending() {
+  const gauge = $("targetChGauge");
+  const value = $("targetChValue");
+  const verification = $("targetChVerification");
+  if (!gauge || !value || !verification) return;
+  gauge.dataset.state = "pending";
+  value.textContent = "Pending";
+  verification.textContent = "Waiting for reboot readback";
+  gauge.title = "The GLD acknowledged the CH-address change; waiting for a fresh readback after reboot.";
 }
 
 function updateInfo(info) {
   setText("deviceId", info.deviceId);
   setText("currentChAddress", info.targetChId);
+  setTargetChReadback(info.targetChId, "GET_INFO");
   setText("modeValue", info.mode);
   syncRunningModeUi();
   setText("firmwareValue", info.firmwareVersion || info.firmwareName);
@@ -289,18 +345,33 @@ export function renderModelBindingStatus(status) {
   bindingStatus.classList.toggle("error", binding.value === false);
 }
 
+function updateCycleStatus(cycle) {
+  const wasVisible = gld4CycleStatus.isVisible();
+  if (gld4CycleStatus.render(cycle) && !wasVisible) warmupNotice.reset();
+}
+
+function telemetryGasDisplay(telemetry, warmupBlocked) {
+  if (warmupBlocked || telemetry?.observationOnly === true) return { gas: "Belum tersedia", confidence: "—" };
+  return { gas: telemetry?.gasName || formatGas(telemetry?.gasClass),
+    confidence: Number.isFinite(telemetry?.confidence) ? `${telemetry.confidence}%` : "-%" };
+}
+
 function updateStatus(status) {
-  warmupNotice.render(status);
+  if (!gld4CycleStatus.isVisible()) warmupNotice.render(status);
   setText("deviceId", status.deviceId || state.info?.deviceId);
   if (status.targetChId) setText("currentChAddress", status.targetChId);
+  if (Object.prototype.hasOwnProperty.call(status, "targetChId")) {
+    setTargetChReadback(status.targetChId, "GET_STATUS");
+  }
   setText("modeValue", status.mode);
   syncRunningModeUi();
   renderDetectedBoardProfile(status, status);
 
   const telemetry = status.telemetry || {};
   const warmupBlocked = warmupBlocksPrediction(status);
-  setText("gasValue", warmupBlocked ? "Belum tersedia" : telemetry.gasName || formatGas(telemetry.gasClass));
-  setText("confidenceValue", warmupBlocked ? "—" : Number.isFinite(telemetry.confidence) ? `${telemetry.confidence}%` : "-%");
+  const gasDisplay = telemetryGasDisplay(telemetry, warmupBlocked);
+  setText("gasValue", gasDisplay.gas);
+  setText("confidenceValue", gasDisplay.confidence);
 
   const alarm = Boolean(telemetry.alarm || status.alarm);
   updateAlarmState(alarm);
@@ -356,9 +427,9 @@ function maybeAppendTelemetry(status, receivedMs = Date.now()) {
     sampleMs: Number.isFinite(sampleMs) ? sampleMs : null,
     deviceId,
     mode,
-    gasName: telemetry.gasName || formatGas(telemetry.gasClass),
-    gasClass: telemetry.gasClass,
-    confidence: telemetry.confidence,
+    gasName: telemetry.observationOnly === true ? "Belum tersedia" : telemetry.gasName || formatGas(telemetry.gasClass),
+    gasClass: telemetry.observationOnly === true ? null : telemetry.gasClass,
+    confidence: telemetry.observationOnly === true ? null : telemetry.confidence,
     alarm: Boolean(telemetry.alarm),
     sensorVoltage: telemetry.sensorVoltage.slice(0, 8),
     sensorGain: Array.isArray(telemetry.sensorGain) ? telemetry.sensorGain.slice(0, 8) : [],
@@ -386,8 +457,9 @@ export function replayRunningTelemetry(records) {
         !Array.isArray(telemetry.sensorVoltage) || !Number.isFinite(record.receivedMs)) continue;
     const sampleMs = Number(telemetry.sampleMs);
     recovered.push({ ts: record.receivedMs, sampleMs: Number.isFinite(sampleMs) ? sampleMs : null,
-      deviceId: message.deviceId || "", mode, gasName: telemetry.gasName || formatGas(telemetry.gasClass),
-      gasClass: telemetry.gasClass, confidence: telemetry.confidence, alarm: Boolean(telemetry.alarm),
+      deviceId: message.deviceId || "", mode, gasName: telemetry.observationOnly === true ? "Belum tersedia" : telemetry.gasName || formatGas(telemetry.gasClass),
+      gasClass: telemetry.observationOnly === true ? null : telemetry.gasClass,
+      confidence: telemetry.observationOnly === true ? null : telemetry.confidence, alarm: Boolean(telemetry.alarm),
       sensorVoltage: telemetry.sensorVoltage.slice(0, 8),
       sensorGain: Array.isArray(telemetry.sensorGain) ? telemetry.sensorGain.slice(0, 8) : [],
       sensorStatus: Array.isArray(telemetry.sensorStatus) ? telemetry.sensorStatus.slice(0, 8) : [],
@@ -419,7 +491,14 @@ function syncRunningModeUi() {
     notice.hidden = !otherMode;
     if (otherMode) {
       const label = mode === "dataset" ? "Dataset" : mode === "nulling" ? "Nulling" : mode;
-      notice.textContent = `GLD masih mode ${label}. Angka sensor di atas dapat berasal dari sampel terakhir; grafik Running baru bergerak setelah klik Switch to Running dan GLD selesai reboot.`;
+      const stations = state.status?.hotspotStations ?? state.info?.hotspotStations;
+      if (mode === "dataset" && Number.isInteger(stations)) {
+        notice.textContent = stations > 0
+          ? `GLD4 dalam mode Dataset. ${stations} perangkat tersambung ke hotspot. Putuskan koneksi Wi-Fi untuk kembali ke Running.`
+          : "GLD4 dalam mode Dataset. Running akan dilanjutkan otomatis setelah hotspot kosong.";
+      } else {
+        notice.textContent = `GLD masih mode ${label}. Angka sensor di atas dapat berasal dari sampel terakhir. Grafik Running baru bergerak setelah klik Switch to Running dan GLD selesai reboot.`;
+      }
     }
   }
   const switchButton = document.querySelector('#running [data-mode="inference"]');
@@ -1056,8 +1135,10 @@ function updateLightweightTelemetry(message, receivedMs = Date.now()) {
   };
   state.status = status;
   state.mode = status.mode || state.mode;
+  noteGld4StabilitySnapshot(status, receivedMs);
   updateStatus(status);
   maybeAppendTelemetry(status, receivedMs);
+  if (status.telemetry?.stability && !status.telemetry?.valid) drawChart();
 }
 
 function renderEnvironment(environment) {
@@ -1719,6 +1800,14 @@ function parseLegacyLine(line) {
 export function handleLine(rawLine, receivedMs = Date.now()) {
   const line = rawLine.trim();
   if (!line) return;
+  if (line.startsWith("GLD_24V_CYCLE_STATUS_JSON ")) {
+    try {
+      updateCycleStatus(parseJsonAfter("GLD_24V_CYCLE_STATUS_JSON", line));
+    } catch (error) {
+      appendLog(`PARSER_ERROR ${error.message}`, "in");
+    }
+    return;
+  }
   appendLog(line, "in");
   trackDatasetRuntimeLine(line);
   parseBootDiagnosticLine(line);
@@ -1730,6 +1819,9 @@ export function handleLine(rawLine, receivedMs = Date.now()) {
       state.info = info;
       state.mode = info.mode || state.mode;
       updateInfo(info);
+      // A nulling run can start before GET_INFO arrives. Refresh GLD4 details
+      // after identity is known; the run context is invalidated on reconnect.
+      if (info.boardProfile === "GLD ATEX MotherBoardGLDVer2") renderNullingChannels();
       updateQcLoraFromDevice(info, state.status);
       // STATUS can arrive before INFO. Once the exact ATEX profile is known,
       // refresh only the same-device snapshot; do not send another command.
@@ -1747,9 +1839,12 @@ export function handleLine(rawLine, receivedMs = Date.now()) {
       recordSerialResponse("status");
       state.status = status;
       state.mode = status.mode || state.mode;
+      noteGld4StabilitySnapshot(status, receivedMs);
+      if (status.cycle24v) updateCycleStatus(status.cycle24v);
       updateStatus(status);
       updateQcLoraFromDevice(state.info, status);
-      maybeAppendTelemetry(status);
+      maybeAppendTelemetry(status, receivedMs);
+      if (status.telemetry?.stability && !status.telemetry?.valid) drawChart();
       return;
     }
 
@@ -1780,12 +1875,16 @@ export function handleLine(rawLine, receivedMs = Date.now()) {
       if (ack.deviceId) setText("deviceId", ack.deviceId);
       if (ack.cmd === "SET_DEVICE_ID" && ack.status === "ok") setText("deviceId", ack.deviceId);
       if (ack.chId) setText("currentChAddress", ack.chId);
+      if (ack.cmd === "SET_CH_ADDRESS" && ack.status === "ok") setTargetChReadbackPending();
       setBadge(elements.protocolLabel, `${ack.cmd}: ${ack.status}`, ack.status === "ok" ? "ok" : "warn");
       syncDeviceSummary();
       if (state.pendingAckWait && state.pendingAckWait.cmd === ack.cmd) {
         const { resolve } = state.pendingAckWait;
         state.pendingAckWait = null;
         resolve(ack);
+      } else if (ack.cmd === "SET_MODE" && ack.status !== "ok" &&
+          typeof ack.message === "string" && ack.message.toLowerCase().includes("hotspot gld4")) {
+        showBanner(ack.message, "warn");
       }
       return;
     }

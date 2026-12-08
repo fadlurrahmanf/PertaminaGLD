@@ -40,7 +40,7 @@ def main() -> None:
         board = board.replace("namespace pgl::gld::board {", "namespace pgl { namespace gld { namespace board {")
         board = board.rstrip()[:-1] + "}}}\n"
         (folder / "BoardPins.h").write_text(board, encoding="utf-8")
-        for name in ("GldAds1256Reader.h", "GldDacMux.h", "GldNullingProfile.h", "GldNullingService.h"):
+        for name in ("GldAds1256Reader.h", "GldDacMux.h", "GldNullingProfile.h", "GldNullingService.h", "Gld4AdaptiveNullingExperiment.h"):
             text = (INCLUDES / name).read_text(encoding="utf-8")
             (folder / name).write_text(legacy_namespaces(text), encoding="utf-8")
         (folder / SOURCE.name).write_text(legacy_namespaces(SOURCE.read_text(encoding="utf-8")), encoding="utf-8")

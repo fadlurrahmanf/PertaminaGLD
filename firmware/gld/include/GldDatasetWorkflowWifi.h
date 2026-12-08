@@ -61,6 +61,9 @@ bool sampleDue();
 bool samplingActive();
 // Terminal failure keeps retained data available for drain and reconciliation.
 void failSession(const char* reason);
+#if PGL_GLD4_HOTSPOT_MODE
+void endHotspotAcquisition();
+#endif
 // Session ownership includes Pause, replay and finalization, and is released
 // only after a terminal session is fully delivered and the client disconnects.
 bool ownsSession();

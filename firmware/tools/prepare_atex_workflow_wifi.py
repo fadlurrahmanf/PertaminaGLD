@@ -17,6 +17,8 @@ import re
 import stat
 
 CANDIDATES = tuple(f"gld_atex_model_{n}_workflow_candidate" for n in (1, 2, 3))
+RUNNING_DATASET_CANDIDATES = tuple(f"gld_atex_model_{n}_running_dataset_candidate" for n in (1, 2, 3))
+THERMAL_STUDY_CANDIDATE = "gld4_dual_thermal_study"
 _ERROR = "ATEX workflow credential preparation failed"
 _PATTERN = re.compile(r"[A-Za-z0-9_-]{8,63}\Z")
 
@@ -39,7 +41,8 @@ def _reject_redirects(path):
 
 
 def _prepare(project, build, environment):
-    if environment not in CANDIDATES:
+    candidate_family = RUNNING_DATASET_CANDIDATES if environment in RUNNING_DATASET_CANDIDATES or environment == THERMAL_STUDY_CANDIDATE else CANDIDATES
+    if environment not in candidate_family and environment != THERMAL_STUDY_CANDIDATE:
         raise ValueError()
     project = Path(project).absolute()
     _reject_redirects(project)
@@ -76,11 +79,11 @@ def _prepare(project, build, environment):
         raise ValueError()
 
     paths = [project / ".pio" / "gld-dataset-workflow-wifi" / name / "credentials.local.json"
-             for name in CANDIDATES]
+             for name in candidate_family]
     for path in paths:
         _reject_redirects(path)
     if any(path.exists() for path in paths):
-        for name, path in zip(CANDIDATES, paths):
+        for name, path in zip(candidate_family, paths):
             if not path.is_file() or path.stat().st_size > 16384:
                 raise ValueError()
             value = json.loads(path.read_text(encoding="utf-8"))

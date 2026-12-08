@@ -299,6 +299,9 @@ void websocket(uint8_t client, WStype_t type, uint8_t* payload, size_t length) {
                 capabilities["durable_replay"] = true;
                 capabilities["prediction"] = predictSample != nullptr;
                 capabilities["requires_protocol3_client"] = true;
+#if PGL_GLD4_HOTSPOT_MODE
+                capabilities["sht40_csv"] = true;
+#endif
                 hello["prediction_ready"] = state.predictionReady;
                 JsonObject model = hello.createNestedObject("model");
                 model["profile_id"] = modelInfo.profileId;
@@ -587,6 +590,15 @@ bool sampleMessageLocked(ControlMessage& wire, uint32_t& sequence) {
     doc["label"] = state.label;
     doc["nulling_profile_id"] = state.profile;
     doc["overrun_count"] = record->overruns;
+#if PGL_GLD4_HOTSPOT_MODE
+    if (record->sample.raw.environmentValid) {
+        doc["temperature_c"] = record->sample.raw.temperatureC;
+        doc["humidity_pct"] = record->sample.raw.humidityPct;
+    } else {
+        doc["temperature_c"] = nullptr;
+        doc["humidity_pct"] = nullptr;
+    }
+#endif
     JsonArray voltage = doc.createNestedArray("sensor_voltage");
     JsonArray gain = doc.createNestedArray("sensor_gain");
     JsonArray status = doc.createNestedArray("sensor_status");
@@ -800,6 +812,17 @@ bool clientConnected() {
     return state.client >= 0;
 }
 
+#if PGL_GLD4_HOTSPOT_MODE
+void endHotspotAcquisition() {
+    if (!initialized || !guard) return;
+    Lock lock;
+    if (state.sampling || state.paused) stopLocked("hotspot_disconnected", true);
+    // Keep buffered samples and their profile for replay after reconnect.
+    // Only live acquisition ownership is released here.
+    state.sessionLease = false;
+}
+#endif
+
 bool exchangeNativeBusy(bool busy) { return nativeBusy.exchange(busy); }
 
 void setRadioDrainBlocksStart(bool blocked) { radioDrainBlocksStart.store(blocked); }
@@ -820,7 +843,11 @@ void refreshRuntime(uint8_t nullingProfileId) {
         Lock lock;
         state.ready = ready;
         state.predictionReady = predictionReady;
+#if PGL_GLD4_HOTSPOT_MODE
+        if (!state.sessionLease && state.summarySent && retained.size() == 0) {
+#else
         if (!state.sessionLease) {
+#endif
             invalidated = state.profile != nullingProfileId;
             state.profile = nullingProfileId;
         }

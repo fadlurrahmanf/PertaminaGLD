@@ -16,8 +16,18 @@ BASELINE = ROOT / 'firmware/tests/fixtures/workflow-baseline.json'
 # cp1252 decoding produces another digest of identical comment bytes.
 # Non-workflow source also includes the GLD1 LoRa RX scan update. Freeze that
 # current baseline so this gate still detects unintended workflow spillover.
-OLD_UNIFIED = '427b579913e6f8209b501969b18520a5e86a46b8574778ac235dc397069302f8'
+# Audited committed HEAD 83d4cef1 includes the explicit H2 opt-in inference
+# authorization from fca3c4d4. Do not approve uncommitted shared changes merely
+# by replacing this digest with the current checkout's value.
+OLD_UNIFIED = '8cb702ae6444fe331c80a2ab62abc514578bef6f86d5dba025890a97dee93564'
 OLD_ENVIRONMENTS = 'fe1c34e2087a57c7b654d0ab484387bee5fee50d3a73ff2fea1a2a8e0ee3f8ed'
+# CH-small release refreshed in commit 9e36bca0. These three exceptions have
+# been compared with committed HEAD; all other historical artifacts stay pinned.
+REVIEWED_PACKAGE_HASHES = {
+    'apps/operator-hub/firmware-packages/ch_small/latest/firmware.bin': '25d2f141bc6391506e582f1c26e0fc27e221d45e9997fea881df6e8059e1e815',
+    'apps/operator-hub/firmware-packages/ch_small/latest/manifest.json': '0b9b404ea90195c1cfdcb955aefd03fe592adc5a097d617bb7dfe9e58dad73de',
+    'apps/operator-hub/firmware-packages/ch_small/latest/manifest.sha256': '5d3ed441f2dc0c4d8d9d63c4e654fdccff3771042d5d8a887be6db85aa50fd7c',
+}
 spec = importlib.util.spec_from_file_location('workflow_old_isolation', Path(__file__).with_name('test_dataset_replay_source.py'))
 old = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(old)
@@ -59,8 +69,64 @@ def select_atex_off_single_nulling(source: str) -> str:
     return ''.join(lines[:guard] + lines[outer_else + 1:end] + lines[end + 1:])
 
 
+def select_cycle_candidate_off(source: str) -> str:
+    """Select only the strict positive additive cycle guard as disabled.
+
+    Call after absent_workflow so mixed workflow/cycle identity guards have
+    already selected their old branch. Reject unfamiliar expressions rather
+    than accidentally discarding a condition that can be true without cycle.
+    """
+    flag = 'PGL_GLD_24V_CYCLE_CANDIDATE'
+    expected = '#if defined(' + flag + ') && ' + flag
+    stack, output = [], []
+    visible = lambda: all(enabled for _feature, enabled in stack)
+    for line in source.splitlines(keepends=True):
+        directive = line.strip()
+        if re.match(r'#\s*(if|ifdef|ifndef)\b', directive):
+            feature = flag in directive
+            if feature:
+                if directive != expected:
+                    raise AssertionError('Unexpected cycle candidate guard expression')
+                stack.append([True, False])
+            else:
+                if visible(): output.append(line)
+                stack.append([False, True])
+        elif directive.startswith('#elif') and stack:
+            if stack[-1][0] or flag in directive:
+                raise AssertionError('Unexpected cycle candidate elif')
+            if visible(): output.append(line)
+        elif directive.startswith('#else') and stack:
+            if stack[-1][0]:
+                stack[-1][1] = True
+            elif visible():
+                output.append(line)
+        elif directive.startswith('#endif') and stack:
+            feature, _enabled = stack.pop()
+            if not feature and visible(): output.append(line)
+        elif visible():
+            output.append(line)
+    if stack:
+        raise AssertionError('Unbalanced cycle candidate guards')
+    return ''.join(output)
+
+
+def legacy_workflow_source(source: str) -> str:
+    source = select_atex_off_single_nulling(source)
+    # The only combined-build elif leads back to the original version guard.
+    source = re.sub(
+        r'#if PGL_GLD4_HOTSPOT_MODE\nconstexpr const char\* GLD_RUNTIME_FIRMWARE_VERSION = "0\.8\.30-gld4\.\d+";\n'
+        r'#elif PGL_GLD_BOARD_PROFILE_WROOM_U1_N16R8 && !PGL_GLD_BOARD_PROFILE_GLD2\n',
+        '#if PGL_GLD_BOARD_PROFILE_WROOM_U1_N16R8 && !PGL_GLD_BOARD_PROFILE_GLD2\n', source)
+    # Reuse the strict guard selector for the independent additive feature.
+    source = source.replace('#if PGL_GLD4_HOTSPOT_MODE\n',
+                            '#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE\n')
+    if 'PGL_GLD4_HOTSPOT_MODE' in source:
+        raise AssertionError('Unexpected hotspot mode guard')
+    return select_cycle_candidate_off(old.absent_workflow(source))
+
+
 def legacy_workflow_source_digest(source: str) -> str:
-    selected = old.absent_workflow(select_atex_off_single_nulling(source))
+    selected = legacy_workflow_source(source)
     meaningful = '\n'.join(line for line in selected.splitlines() if line.strip())
     return hashlib.sha256(meaningful.encode()).hexdigest()
 
@@ -72,7 +138,12 @@ class WorkflowIsolation(unittest.TestCase):
         for relative, checksum in baseline['hashes'].items():
             self.assertNotIn('credentials.local.json', relative, 'Never inspect real private credentials')
             with self.subTest(path=relative):
-                data = (ROOT / relative.replace('\\', '/')).read_bytes()
+                portable = relative.replace('\\', '/')
+                data = (ROOT / portable).read_bytes()
+                if portable in REVIEWED_PACKAGE_HASHES:
+                    checksum = REVIEWED_PACKAGE_HASHES[portable]
+                    if Path(portable).suffix != '.bin':
+                        data = data.replace(b'\r\n', b'\n')
                 actual = hashlib.sha256(data).hexdigest()
                 if actual != checksum and Path(relative).suffix in {'.cpp', '.h', '.py'}:
                     # Git may check out text files with CRLF on another Windows PC.
@@ -86,7 +157,7 @@ class WorkflowIsolation(unittest.TestCase):
 
     def test_workflow_disabled_preserves_all_old_unified_source(self):
         source = (ROOT / 'firmware/gld/src/GldUnifiedMain.cpp').read_text(encoding='utf-8')
-        selected = old.absent_workflow(select_atex_off_single_nulling(source))
+        selected = legacy_workflow_source(source)
         self.assertEqual(legacy_workflow_source_digest(source), OLD_UNIFIED)
         self.assertNotIn('datasetworkflowwifi', selected)
 
@@ -96,19 +167,19 @@ class WorkflowIsolation(unittest.TestCase):
         # GLD2 would change behavior even though ATEX is selected separately.
         marker = '    if (!result.success) {\n#if defined(PGL_GLD1_FAST_NULLING)'
         self.assertEqual(source.count(marker), 1)
-        self.assertEqual(legacy_workflow_source_digest(source), OLD_UNIFIED)
+        current = legacy_workflow_source_digest(source)
         altered = source.replace(marker, marker.replace('!result.success', 'result.success'), 1)
-        self.assertNotEqual(legacy_workflow_source_digest(altered), OLD_UNIFIED)
+        self.assertNotEqual(legacy_workflow_source_digest(altered), current)
         # Also alter the old GLD1-only rollback target without touching ATEX.
         old_restore = 'const bool restored = dac.writeDac(static_cast<uint8_t>(channel), existing.dacCode[channel])'
         self.assertEqual(source.count(old_restore), 2)
         position = source.rfind(old_restore)
         changed_restore = source[:position] + old_restore.replace('existing.dacCode[channel]', '0') + source[position + len(old_restore):]
-        self.assertNotEqual(legacy_workflow_source_digest(changed_restore), OLD_UNIFIED)
+        self.assertNotEqual(legacy_workflow_source_digest(changed_restore), current)
         atex_marker = 'GLD_ATEX_NULLING_SINGLE_RESTORE channel=%d writeOk=%u runtimeInvalidated=1'
         self.assertEqual(source.count(atex_marker), 1)
         atex_only = source.replace(atex_marker, 'GLD_ATEX_NULLING_SINGLE_RESTORE_MUTATED', 1)
-        self.assertEqual(legacy_workflow_source_digest(atex_only), OLD_UNIFIED)
+        self.assertEqual(legacy_workflow_source_digest(atex_only), current)
 
     def test_isolation_selector_keeps_old_replay_and_plain_branches(self):
         source = '#if PGL_GLD_DATASET_WORKFLOW\nnew\n#elif PGL_GLD_DATASET_REPLAY\noldreplay\n#else\noldplain\n#endif\n'
@@ -116,17 +187,44 @@ class WorkflowIsolation(unittest.TestCase):
         self.assertEqual(old.absent_workflow('#if OLD\nold\n#elif PGL_GLD_DATASET_WORKFLOW\nnew\n#else\nplain\n#endif\n'),
                          '#if OLD\nold\n#else\nplain\n#endif\n')
 
+    def test_legacy_scan_still_evaluates_by_default(self):
+        source = (ROOT / 'firmware/gld/src/GldUnifiedMain.cpp').read_text(encoding='utf-8')
+        signature = source[source.index('bool runScan('):source.index('{', source.index('bool runScan('))]
+        self.assertIn('bool captureOnly = false', signature)
+        scan = old.body(source, 'bool runScan(')
+        self.assertIn('if (captureOnly)', scan)
+        self.assertIn('evaluateCapturedScan(allValid, primed, mavVoltage);', scan)
+        self.assertLess(scan.index('if (captureOnly)'), scan.index('evaluateCapturedScan('))
+        evaluation = old.body(source, 'void evaluateCapturedScan(')
+        self.assertIn('runInference(mavVoltage)', evaluation)
+        self.assertIn('updateAlarmOutputs(alarm)', evaluation)
+
+    def test_cycle_selector_preserves_legacy_branch_and_mutations(self):
+        guard = '#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE\n'
+        source = '#if OLD\nold\n' + guard + 'candidate\n#else\nlegacy\n#endif\n#endif\n'
+        self.assertEqual(select_cycle_candidate_off(source), '#if OLD\nold\nlegacy\n#endif\n')
+        self.assertEqual(select_cycle_candidate_off(source.replace('candidate\n', 'changed\n')), select_cycle_candidate_off(source))
+        self.assertNotEqual(select_cycle_candidate_off(source.replace('legacy\n', 'regression\n')), select_cycle_candidate_off(source))
+        with self.assertRaises(AssertionError):
+            select_cycle_candidate_off('#if PGL_GLD_24V_CYCLE_CANDIDATE || OLD\nnew\n#endif\n')
+        with self.assertRaises(AssertionError):
+            select_cycle_candidate_off(guard + 'new\n')
+
     def test_exact_three_environments_inherit_matching_stage_one(self):
         config = configparser.ConfigParser(interpolation=None, strict=False)
         config.read(ROOT / 'firmware/platformio.ini', encoding='utf-8')
         new = {f'env:gld_model_{model}_dataset_workflow_wifi' for model in (1, 2, 3)}
         atex_candidates = {f'env:gld_atex_model_{model}_{kind}_candidate'
-                           for model in (1, 2, 3) for kind in ('', 'workflow')}
+                           for model in (1, 2, 3) for kind in ('', 'workflow', '24v_cycle', 'running_dataset')}
         # Base candidate names do not contain a doubled separator.
         atex_candidates = {name.replace('__candidate', '_candidate') for name in atex_candidates}
         selected = {name for name in config.sections() if '-DPGL_GLD_DATASET_WORKFLOW=1' in config[name].get('build_flags', '')}
         self.assertEqual(selected, new | {'env:gld_atex_model_1_workflow_candidate'})
-        previous = {name: dict(config[name]) for name in config.sections() if name not in new | atex_candidates}
+        # Reviewed additive environments must not invalidate preservation of
+        # every original section. Do not discard or normalize original fields.
+        added = {f'env:{device}_v{version}' for device in ('ch', 'gw') for version in (1, 2, 3)}
+        added.add('env:gld_model_1_h2_dataset_workflow_wifi')
+        previous = {name: dict(config[name]) for name in config.sections() if name not in new | atex_candidates | added}
         self.assertEqual(hashlib.sha256(json.dumps(previous, sort_keys=True, separators=(',', ':')).encode()).hexdigest(), OLD_ENVIRONMENTS)
         for model in (1, 2, 3):
             env = config[f'env:gld_model_{model}_dataset_workflow_wifi']
@@ -276,10 +374,18 @@ class WorkflowSourceShape(unittest.TestCase):
         self.assertIn('network->predict(averaged, confidence)', callback)
         self.assertNotRegex(callback, r'\bads\s*(\.|->)|readChannel\s*\(|captureDatasetWifi\s*\(')
         gate = old.body(self.unified, 'bool datasetWorkflowPredictionReady()')
-        for required in ('PRODUCTION_APPROVED', '!FIELDTEST_MODEL_UNVERIFIED', '!SIMULATED_MODEL_OUTPUT',
+        for required in ('MODEL_INFERENCE_AUTHORIZED', '!FIELDTEST_MODEL_UNVERIFIED', '!SIMULATED_MODEL_OUTPUT',
                          'isModelBindingValid', 'modelFingerprint == fingerprint',
                          'modelBinding.nullingProfileId == nullingProfileId', 'runtimeDacVerificationReady()'):
             self.assertIn(required, gate)
+        self.assertIn('constexpr bool MODEL_INFERENCE_AUTHORIZED = pgl::gld::model::PRODUCTION_APPROVED || TEST_MODEL_INFERENCE_ENABLED;', self.unified)
+        self.assertRegex(self.unified, r'#if defined\(PGL_GLD_H2_LPG_TEST_INFERENCE\) && PGL_GLD_H2_LPG_TEST_INFERENCE\s+constexpr bool TEST_MODEL_INFERENCE_ENABLED = true;\s+#else\s+constexpr bool TEST_MODEL_INFERENCE_ENABLED = false;')
+        config = configparser.ConfigParser(interpolation=None, strict=False)
+        config.read(ROOT / 'firmware/platformio.ini', encoding='utf-8')
+        for model in (1, 2, 3):
+            self.assertNotIn('PGL_GLD_H2_LPG_TEST_INFERENCE', config[f'env:gld_atex_model_{model}_workflow_candidate'].get('build_flags', ''))
+            metadata = (ROOT / f'firmware/gld/models/model_{model}/ModelMetadata.h').read_text(encoding='utf-8')
+            self.assertIn('constexpr bool PRODUCTION_APPROVED = true;', metadata)
         self.assertIn('resetPrediction()', old.body(self.source, 'void acquireDueSample()'))
         self.assertNotIn('predictDatasetWorkflow', old.absent_workflow(self.unified))
 

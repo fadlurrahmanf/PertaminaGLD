@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
+const base='http://127.0.0.1:5174';
+async function req(path,token,body){const r=await fetch(base+path,{method:body?'POST':'GET',headers:{...(token?{'X-GLD-Bridge-Token':token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(10000)});const j=await r.json();if(!r.ok)throw Error(`${path}: ${JSON.stringify(j)}`);return j}
+const token=(await req('/api/health')).csrfToken, serial=await req('/api/serial/status?slot=1',token);if(!serial.connected||serial.port.toUpperCase()!=='COM3')throw Error('COM3 tidak terhubung');let cursor=(await req('/api/serial/recent?slot=1&after=0',token)).sequence;
+const f=fs.createWriteStream(new URL('./nulling-fixed64.log',import.meta.url),{flags:'wx'});
+async function write(line){await req('/api/serial/write',token,{slot:1,line})}
+async function collect(){const state=await req(`/api/serial/recent?slot=1&after=${cursor}`,token);cursor=state.sequence;const lines=(state.lines||[]).map(x=>x.line);for(const line of lines){if(/NULLING_|GLD_CMD_ACK_JSON|BOOT_.*(MCP|DAC|ADS)|RUNTIME_DAC_VERIFY/.test(line))f.write(line+'\n');if(/NULLING_(FIXED_GAIN|SERVICE_START|CH_START|CH_RETRY|BASELINE_DONE|BASELINE_NOISE|CONFIRM_OK|CH_FAIL|SERVICE_DONE|NVS_SAVE|RUNTIME_RESULT)|GLD_CMD_ACK_JSON/.test(line))console.log(line)}return lines}
+async function ack(name){for(let i=0;i<60;i++){await sleep(300);const lines=await collect();for(const line of lines){if(line.startsWith('GLD_CMD_ACK_JSON ')){let a;try{a=JSON.parse(line.slice(17))}catch{continue}if(a.cmd===name){if(a.status!=='ok')throw Error(`${name}: ${a.status} ${a.message}`);return a}}} }throw Error(`Tidak ada ACK ${name}`)}
+await write('VERIFY_CLEAN_AIR_FOR_NULLING');await ack('VERIFY_CLEAN_AIR_FOR_NULLING');await write('SET_MODE nulling');await ack('SET_MODE');console.log('NULLING_REQUEST_ACCEPTED');const start=Date.now();
+while(Date.now()-start<2400000){await sleep(500);const lines=await collect();if(lines.some(x=>/NULLING_RUNTIME_RESULT=(PASS|FAIL_RETRY|PARTIAL_RETRY)/.test(x))){await sleep(1500);await collect();f.end();await new Promise(r=>f.on('finish',r));console.log('CAPTURE_FINISHED');process.exit(0)}}f.end();throw Error('Timeout monitoring nulling; jangan ulang otomatis');

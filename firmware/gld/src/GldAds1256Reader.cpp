@@ -290,6 +290,40 @@ GldAds1256Reading GldAds1256Reader::readChannel(uint8_t channel) {
     return {GldAds1256Status::Ok, static_cast<int32_t>(raw), voltage, gain, saturated};
 }
 
+GldAds1256Reading GldAds1256Reader::readChannelFixedGain64(uint8_t channel) {
+    if (!initialized_ || spi_ == nullptr)
+        return {GldAds1256Status::NotReady, 0, 0.0f, 64, false};
+    if (channel >= pgl::gld::board::SENSOR_COUNT)
+        return {GldAds1256Status::InvalidChannel, 0, 0.0f, 64, false};
+    // Keep the reader's cached index synchronized with the hardware so later
+    // non-nulling reads may safely use their existing automatic gain policy.
+    const uint8_t previousIndex = pgaIndex_[channel];
+    pgaIndex_[channel] = 0;
+    gainConfirmDown_[channel] = gainConfirmUp_[channel] = 0;
+    if (!applyGain(channel)) {
+        pgaIndex_[channel] = previousIndex;
+        return {GldAds1256Status::DrdyTimeout, 0, 0.0f, 64, false};
+    }
+    // Verify the actual ADCON PGA bits. A software-cached index alone does not
+    // prove the converter remained at gain 64 between service callbacks.
+    uint8_t adcon = 0;
+    if (!readRegisterBounded(*spi_, REG_ADCON, adcon, ADS1256_CONFIG_DRDY_TIMEOUT_MS)) {
+        activePgaIndex_ = 0xFF;
+        return {GldAds1256Status::DrdyTimeout, 0, 0.0f, 64, false};
+    }
+    if ((adcon & 0x07u) != PGA_REGISTER_TABLE[0]) {
+        activePgaIndex_ = 0xFF;
+        return {GldAds1256Status::GainMismatch, 0, 0.0f, 64, false};
+    }
+    long raw = 0;
+    if (!readSingleInternal(channel, raw))
+        return {GldAds1256Status::DrdyTimeout, 0, 0.0f, 64, false};
+    const float voltage = convertToVoltage(raw, 64);
+    const float maxVoltage = (2.0f * GLD_ADS1256_VREF_VOLTS) / 64.0f;
+    const bool saturated = fabsf(voltage) >= (ADS1256_AGC_SATURATION_RATIO * maxVoltage);
+    return {GldAds1256Status::Ok, static_cast<int32_t>(raw), voltage, 64, saturated};
+}
+
 bool GldAds1256Reader::gainCalibrate(uint8_t channel) {
     long raw = 0;
     if (!readSingleInternal(channel, raw)) {
@@ -385,6 +419,8 @@ const char* gldAds1256StatusName(GldAds1256Status status) {
             return "DrdyTimeout";
         case GldAds1256Status::InvalidChannel:
             return "InvalidChannel";
+        case GldAds1256Status::GainMismatch:
+            return "GainMismatch";
     }
     return "Unknown";
 }

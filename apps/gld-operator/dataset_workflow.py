@@ -135,8 +135,10 @@ def _recent_ledger_lines(path, limit):
     return reversed(found)
 
 
-def csv_columns(fields):
+def csv_columns(fields, sht40_csv=False):
     result = list(BASE_COLUMNS)
+    if sht40_csv:
+        result += ["Temp (°C)", "Humidity (%)"]
     if fields["gain"]:
         result += ["Gain " + name for name in FEATURE_ORDER]
     if fields["status"]:
@@ -153,6 +155,8 @@ def project_record(record, fields):
     valid = fields["prediction"] and prediction["valid"]
     result.update({"Predicted Class": prediction["predicted_class"] if valid else None,
                    "Confidence": prediction["confidence"] if valid else None})
+    if "temperature_c" in record and "humidity_pct" in record:
+        result.update({"Temp (°C)": record["temperature_c"], "Humidity (%)": record["humidity_pct"]})
     for source, field, prefix in (("sensor_gain", "gain", "Gain "), ("sensor_status", "status", "Status ")):
         if fields[field]:
             result.update({prefix + name: record[source][i] for i, name in enumerate(FEATURE_ORDER)})
@@ -580,11 +584,12 @@ class DatasetWorkflowService:
 
     def _open_first(self):
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        self._columns = csv_columns(self.fields)
+        self._columns = csv_columns(self.fields, self._engine.sht40_csv)
         self._logical_config = dict(label=self.label, mode=self.mode, fields=dict(self.fields))
         self._logical_label_timestamp = self.label_timestamp
         self._logical_identity = dict(device_id=self._engine.device_id,
-            nulling_profile_id=self._engine.nulling_profile_id, model=copy.deepcopy(self._engine.model))
+            nulling_profile_id=self._engine.nulling_profile_id, model=copy.deepcopy(self._engine.model),
+            sht40_csv=self._engine.sht40_csv)
         self.ledger_path = str(self.output_dir / ("workflow_" + uuid.uuid4().hex + ".jsonl"))
         self.diagnostic_path = str(Path(self.ledger_path).with_suffix(".diagnostics.jsonl"))
         self._public = Path(self.csv_path).open("x+", encoding="utf-8", newline="")
@@ -608,7 +613,7 @@ class DatasetWorkflowService:
             self._emit()
             raise RuntimeError("CSV/ledger telah berubah di luar aplikasi; pilih file baru melalui Reset.")
         actual = dict(device_id=self._engine.device_id, nulling_profile_id=self._engine.nulling_profile_id,
-            model=copy.deepcopy(self._engine.model))
+            model=copy.deepcopy(self._engine.model), sht40_csv=self._engine.sht40_csv)
         if (actual != self._logical_identity or self._logical_config != dict(label=self.label, mode=self.mode, fields=self.fields) or
                 self.label_timestamp != self._logical_label_timestamp):
             self._continue_invalid = True

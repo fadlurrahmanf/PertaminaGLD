@@ -239,7 +239,7 @@ class WorkflowLedgerAdversarial(unittest.TestCase):
         self.service.csv_path = str(directory / "operator.csv")
         self.service.label = "ground_truth"
         self.service._engine = SimpleNamespace(device_id="1002", nulling_profile_id=1,
-            boot_id="a" * 32, model=hello()["model"], direct_cutoff=False)
+            boot_id="a" * 32, model=hello()["model"], direct_cutoff=False, sht40_csv=False)
         self.service._segment_id = 1
         self.service._open_first()
         self.original_header = Path(self.service.csv_path).read_bytes()

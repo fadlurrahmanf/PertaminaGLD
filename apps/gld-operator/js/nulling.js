@@ -16,6 +16,26 @@ export const DAC_CODE_MAX = 4095;
 // Nulling run. This supports an old-to-new MCP comparison without persisting
 // another profile on the GLD.
 let previousNullingProfile = null;
+// A log from a previously connected board must not be reinterpreted using the
+// identity of a later board. Preserve history, but invalidate its UI context.
+let currentNullingRun = false;
+let currentNullingRunSlot = null;
+// Keep a whole eight-channel run with retries (real runs exceed 1,600 lines),
+// while bounding long-lived browser memory and reporting any truncation.
+const NULLING_LOG_LIMIT = 6000;
+let nullingLogTruncatedCount = 0;
+
+export function invalidateNullingRunContext() {
+  currentNullingRun = false;
+  currentNullingRunSlot = null;
+}
+
+function isCurrentGld4() {
+  const info = state.info;
+  if (info?.boardProfile !== "GLD ATEX MotherBoardGLDVer2" || !info.deviceId) return false;
+  const statusId = state.status?.deviceId;
+  return !statusId || String(statusId).toUpperCase() === String(info.deviceId).toUpperCase();
+}
 
 function capturePreviousNullingProfile() {
   const profile = state.qc?.nullingProfile;
@@ -74,6 +94,7 @@ const NULLING_FAIL_REASON_TEXT = {
   crossing_unstable_or_invalid: "Penulisan DAC gagal atau pembacaan cek ulang crossing tidak stabil / tidak valid",
   verify_unstable_or_invalid: "Pembacaan verifikasi kandidat tidak stabil atau tidak valid setelah 3 percobaan",
   final_unstable_or_invalid: "Pembacaan akhir tidak stabil setelah 3 percobaan; profil tidak diluluskan",
+  dac_below_min: "Nilai DAC akhir di bawah minimum GLD4 (51)",
   baseline_incomplete: "Baseline tidak lengkap: pembacaan sensor atau penulisan DAC gagal",
   dac_search_write_failed: "Penulisan DAC gagal selama pencarian; kanal dihentikan",
   adc_search_read_invalid: "Pembacaan ADC tidak valid selama pencarian; kanal dihentikan",
@@ -125,12 +146,12 @@ function nullingDetail(line) {
 
 function initNullingStages() {
   return {
-    baseline: { started: false, done: false, steps: 0, codeMin: null, codeMax: null, avgCount: null, value: null, validSamples: null, rows: [] },
+    baseline: { started: false, done: false, steps: 0, codeMin: null, codeMax: null, avgCount: null, value: null, threshold: null, target: null, validSamples: null, rows: [] },
     exponential: { started: false, done: false, failed: false, steps: 0, baselineRef: null, threshold: null, minFinalV: null, minBracketDac: null, lastCode: null, lastVoltage: null, lastDelta: null, low: null, high: null, failCode: null, maxCode: null, rows: [] },
     binary: { started: false, done: false, steps: 0, initialLow: null, initialHigh: null, selected: null, rows: [] },
     confirm: {
       started: false, done: false, failed: false, steps: 0, selected: null, start: null, end: null, sampleCount: null, belowCount: null, aboveCount: null, baselineRef: null, minFinalV: null, threshold: null,
-      thresholdCount: 0, verifyCode: null, verifyVoltage: null, okCode: null, okVoltage: null, okMode: null, bumps: 0, rows: []
+      thresholdCount: 0, verifyCode: null, verifyVoltage: null, okCode: null, okVoltage: null, okMode: null, bumps: 0, rows: [], rechecks: []
     },
     failStage: "", failReason: ""
   };
@@ -146,6 +167,20 @@ function savedProfileChannel(index) {
   return { profileId: profile.profileId, dac, baseline, after };
 }
 
+function legacyDelta(line, baseline) {
+  if (tokenValue(line, "valid") === "0" || baseline == null) return null;
+  const value = Number.parseFloat(tokenValue(line, "voltage"));
+  const reference = Number.parseFloat(baseline);
+  return Number.isFinite(value) && Number.isFinite(reference) ? (value - reference).toFixed(9) : null;
+}
+
+function gld4BelowMinimum(channel) {
+  if (!isCurrentGld4() || channel.tone !== "pass") return false;
+  if (channel.stage !== "Done (saved)" && (!currentNullingRun || currentNullingRunSlot !== state.activeSlot)) return false;
+  const raw = channel.stage === "Done (saved)" ? channel.saved?.dac : channel.dac;
+  return raw != null && /^\d+$/.test(String(raw)) && Number(raw) <= 50;
+}
+
 function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
   const channels = Array.from({ length: 8 }, (_, index) => ({
     index,
@@ -156,13 +191,34 @@ function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
     dac: "",
     baseline: "",
     after: "",
-    stages: initNullingStages()
+    stages: initNullingStages(),
+    attempts: [],
+    attemptSeen: false,
+    attemptStarted: false
   }));
 
   for (const line of logs) {
     const index = channelIndexFromLog(line);
     if (index === undefined) continue;
     const channel = channels[index];
+    // Retry markers describe the preceding/following attempts; CH_START is
+    // the authoritative boundary and preserves old firmware compatibility.
+    if (/^NULLING_(?:CHANNEL_RETRY|ATTEMPT_START|ATTEMPT_DONE)\b/.test(line)) continue;
+    const splitAttempts = isCurrentGld4() && currentNullingRun && currentNullingRunSlot === state.activeSlot;
+    if (splitAttempts && line.startsWith("NULLING_CH_START")) {
+      if (channel.attemptSeen) {
+        channel.attempts.push({ ...channel, attempts: undefined, partialAttempt: !channel.attemptStarted });
+      }
+      channel.stages = initNullingStages();
+      channel.stage = "Waiting";
+      channel.tone = "idle";
+      channel.detail = "No nulling data";
+      channel.dac = "";
+      channel.baseline = "";
+      channel.after = "";
+      channel.attemptStarted = true;
+    }
+    if (splitAttempts) channel.attemptSeen = true;
     const s = channel.stages;
     channel.sensor = tokenValue(line, "sensor") ?? channel.sensor;
     channel.detail = nullingDetail(line);
@@ -170,6 +226,7 @@ function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
     if (line.startsWith("NULLING_CH_START")) {
       channel.stage = "Start";
       channel.tone = "active";
+      channel.legacyGld4 = isCurrentGld4() && currentNullingRun && currentNullingRunSlot === state.activeSlot && tokenValue(line, "algorithm") === "gld1_legacy_deterministic";
     } else if (line.startsWith("NULLING_BASELINE_")) {
       channel.stage = "Baseline";
       channel.tone = "active";
@@ -209,18 +266,26 @@ function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
       s.baseline.steps += 1;
       s.baseline.rows.push({
         dac: tokenValue(line, "code"),
-        voltage: tokenValue(line, "voltage")
+        voltage: (channel.legacyGld4 || (splitAttempts && !channel.attemptStarted)) && tokenValue(line, "valid") === "0" ? null : tokenValue(line, "voltage")
       });
     } else if (line.startsWith("NULLING_BASELINE_DONE")) {
       s.baseline.done = true;
       s.baseline.value = tokenValue(line, "baseline");
       s.baseline.validSamples = tokenValue(line, "validSamples");
+      if (channel.legacyGld4) {
+        s.baseline.threshold = tokenValue(line, "threshold");
+        s.baseline.target = tokenValue(line, "target");
+      }
     } else if (line.startsWith("NULLING_EXP_START")) {
       s.exponential.started = true;
       s.exponential.baselineRef = tokenValue(line, "baseline");
       s.exponential.threshold = tokenValue(line, "threshold");
       s.exponential.minFinalV = tokenValue(line, "minFinalV");
       s.exponential.minBracketDac = tokenValue(line, "minBracketDac");
+      if (channel.legacyGld4) {
+        s.exponential.baselineRef = s.baseline.value;
+        s.exponential.threshold = s.baseline.threshold;
+      }
     } else if (line.startsWith("NULLING_EXP_STEP")) {
       s.exponential.steps += 1;
       s.exponential.lastCode = tokenValue(line, "code");
@@ -228,8 +293,8 @@ function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
       s.exponential.lastDelta = tokenValue(line, "delta");
       s.exponential.rows.push({
         dac: tokenValue(line, "code"),
-        voltage: tokenValue(line, "voltage"),
-        delta: tokenValue(line, "delta")
+        voltage: (channel.legacyGld4 || (splitAttempts && !channel.attemptStarted)) && tokenValue(line, "valid") === "0" ? null : tokenValue(line, "voltage"),
+        delta: channel.legacyGld4 ? legacyDelta(line, s.baseline.value) : tokenValue(line, "delta")
       });
     } else if (line.startsWith("NULLING_EXP_RANGE")) {
       s.exponential.done = true;
@@ -248,9 +313,9 @@ function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
       s.binary.rows.push({
         high: tokenValue(line, "high"),
         low: tokenValue(line, "low"),
-        mid: tokenValue(line, "mid"),
-        voltage: tokenValue(line, "voltage"),
-        delta: tokenValue(line, "delta")
+        mid: tokenValue(line, "mid") ?? (channel.legacyGld4 ? tokenValue(line, "code") : null),
+        voltage: (channel.legacyGld4 || (splitAttempts && !channel.attemptStarted)) && tokenValue(line, "valid") === "0" ? null : tokenValue(line, "voltage"),
+        delta: channel.legacyGld4 ? legacyDelta(line, s.baseline.value) : tokenValue(line, "delta")
       });
     } else if (line.startsWith("NULLING_BIN_DONE")) {
       s.binary.done = true;
@@ -266,6 +331,11 @@ function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
       s.confirm.baselineRef = tokenValue(line, "baseline");
       s.confirm.minFinalV = tokenValue(line, "minFinalV");
       s.confirm.threshold = tokenValue(line, "threshold");
+      if (channel.legacyGld4) {
+        s.confirm.baselineRef = s.baseline.value;
+        s.confirm.threshold = s.baseline.threshold;
+        s.confirm.target = tokenValue(line, "target") ?? s.baseline.target;
+      }
     } else if (line.startsWith("NULLING_CONFIRM_STEP")) {
       s.confirm.steps += 1;
       const v = Number.parseFloat(tokenValue(line, "voltage"));
@@ -285,13 +355,29 @@ function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
           ? false
           : Number.isFinite(v) && Number.isFinite(baseline) && Number.isFinite(threshold)
             ? v - baseline >= threshold : null;
-      s.confirm.rows.push({
+      if (channel.legacyGld4) {
+        const valid = tokenValue(line, "valid") !== "0" && Number.isFinite(v);
+        const target = Number.parseFloat(s.confirm.target);
+        const minimum = Number.parseFloat(s.confirm.minFinalV);
+        s.confirm.rows.push({ dac: tokenValue(line, "code"), voltage: valid ? tokenValue(line, "voltage") : null,
+          delta: valid ? legacyDelta(line, s.baseline.value) : null,
+          meetsTarget: valid && Number.isFinite(target) ? v >= target : null,
+          meetsMinimum: valid && Number.isFinite(minimum) ? v >= minimum : null });
+      } else if (splitAttempts && !channel.attemptStarted) s.confirm.rows.push({
+        dac: tokenValue(line, "code"), voltage: tokenValue(line, "valid") === "0" ? null : tokenValue(line, "voltage"),
+        delta: null, zeroMargin: null, outBaseline: null
+      });
+      else s.confirm.rows.push({
         dac: tokenValue(line, "code"),
         voltage: tokenValue(line, "voltage"),
         delta: tokenValue(line, "delta"),
         zeroMargin,
         outBaseline
       });
+    } else if (line.startsWith("NULLING_CROSSING_RECHECK") && s.confirm.started) {
+      s.confirm.rechecks.push({ dac: tokenValue(line, "code"), attempt: tokenValue(line, "attempt"),
+        voltage: tokenValue(line, "valid") === "0" ? null : tokenValue(line, "voltage"),
+        valid: tokenValue(line, "valid"), saturated: tokenValue(line, "saturated") });
     } else if (line.startsWith("NULLING_CONFIRM_VERIFY")) {
       s.confirm.verifyCode = tokenValue(line, "code");
       s.confirm.verifyVoltage = tokenValue(line, "voltage");
@@ -315,6 +401,7 @@ function nullingChannelsFromLogs(logs, featureOrder = SENSOR_NAMES) {
   // silent for a channel, fall back to it instead of showing a stale
   // "Waiting/No nulling data" for a channel that is actually already OK.
   for (const channel of channels) {
+    if (channel.attemptSeen) channel.attempts.push({ ...channel, attempts: undefined, partialAttempt: !channel.attemptStarted });
     channel.saved = savedProfileChannel(channel.index);
     if (channel.tone === "idle" && channel.saved) {
       channel.stage = "Done (saved)";
@@ -570,24 +657,21 @@ async function copyNullingDetails(title, summary, content, button) {
   setTimeout(() => { button.textContent = "Copy Details"; }, 1800);
 }
 
-export function openNullingDetails(channel) {
-  const modal = $("nullingDetailsModal");
-  const title = $("nullingDetailsTitle");
-  const summary = $("nullingDetailsSummary");
-  const content = $("nullingDetailsContent");
-  const copyButton = $("copyNullingDetailsBtn");
-  if (!modal || !title || !summary || !content) return;
-
-  title.textContent = `Nulling Details · CH${channel.index + 1} ${channel.sensor}`;
-  summary.textContent = channel.tone === "pass"
-    ? `Selesai berhasil · DAC akhir ${channel.dac || "—"} · ${channel.detail}`
-    : `Selesai gagal · ${channel.detail}`;
+function nullingAttemptDetails(channel) {
   const threshold = channel.stages.confirm.threshold ?? channel.stages.exponential.threshold;
   const minFinalV = channel.stages.confirm.minFinalV ?? channel.stages.exponential.minFinalV;
   const minBracketDac = channel.stages.exponential.minBracketDac;
   const criteria = document.createElement("p");
   criteria.className = "status-line";
-  if (threshold == null) {
+  if (channel.partialAttempt) {
+    criteria.textContent = "Awal percobaan tidak tersedia; kriteria dan hasil lengkap tidak dapat dipastikan.";
+  } else if (channel.legacyGld4 && channel.stages.baseline.target != null && threshold != null) {
+    const initialOnly = channel.stages.confirm.okMode === "confirm_initial_only";
+    const outcome = initialOnly
+      ? ` Hasil Confirm awal: DAC ${channel.stages.confirm.okCode ?? "—"}, ${channel.stages.confirm.okVoltage ?? "—"} V. Tidak ada pembacaan ulang kandidat.`
+      : " Konfirmasi memilih kandidat valid terdekat di atas target; ini bukan pembacaan ulang setelah DAC diterapkan.";
+    criteria.textContent = `Baseline: ${channel.stages.baseline.value} V · Threshold: ${threshold} V · Target: ${channel.stages.baseline.target} V · Minimum final: ${minFinalV ?? "—"} V.${outcome}`;
+  } else if (threshold == null) {
     criteria.textContent = "Threshold run ini tidak tersedia pada log lama.";
   } else {
     const thresholdV = Number.parseFloat(threshold);
@@ -596,12 +680,7 @@ export function openNullingDetails(channel) {
       : `${threshold} V`;
     criteria.textContent = `Threshold run ini: ${thresholdText} · DAC bracket Exponential ≥ ${minBracketDac ?? "—"} · Batas nol: V ≥ −${threshold} V · Naik dari baseline: V − baseline ≥ ${threshold} V · Minimum final: V ≥ ${minFinalV ?? "—"} V`;
   }
-  const history = channelHistory(state.info?.deviceId || state.status?.deviceId, channel.index);
-  const historyRows = history.map(item => ({ profile: `#${item.profileId}${item.epoch ? " (urutan baru)" : ""}`, mcp: `${item.value} (${formatMcpDelta(item.delta)})` }));
-  content.replaceChildren(
-    makeNullingDetailsStage("Riwayat MCP yang terbaca di browser ini", [
-      { label: "Profil", value: "profile" }, { label: "MCP (perubahan dari profil sebelumnya)", value: "mcp" }
-    ], historyRows, "Riwayat belum tersedia. Hanya profil yang sempat terbaca di aplikasi ini dapat ditampilkan."),
+  const sections = [
     criteria,
     makeNullingDetailsStage("1. Baseline", [
       { label: "DAC", value: "dac" },
@@ -621,7 +700,16 @@ export function openNullingDetails(channel) {
     ], channel.stages.binary.rows, channel.stages.binary.started && channel.stages.binary.done
       ? `Tidak ada iterasi: braket ${channel.stages.binary.initialLow}–${channel.stages.binary.initialHigh} sudah selebar 1 DAC, sehingga tidak ada nilai tengah untuk diuji.`
       : undefined),
-    makeNullingDetailsStage("4. Confirm", [
+    makeNullingDetailsStage("4. Confirm", channel.partialAttempt ? [
+      { label: "DAC", value: "dac" }, { label: "Voltage (V)", value: "voltage" }
+    ] : channel.legacyGld4 ? [
+      { label: "DAC", value: "dac" },
+      { label: "Voltage (V)", value: "voltage" },
+      { label: "Perubahan dari baseline (V)", value: "delta" },
+      { label: "Mencapai target", value: (row) => row.meetsTarget == null ? "—" : row.meetsTarget ? "Ya" : "Tidak" },
+      { label: "Di atas minimum", value: (row) => row.meetsMinimum == null ? "—" : row.meetsMinimum ? "Ya" : "Tidak" },
+      { label: "Hasil", value: (row) => channel.stages.confirm.okCode != null && row.dac === channel.stages.confirm.okCode ? "Dipilih" : "—" }
+    ] : [
       { label: "DAC", value: "dac" },
       { label: "Voltage (V)", value: "voltage" },
       { label: "Naik dari baseline (V)", value: "delta" },
@@ -636,7 +724,58 @@ export function openNullingDetails(channel) {
         className: (row) => row.outBaseline == null ? "" : row.outBaseline ? "is-ok" : "is-fail"
       }
     ], channel.stages.confirm.rows)
-  );
+  ];
+  if (channel.legacyGld4 && channel.stages.confirm.rechecks.length) {
+    sections.push(makeNullingDetailsStage("5. Pemeriksaan ulang kandidat", [
+      { label: "DAC", value: "dac" }, { label: "Pembacaan", value: "attempt" },
+      { label: "Voltage (V)", value: "voltage" }, { label: "Valid", value: (row) => row.valid === "1" ? "Ya" : row.valid === "0" ? "Tidak" : "—" }
+    ], channel.stages.confirm.rechecks));
+  }
+  return sections;
+}
+
+export function openNullingDetails(channel) {
+  const modal = $("nullingDetailsModal");
+  const title = $("nullingDetailsTitle");
+  const summary = $("nullingDetailsSummary");
+  const content = $("nullingDetailsContent");
+  const copyButton = $("copyNullingDetailsBtn");
+  if (!modal || !title || !summary || !content) return;
+
+  title.textContent = `Nulling Details · CH${channel.index + 1} ${channel.sensor}`;
+  summary.textContent = channel.tone === "pass"
+    ? `Selesai berhasil · DAC akhir ${channel.dac || "—"} · ${channel.detail}`
+    : channel.tone === "fail" ? `Selesai gagal · ${channel.detail}`
+      : channel.tone === "active" ? `Sedang berjalan · ${channel.detail}` : "Belum tersedia · Tidak ada data nulling.";
+  if (gld4BelowMinimum(channel)) {
+    const resultDac = channel.stage === "Done (saved)" ? channel.saved.dac : channel.dac;
+    summary.textContent = `Firmware atau profil tersimpan melaporkan berhasil · DAC akhir ${resultDac} tidak memenuhi batas GLD4 minimal 51. Perlu firmware yang menerapkan batas ini dan nulling ulang.`;
+  }
+  const history = channelHistory(state.info?.deviceId || state.status?.deviceId, channel.index);
+  const historyRows = history.map(item => ({ profile: `#${item.profileId}${item.epoch ? " (urutan baru)" : ""}`, mcp: `${item.value} (${formatMcpDelta(item.delta)})` }));
+  const historySection = makeNullingDetailsStage("Riwayat MCP yang terbaca di browser ini", [
+    { label: "Profil", value: "profile" }, { label: "MCP (perubahan dari profil sebelumnya)", value: "mcp" }
+  ], historyRows, "Riwayat belum tersedia. Hanya profil yang sempat terbaca di aplikasi ini dapat ditampilkan.");
+  const truncatedWarning = document.createElement("p");
+  truncatedWarning.className = "status-line";
+  truncatedWarning.textContent = `Log nulling terpotong: ${nullingLogTruncatedCount} baris awal tidak tersedia. Data percobaan mungkin tidak lengkap.`;
+  if (channel.attempts?.length > 1 || channel.attempts?.[0]?.partialAttempt) {
+    const sections = nullingLogTruncatedCount ? [historySection, truncatedWarning] : [historySection];
+    channel.attempts.forEach((attempt, index) => {
+      const group = document.createElement("section");
+      group.className = "nulling-details-attempt";
+      const heading = document.createElement("h3");
+      heading.textContent = attempt.partialAttempt ? "Percobaan parsial · awal log tidak tersedia" : `Percobaan ${index + 1}`;
+      const result = document.createElement("p");
+      result.className = "status-line";
+      result.textContent = attempt.tone === "pass" ? `Berhasil · ${attempt.detail}` : attempt.tone === "fail" ? `Gagal · ${attempt.detail}` : `Berjalan / hasil belum tersedia · ${attempt.detail}`;
+      group.append(heading, result, ...nullingAttemptDetails(attempt));
+      sections.push(group);
+    });
+    content.replaceChildren(...sections);
+  } else {
+    content.replaceChildren(historySection, ...(nullingLogTruncatedCount ? [truncatedWarning] : []), ...nullingAttemptDetails(channel));
+  }
   if (copyButton) {
     copyButton.textContent = "Copy Details";
     copyButton.onclick = () => { void copyNullingDetails(title, summary, content, copyButton); };
@@ -659,7 +798,8 @@ export function renderNullingChannels(container = elements.nullingChannels, chan
   container.innerHTML = "";
   for (const channel of channels) {
     const card = document.createElement("article");
-    card.className = `channel-card ${channel.tone}`.trim();
+    const belowMinimum = gld4BelowMinimum(channel);
+    card.className = `channel-card ${belowMinimum ? "fail" : channel.tone}`.trim();
 
     const head = document.createElement("div");
     head.className = "channel-card-head";
@@ -671,10 +811,10 @@ export function renderNullingChannels(container = elements.nullingChannels, chan
 
     const stage = document.createElement("span");
     stage.className = "channel-stage";
-    stage.textContent = channel.stage;
+    stage.textContent = belowMinimum ? "Di bawah batas DAC" : channel.stage;
 
     const detail = document.createElement("small");
-    detail.textContent = channel.detail;
+    detail.textContent = belowMinimum ? "Firmware atau profil tersimpan melaporkan berhasil; DAC tidak memenuhi batas GLD4 minimal 51." : channel.detail;
 
     card.append(head, stage);
     const sweepMeter = renderSweepMeter(channel);
@@ -832,12 +972,19 @@ export function appendNulling(line) {
     setPendingSummary(id, previousId);
   }
   if (line.startsWith("NULLING_SERVICE_START")) {
+    currentNullingRun = true;
+    currentNullingRunSlot = state.activeSlot;
     state.nullingLogs = [];
+    nullingLogTruncatedCount = 0;
     state.nullingLogPausedCount = 0;
     resetNullingMcpIndicator();
   }
   state.nullingLogs.push(line);
-  if (state.nullingLogs.length > 1200) state.nullingLogs.splice(0, state.nullingLogs.length - 1200);
+  if (state.nullingLogs.length > NULLING_LOG_LIMIT) {
+    const dropped = state.nullingLogs.length - NULLING_LOG_LIMIT;
+    state.nullingLogs.splice(0, dropped);
+    nullingLogTruncatedCount += dropped;
+  }
   if (state.nullingLogPaused) {
     state.nullingLogPausedCount += 1;
     applyNullingLogPauseVisibility();
@@ -860,9 +1007,32 @@ export function updateNullingMeta() {
   const retryFailedAvailable = nulling.retryFailedAvailable === true;
   const attempts = Number.isFinite(nulling.attemptCount) ? nulling.attemptCount : 0;
   const suffix = nulling.done === true ? " - Done" : nulling.running === true ? " - Running" : "";
-  elements.nullingMeta.textContent = retryAvailable
-    ? `Nulling belum lengkap — tinjau Details, lalu pilih Retry All atau Retry Failed. Attempts: ${attempts}`
-    : `Retry armed: ${retry} - Attempts: ${attempts}${suffix}`;
+  const stability = state.status?.telemetry?.stability;
+  if (isCurrentGld4() && stability?.waiting === true) {
+    const received = state.status?._operatorReceivedMs;
+    const age = stability.ageMs;
+    const now = Date.now();
+    const fresh = state.connected === true && stability.fresh === true && Number.isFinite(received) &&
+      Number.isFinite(age) && age >= 0 && now >= received && age + now - received <= 3000;
+    const channels = fresh && Number.isInteger(stability.sampleCount) && stability.sampleCount >= 5 && Array.isArray(stability.channels) && stability.channels.length === 8
+      ? stability.channels : null;
+    const stableCount = channels ? channels.filter((channel) => channel?.state === "stabil").length : null;
+    elements.nullingMeta.textContent = stableCount == null
+      ? "Menunggu data sensor segar sebelum nulling dimulai."
+      : `Menunggu semua sensor stabil sebelum nulling · ${Math.round(stableCount / 8 * 100)}% (${stableCount}/8) sensor stabil`;
+    if (state.connected === true && Number.isFinite(received) && now >= received && now - received <= 3000) {
+      const namesForMask = (mask) => Number.isInteger(mask) && mask >= 0 && mask <= 255
+        ? SENSOR_NAMES.filter((_, index) => (mask & (1 << index)) !== 0).join(", ") : "";
+      const saturated = namesForMask(stability.saturatedMask);
+      const invalid = namesForMask(stability.adcErrorMask);
+      if (saturated) elements.nullingMeta.textContent += ` · ADC jenuh: ${saturated}`;
+      if (invalid) elements.nullingMeta.textContent += ` · ADC tidak valid: ${invalid}`;
+    }
+  } else {
+    elements.nullingMeta.textContent = retryAvailable
+      ? `Nulling belum lengkap — tinjau Details, lalu pilih Retry All atau Retry Failed. Attempts: ${attempts}`
+      : `Retry armed: ${retry} - Attempts: ${attempts}${suffix}`;
+  }
   const retryButton = $("retryNullingBtn");
   if (retryButton) {
     retryButton.hidden = !retryAvailable;
@@ -898,10 +1068,13 @@ export async function applyNullingConfig() {
 
 export async function requestFullNulling() {
   const alarmLatched = state.status?.alarmLatched === true;
+  const noReboot = isCurrentGld4() && state.info?.capabilities?.nullingNoReboot === true;
   const confirmed = await showConfirm(
     alarmLatched
       ? "Alarm latch aktif. Konfirmasi hanya jika Anda sudah memastikan area/sensor clean air secara fisik. Ini dicatat sebagai acknowledgement operator, tidak menguji sensor dan tidak mematikan output alarm saat ini. Lanjutkan Nulling?"
-      : "Pastikan area/sensor clean air secara fisik sebelum melanjutkan. GLD akan restart dan menjalankan nulling pada seluruh 8 channel. Lanjutkan Nulling?",
+      : noReboot
+        ? "Pastikan area/sensor clean air secara fisik sebelum melanjutkan. GLD4 akan menjalankan nulling pada seluruh 8 channel tanpa restart. Lanjutkan Nulling?"
+        : "Pastikan area/sensor clean air secara fisik sebelum melanjutkan. GLD akan restart dan menjalankan nulling pada seluruh 8 channel. Lanjutkan Nulling?",
     "Confirm Clean Air Before Nulling"
   );
   if (!confirmed) return;
@@ -918,7 +1091,17 @@ export async function requestFullNulling() {
       await showAlert(`Nulling tidak dimulai: ${modeAck.message || modeAck.status}`, "error", "Mode Nulling");
       return;
     }
-    appendLog("NULLING_APP_STARTED ESP will reboot; waiting for calibration result and saved profile", "in");
+    if (isCurrentGld4()) {
+      const restart = modeAck.rebootExpected !== false;
+      elements.nullingMeta.textContent = restart
+        ? "GLD4 akan restart dan menunggu semua sensor stabil sebelum nulling dimulai."
+        : "GLD4 menunggu semua sensor stabil sebelum nulling dimulai.";
+      appendLog(restart
+        ? "NULLING_APP_WAIT_STABILITY GLD4 restart; menunggu semua sensor stabil sebelum nulling"
+        : "NULLING_APP_WAIT_STABILITY GLD4 tanpa restart; menunggu semua sensor stabil sebelum nulling", "in");
+    } else {
+      appendLog("NULLING_APP_STARTED ESP will reboot; waiting for calibration result and saved profile", "in");
+    }
   } catch (error) {
     await showAlert(`Nulling dibatalkan: ${error.message}`, "error", "Alarm Latch");
   }

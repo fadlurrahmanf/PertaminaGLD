@@ -23,6 +23,11 @@ let uploadSuccessShown = false;
 let hotspotUploadReceipt = null;
 let testDeviceRunning = false;
 let alarmActionBusy = false;
+const TARGET_CH_REFRESH_MS = 10000;
+const TARGET_CH_STALE_MS = 30000;
+let targetChReadback = { chId: "", verifiedAt: 0, failed: false };
+let targetChRefreshTimer = null;
+let targetChRefreshBusy = false;
 const simulationMode = new URLSearchParams(location.search).get("simulate");
 const $ = (id) => document.getElementById(id);
 const notice = $("notice");
@@ -74,7 +79,7 @@ function setUploadBusy(busy) {
     render();
     return;
   }
-  ["initialFirmwareBtn", "testUploadFirmwareBtn", "connectBtn", "disconnectBtn"].forEach((id) => { $(id).disabled = true; });
+  ["initialFirmwareBtn", "gld4RecoveryBtn", "testUploadFirmwareBtn", "connectBtn", "disconnectBtn"].forEach((id) => { $(id).disabled = true; });
   document.querySelectorAll("#deviceTabs button").forEach((button) => { button.disabled = true; });
 }
 
@@ -250,15 +255,31 @@ function requestConfirmation({ title, message, actionLabel = "Lanjutkan", phrase
   });
 }
 
-function requestFirmwareUploadOptions({ device, port, initialFirmware = false }) {
+function isGld4BenchEnvironment(environment) {
+  return /^gld_atex_model_[123]_running_dataset_candidate$/.test(environment || "") ||
+    ["gld_atex_model_1_24v_cycle_candidate", "gld_atex_model_1_workflow_candidate", "gld4_dual_thermal_study"].includes(environment);
+}
+
+function isThermalStudyView() {
+  return typeof window !== "undefined" && typeof URLSearchParams !== "undefined" &&
+    new URLSearchParams(window.location.search).get("thermal-study") === "1";
+}
+
+function requestFirmwareUploadOptions({ device, port, initialFirmware = false, gld4Recovery = false }) {
   const spec = devices[device];
   const dialog = document.createElement("dialog");
   const packageOptions = overview.firmwarePackageOptions?.[device] || {};
   const packageCatalog = packageOptions.packages || {};
+  const selectableModels = [...(packageOptions.models || [])];
+  if (device === "gld" && typeof window !== "undefined" && typeof URLSearchParams !== "undefined" &&
+      new URLSearchParams(window.location.search).get("thermal-study") === "1" &&
+      packageOptions.environments?.gld4_thermal_study === "gld4_dual_thermal_study") {
+    selectableModels.push({value:"gld4_thermal_study", label:"GLD4 - Uji dua board", environment:"gld4_dual_thermal_study"});
+  }
   const requiresBoard = device === "ch" || device === "gw";
   const modelPicker = device === "gld" ? `
     <label>PAKET FIRMWARE GLD
-      <select id="firmwareUploadModel"><option value="">Pilih package GLD</option>${(packageOptions.models || []).filter((option) => !/^gld_model_[123](?:_dataset_(?:replay_)?wifi)?$/.test(option.environment)).map((option) => {
+      <select id="firmwareUploadModel"><option value="">Pilih package GLD</option>${selectableModels.filter((option) => !/^gld_model_[123](?:_dataset_(?:replay_)?wifi)?$/.test(option.environment)).map((option) => {
         const item = packageCatalog[option.environment];
         const detail = item?.available ? `v${item.firmwareVersion}${option.environment === "gld_model_1_h2_dataset_workflow_wifi" ? " / validasi gas belum dilakukan" : ""}` : "package tidak tersedia";
         const hotspot = ["gld_model_1_dataset_wifi", "gld_model_2_dataset_wifi", "gld_model_3_dataset_wifi",
@@ -267,8 +288,11 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false })
     "gld_atex_model_1_dataset_workflow_wifi", "gld_atex_model_2_dataset_workflow_wifi", "gld_atex_model_3_dataset_workflow_wifi"].includes(option.environment);
         const workflowMatch = /^(gld|gld_atex)_model_([123])_dataset_workflow_wifi$/.exec(option.environment);
         const backupWorkflow = option.environment === "gld_model_1_h2_dataset_workflow_wifi";
-        const disabled = item?.available !== true || (initialFirmware && hotspot && !workflowMatch && !backupWorkflow);
-        const label = workflowMatch ? `${workflowMatch[1] === "gld_atex" ? "GLD ATEX " : ""}Model ${workflowMatch[2]} - Board ${workflowMatch[2]} (LPG, Clean Air)` : option.label;
+        const disabled = item?.available !== true || (initialFirmware &&
+          (isGld4BenchEnvironment(option.environment) || (hotspot && !workflowMatch && !backupWorkflow)));
+        const gld4ModelMatch = /^gld_atex_model_([123])_running_dataset_candidate$/.exec(option.environment);
+        const label = gld4ModelMatch ? `GLD4 Model ${gld4ModelMatch[1]} — LPG, Clean Air`
+          : workflowMatch ? `${workflowMatch[1] === "gld_atex" ? "GLD ATEX " : ""}Model ${workflowMatch[2]} - Board ${workflowMatch[2]} (LPG, Clean Air)` : option.label;
         return `<option value="${option.value}"${disabled ? " disabled" : ""}>${label} — ${detail}${initialFirmware && hotspot && !workflowMatch && !backupWorkflow ? " / memerlukan profil nulling tersimpan" : ""}</option>`;
       }).join("")}<option disabled>Model 4 - artefak belum tersedia</option></select>
       <small>Pilih package sesuai board yang akan di-flash.</small>
@@ -293,11 +317,13 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false })
     ${transportPicker}
     <label>FIRMWARE ENVIRONMENT<select id="firmwareUploadEnvironment" disabled><option>Ditentukan dari pilihan package</option></select></label>
     <label>TARGET COM<select id="firmwareUploadPort"><option>${port}</option></select></label>
-    <label class="firmware-reset"><input type="checkbox" id="firmwareUploadReset"${initialFirmware ? " checked disabled" : ""}> Reset NVS?</label>
+    <label class="firmware-reset"><input type="checkbox" id="firmwareUploadReset" aria-describedby="firmwareUploadResetHelp firmwareUploadGld4ResetHelp"${initialFirmware ? " checked disabled" : ""}> Reset NVS?</label>
+    <p id="firmwareUploadGld4ResetHelp" class="firmware-upload-help" hidden>Paket GLD4 ini hanya memperbarui aplikasi. Reset NVS tidak tersedia. Konfigurasi dan profil nulling yang sudah ada tetap tersimpan.</p>
+    ${gld4Recovery ? '<p class="firmware-upload-help">Identitas belum terbaca. Pastikan board dan COM yang dipilih benar. Paket kandidat ini hanya berisi aplikasi dan memerlukan bootloader serta partition table yang sesuai.</p>' : ''}
     <p id="firmwareUploadResetHelp" class="firmware-upload-help">${initialFirmware ? "Firmware awal selalu mereset NVS. Identitas default akan dibaca ulang setelah board reboot." : "Unchecked: retain all NVS parameters. Checked: erase NVS, then boot with all defaults embedded in this firmware."}</p>
     <p id="firmwareUploadResetWarning" class="firmware-upload-help" role="alert" hidden>WAJIB Reset NVS untuk GLD1 v0.8.38 berbasis 69a493c: format profil dari firmware lebih baru tidak kompatibel saat downgrade. Centang Reset NVS secara eksplisit sebelum Upload. Semua konfigurasi, hasil nulling, dan binding akan dihapus. Setelah upload, lakukan setup ulang, nulling 8/8, lalu bind model kembali.</p>
     <p id="firmwareUploadError" class="confirm-dialog-error" hidden></p>
-    <div class="confirm-dialog-actions"><button id="firmwareUploadCancel" class="secondary" value="cancel">Batal</button><button id="firmwareUploadAccept" class="primary" value="default">Upload</button></div>
+    <div class="confirm-dialog-actions"><button id="firmwareUploadCancel" class="secondary" value="cancel">Batal</button><button id="firmwareUploadAccept" class="primary" value="default">${gld4Recovery ? "Pulihkan GLD4" : "Upload"}</button></div>
   </form>`;
   document.body.append(dialog);
   return new Promise((resolve) => {
@@ -310,6 +336,7 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false })
     const error = dialog.querySelector("#firmwareUploadError");
     const resetHelp = dialog.querySelector("#firmwareUploadResetHelp");
     const resetWarning = dialog.querySelector("#firmwareUploadResetWarning");
+    const gld4ResetHelp = dialog.querySelector("#firmwareUploadGld4ResetHelp");
     let previousEnvironment = "";
     let resetRequired = false;
     const finish = (result) => { dialog.close(); dialog.remove(); resolve(result); };
@@ -323,18 +350,20 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false })
           ? packageOptions.environments?.[boardValue]
           : packageOptions.environments?.[boardValue]?.[transportValue];
       const selectedPackage = packageCatalog[selectedEnvironment];
+      const bench = isGld4BenchEnvironment(selectedEnvironment);
+      gld4ResetHelp.hidden = !bench;
       const selectedRequiresReset = device === "gld" && selectedPackage?.available === true &&
         selectedPackage.requiresNvsResetBeforeBoot === true;
       if ((selectedEnvironment || "") !== previousEnvironment) {
         // A consent from another package must not silently authorize this downgrade.
-        if (resetRequired || selectedRequiresReset) reset.checked = false;
-        reset.disabled = initialFirmware && !selectedRequiresReset;
-        if (initialFirmware && !selectedRequiresReset) reset.checked = true;
+        if (resetRequired || selectedRequiresReset || bench) reset.checked = false;
+        reset.disabled = bench || (initialFirmware && !selectedRequiresReset);
+        if (!bench && initialFirmware && !selectedRequiresReset) reset.checked = true;
         previousEnvironment = selectedEnvironment || "";
       }
       resetRequired = selectedRequiresReset;
       resetWarning.hidden = !resetRequired;
-      resetHelp.hidden = resetRequired;
+      resetHelp.hidden = resetRequired || bench;
       const selectionLabel = device === "gld"
         ? model?.selectedOptions?.[0]?.textContent?.replace(/ — v[^—]+$/, "") || ""
         : `${board?.selectedOptions?.[0]?.textContent || ""}${transportValue ? ` / ${transport?.selectedOptions?.[0]?.textContent || ""}` : ""}`;
@@ -388,6 +417,17 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false })
         }
         return;
       }
+      const bench = isGld4BenchEnvironment(selectedEnvironment);
+      if (bench && (initialFirmware || reset.checked)) {
+        error.textContent = "Paket GLD4 ini memerlukan upload biasa dengan Reset NVS mati.";
+        error.hidden = false;
+        return;
+      }
+      if (gld4Recovery && !bench) {
+        error.textContent = "Pilih firmware Model 1, 2, atau 3 untuk memulihkan GLD4.";
+        error.hidden = false;
+        return;
+      }
       if (["gld_model_1_dataset_wifi", "gld_model_2_dataset_wifi", "gld_model_3_dataset_wifi",
         "gld_model_1_dataset_replay_wifi", "gld_model_2_dataset_replay_wifi", "gld_model_3_dataset_replay_wifi",
     "gld_model_1_dataset_workflow_wifi", "gld_model_2_dataset_workflow_wifi", "gld_model_3_dataset_workflow_wifi", "gld_model_1_h2_dataset_workflow_wifi",
@@ -406,6 +446,7 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false })
       }
       const resetNvs = initialFirmware || reset.checked;
       const result = { model: model?.value || "", resetNvs, resetNvsConfirmation: resetNvs ? "RESET NVS" : "" };
+      if (bench) result.benchConfirmed = true;
       if (requiresBoard) result.boardFormFactor = board.value;
       if (device === "gw") result.mqttTransport = transport.value;
       finish(result);
@@ -462,6 +503,98 @@ function renderTestReport(report) {
 
 function isReady(value) {
   return value === true || value === 1;
+}
+
+function normalizeTargetChId(value) {
+  const id = String(value ?? "").trim().replace(/^0x/i, "").toUpperCase();
+  const numericId = Number.parseInt(id, 16);
+  return /^[0-9A-F]{4}$/.test(id) && numericId >= 0x0010 && numericId <= 0x0fff
+    ? `0x${id}`
+    : "";
+}
+
+function targetChStatus(state, readback, now = Date.now()) {
+  if (!state?.connected) {
+    return { state: "offline", target: "", detail: "GLD OFFLINE" };
+  }
+  if (!readback?.chId) {
+    return {
+      state: readback?.failed ? "stale" : "pending",
+      target: "",
+      detail: readback?.failed ? "READBACK GLD GAGAL" : "MENUNGGU READBACK GLD",
+    };
+  }
+  const fresh = !readback.failed &&
+    Number.isFinite(readback.verifiedAt) &&
+    now - readback.verifiedAt <= TARGET_CH_STALE_MS;
+  return {
+    state: fresh ? "verified" : "stale",
+    target: readback.chId,
+    detail: fresh ? "TARGET TERVERIFIKASI" : "READBACK KEDALUWARSA",
+  };
+}
+
+function rememberTargetChReadback(state) {
+  if (!state?.connected) {
+    targetChReadback = { chId: "", verifiedAt: 0, failed: false };
+    return;
+  }
+  const chId = normalizeTargetChId(state.info?.targetChId);
+  if (!chId) {
+    targetChReadback = { ...targetChReadback, failed: true };
+    return;
+  }
+  targetChReadback = { chId, verifiedAt: Date.now(), failed: false };
+}
+
+function renderTargetChStatus() {
+  const state = overview.devices?.gld;
+  const presentation = targetChStatus(state, targetChReadback);
+  $("targetChStatus").dataset.state = presentation.state;
+  $("targetChStatusText").textContent = presentation.target
+    ? `GLD → CH ${presentation.target}`
+    : "GLD → CH belum terbaca";
+  const timestamp = targetChReadback.verifiedAt
+    ? new Date(targetChReadback.verifiedAt).toLocaleTimeString("id-ID")
+    : "";
+  $("targetChStatusDetail").textContent = presentation.state === "verified"
+    ? `${presentation.detail} · ${timestamp}`
+    : presentation.state === "stale" && timestamp
+      ? `${presentation.detail} · terakhir ${timestamp}`
+      : presentation.detail;
+}
+
+function scheduleTargetChRefresh(delay = TARGET_CH_REFRESH_MS) {
+  // A thermal-study upload must retain exclusive ownership of the selected
+  // COM stream. The study view has no need for periodic target-CH polling.
+  if (new URLSearchParams(window.location.search).get("thermal-study") === "1") return;
+  if (simulationMode || targetChRefreshTimer !== null) return;
+  targetChRefreshTimer = window.setTimeout(async () => {
+    targetChRefreshTimer = null;
+    if (document.visibilityState === "visible") {
+      await refreshTargetChReadback();
+    } else {
+      scheduleTargetChRefresh();
+    }
+  }, delay);
+}
+
+async function refreshTargetChReadback() {
+  if (targetChRefreshBusy || simulationMode) return;
+  targetChRefreshBusy = true;
+  try {
+    const state = await api("/api/simple/refresh", { device: "gld" });
+    overview.devices = overview.devices || {};
+    overview.devices.gld = state;
+    rememberTargetChReadback(state);
+  } catch (error) {
+    targetChReadback = { ...targetChReadback, failed: true };
+    console.warn("Live GLD target-CH read-back failed.", error);
+  } finally {
+    targetChRefreshBusy = false;
+    render();
+    scheduleTargetChRefresh();
+  }
 }
 
 function valueInfo(info) {
@@ -642,6 +775,7 @@ function render() {
   document.querySelector(".workspace").classList.toggle("connected", identified);
   document.querySelector(".workspace").classList.toggle("initial-firmware", needsInitialFirmware);
   $("deviceName").textContent = spec.name;
+  renderTargetChStatus();
   $("connectionTitle").textContent = `Hubungkan ${spec.name}`;
   $("testDeviceName").textContent = spec.name;
   $("testDevicePort").textContent = identified
@@ -683,6 +817,8 @@ function render() {
   $("testDeviceCard").classList.toggle("testing", testDeviceRunning);
   $("testUploadFirmwareBtn").disabled = !identified;
   $("initialFirmwareCard").hidden = !needsInitialFirmware;
+  $("gld4RecoveryBtn").hidden = !(needsInitialFirmware && active === "gld");
+  $("gld4RecoveryBtn").disabled = uploadBusy;
   $("initialFirmwarePort").textContent = `${state.port || "COM"} — ${spec.label}`;
   renderTestReport(lastTestReport);
   if (identified && !lastTestReport) {
@@ -717,9 +853,11 @@ async function loadPorts() {
 
 async function refresh(query = false) {
   overview = await api("/api/simple/overview");
+  rememberTargetChReadback(overview.devices?.gld);
   render();
   if (query && overview.devices?.[active]?.connected) {
     overview.devices[active] = await api("/api/simple/refresh", { device: active });
+    if (active === "gld") rememberTargetChReadback(overview.devices.gld);
     render();
   }
 }
@@ -865,11 +1003,26 @@ async function connectDevice() {
     settingsOpened = false;
     reviewStep = 0;
     show("Menghubungkan dan membaca identitas perangkat...");
-    const result = await api("/api/simple/connect", { device: active, port: $("portSelect").value });
+    const study = active === "gld" && isThermalStudyView();
+    const payload = { device: active, port: $("portSelect").value };
+    if (study) payload.thermalStudy = true;
+    const result = await api("/api/simple/connect", payload);
     initialFirmwareRequired = Boolean(result.needsInitialFirmware || (result.connected && !result.info));
-    await refresh();
+    if (study) {
+      overview.devices = overview.devices || {};
+      overview.devices[active] = result;
+      rememberTargetChReadback(result);
+      reviewStep = 2;
+      render();
+    } else {
+      await refresh();
+    }
     if (initialFirmwareRequired) {
       show(`${devices[active].label} terhubung, tetapi firmware tidak terdeteksi. Upload Firmware Awal diperlukan.`, "bad");
+      return;
+    }
+    if (study) {
+      show(`${devices[active].label} tersambung. Siap memilih firmware uji.`);
       return;
     }
     show(`${devices[active].label} tersambung. Menjalankan Test Device otomatis...`);
@@ -906,12 +1059,48 @@ async function manualFirmwareUpload() {
     show("Mengunggah firmware; progres dan log flash ditampilkan di bawah.");
     const result = await runFirmwareUpload({ device: active, port, ...options });
     if (isPendingHotspotUpload(result)) return result;
+    if (active === "gld" && isThermalStudyView() && options.model === "gld4_thermal_study") {
+      if (!result.readback?.connected || !result.readback?.info || result.readback.port !== port) {
+        throw Error("Read-back firmware studi tidak tersedia pada port yang dipilih.");
+      }
+      overview.devices[active] = result.readback;
+      rememberTargetChReadback(result.readback);
+      render();
+      show("Firmware uji terverifikasi. Lanjutkan ke board berikutnya atau lepaskan COM untuk perekam.");
+      return result;
+    }
     await refresh(true);
     show("Firmware terverifikasi. Menjalankan Test Device ulang...");
     await testDevice();
   } catch (error) {
     show(error.message, "bad");
   }
+}
+
+async function recoverGld4Candidate() {
+  const port = overview.devices?.gld?.port;
+  if (active !== "gld" || !port) return show("Hubungkan board GLD4 pada COM yang dipilih.", "bad");
+  const options = await requestFirmwareUploadOptions({ device: "gld", port, gld4Recovery: true });
+  if (!options) return show("Pemulihan dibatalkan.");
+  const environment = overview.firmwarePackageOptions?.gld?.environments?.[options.model];
+  if (!isGld4BenchEnvironment(environment) || !options.benchConfirmed || options.resetNvs) return show("Pilih model GLD4 dan biarkan Reset NVS OFF.", "bad");
+  try {
+    show("Memulihkan firmware kandidat GLD4 tanpa reset NVS...");
+    const result = await runFirmwareUpload({ device: "gld", port, ...options, gld4Recovery: true });
+    initialFirmwareRequired = false;
+    if (isThermalStudyView() && options.model === "gld4_thermal_study") {
+      if (!result.readback?.connected || !result.readback?.info || result.readback.port !== port) {
+        throw Error("Read-back firmware studi tidak tersedia pada port yang dipilih.");
+      }
+      overview.devices.gld = result.readback;
+      rememberTargetChReadback(result.readback);
+      render();
+      show("Firmware uji terverifikasi. Lepaskan COM untuk perekam.");
+      return result;
+    }
+    await refresh(true);
+    await testDevice();
+  } catch (error) { show(error.message, "bad"); }
 }
 
 async function init() {
@@ -955,6 +1144,7 @@ async function init() {
     if (approved) await action("/api/simple/restart", { device: active }, "Perintah restart dikirim.");
   };
   $("initialFirmwareBtn").onclick = initialFirmwareUpload;
+  $("gld4RecoveryBtn").onclick = recoverGld4Candidate;
   $("testDeviceBtn").onclick = testDevice;
   $("testUploadFirmwareBtn").onclick = manualFirmwareUpload;
   $("continueBtn").onclick = () => {
@@ -1000,6 +1190,14 @@ async function init() {
   await refresh();
   await loadPorts();
   $("runtimeText").textContent = "Runtime siap";
+  scheduleTargetChRefresh();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && targetChRefreshTimer !== null) {
+      window.clearTimeout(targetChRefreshTimer);
+      targetChRefreshTimer = null;
+      scheduleTargetChRefresh(0);
+    }
+  });
   show("Sesi baru siap. Pilih COM pada komputer ini untuk memulai.");
 }
 

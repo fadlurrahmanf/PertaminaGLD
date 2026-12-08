@@ -11,6 +11,7 @@ def extract(s,sig):
    if depth==0:return s[a:i+1]
  raise ValueError(sig)
 PRE=r'''
+bool atexConfigRecoveryRequired=false;
 #include <ArduinoJson.h>
 #include <cassert>
 #include <cstdlib>
@@ -26,7 +27,7 @@ uint32_t loraTxIntervalMs=10000;bool loraTransmitFocus=false,loraTargetTransmitO
 enum class RuntimeAesKeySource{None,Nvs,SelfTest};RuntimeAesKeySource runtimeAesKeySource=RuntimeAesKeySource::None;
 const char* runtimeAesKeySourceName(){return "synthetic";}void logPrintf(const char*,...){}bool sawUntrusted=false;void logPrintln(const char* s){if(std::strcmp(s,"GLD_APP_CONFIG_LOAD=IDENTITY_UNTRUSTED")==0)sawUntrusted=true;}
 std::map<std::string,uint32_t> nums;std::map<std::string,float> floats;std::map<std::string,std::string> strings;bool beginOk=true;
-struct Preferences{bool begin(const char*,bool){return beginOk;}void end(){}String getString(const char*k,const char*d){return strings.count(k)?strings[k]:d;}uint8_t getUChar(const char*k,uint8_t d){return nums.count(k)?nums[k]:d;}uint16_t getUShort(const char*k,uint16_t d){return nums.count(k)?nums[k]:d;}int16_t getShort(const char*k,int16_t d){return nums.count(k)?nums[k]:d;}uint32_t getULong(const char*k,uint32_t d){return nums.count(k)?nums[k]:d;}bool getBool(const char*k,bool d){return nums.count(k)?nums[k]!=0:d;}float getFloat(const char*k,float d){return floats.count(k)?floats[k]:d;}size_t getBytesLength(const char*){return 16;}size_t getBytes(const char*,void* p,size_t n){std::memset(p,7,n);return n;}};
+struct Preferences{bool isKey(const char*k){return nums.count(k) || strings.count(k);}bool begin(const char*,bool){return beginOk;}void end(){}String getString(const char*k,const char*d){return strings.count(k)?strings[k]:d;}uint8_t getUChar(const char*k,uint8_t d){return nums.count(k)?nums[k]:d;}uint16_t getUShort(const char*k,uint16_t d){return nums.count(k)?nums[k]:d;}int16_t getShort(const char*k,int16_t d){return nums.count(k)?nums[k]:d;}uint32_t getULong(const char*k,uint32_t d){return nums.count(k)?nums[k]:d;}bool getBool(const char*k,bool d){return nums.count(k)?nums[k]!=0:d;}float getFloat(const char*k,float d){return floats.count(k)?floats[k]:d;}size_t getBytesLength(const char*){return 16;}size_t getBytes(const char*,void* p,size_t n){std::memset(p,7,n);return n;}};
 constexpr const char* DEFAULT_DEVICE_ID_STR="1001"; constexpr uint16_t GLD_CH_ID=0x10; constexpr const char* DEFAULT_WIFI_SSID="default"; constexpr const char* DEFAULT_WIFI_PASSWORD="p"; constexpr const char* DEFAULT_MQTT_HOST="host"; constexpr uint16_t DEFAULT_MQTT_PORT=1883; constexpr const char* DEFAULT_MQTT_USER="u"; constexpr const char* DEFAULT_MQTT_PASS="p"; constexpr const char* DEFAULT_TOPIC_ROOT="t";
 void copyBounded(char* p,size_t n,const char* s){std::strncpy(p,s,n-1);p[n-1]=0;}
 namespace pgl { namespace config { bool isProvisionableGldId(uint16_t n){return n>=0x1001 && n<=0xFEFF;} } }
@@ -108,10 +109,10 @@ POST=r'''int main(){
  assert(ack=="ok" && saved==1);
 #endif
  fakeApAvailable=false;
- // Unavailable store does not autonomously start radio; provisioning is not latched.
+ // Unavailable store blocks provisioning until the store can be reconciled.
  beginOk=false;runtimeConfig.ctrlword=0xA3;loadRuntimeConfig();
 #if PGL_GLD_BOARD_PROFILE_GLD_ATEX && PGL_GLD_DATASET_WORKFLOW
- assert(runtimeConfig.ctrlword==0 && !loraAutoTransmit);ack.clear();saved=0;onSetDeviceIdJson("{\"deviceId\":\"1003\",\"reboot\":false}");assert(ack=="error" && saved==1);
+ assert(runtimeConfig.ctrlword==0 && !loraAutoTransmit);ack.clear();saved=0;onSetDeviceIdJson("{\"deviceId\":\"1003\",\"reboot\":false}");assert(ack=="rejected" && saved==0);
 #endif
 }'''
 class Tests(unittest.TestCase):

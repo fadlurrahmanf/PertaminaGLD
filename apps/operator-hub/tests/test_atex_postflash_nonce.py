@@ -15,6 +15,13 @@ class FreshIdentity(unittest.TestCase):
    result=hub.wait_for_atex_readback('localhost','COM999','1001')
    self.assertEqual(result['info']['model']['profileId'],'profile-1')
    self.assertEqual(call.call_count,2)
+ def test_unidentified_board_readback_uses_actual_id(self):
+  status=dict(connected=True,port='COM999',telemetryStream='stream-a')
+  identity=dict(nonce='ab'*16,deviceId='1002',modelProfileId='profile-1',firmwareVersion='1.2.3',boardProfile='GLD ATEX MotherBoardGLDVer2')
+  leased=dict(ok=True,telemetryStream='stream-a',identity=identity)
+  with mock.patch.object(hub,'child_request',side_effect=[status,leased]):
+   result=hub.wait_for_atex_readback('localhost','COM999','')
+   self.assertEqual(result['info']['deviceId'],'1002')
  def test_reconnect_between_status_and_lease_rejected(self):
   status=dict(connected=True,port='COM999',telemetryStream='stream-a')
   leased=dict(ok=True,telemetryStream='stream-b',identity=dict(nonce='ab'*16))

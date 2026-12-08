@@ -159,7 +159,8 @@ class FirmwareEnvironmentSelectionTests(unittest.TestCase):
         for device, environments in expected.items():
             with self.subTest(device=device):
                 pending_atex = {f"gld_atex_model_{model}_dataset_workflow_wifi" for model in (1, 2, 3)} if device == "gld" else set()
-                self.assertEqual(set(catalog[device]["packages"]), environments | pending_atex)
+                bench = bridge.GLD4_BENCH_ENVIRONMENTS if device == "gld" else set()
+                self.assertEqual(set(catalog[device]["packages"]), environments | pending_atex | bench)
                 for environment in pending_atex:
                     self.assertFalse(catalog[device]["packages"][environment]["available"])
                 # GLD1's canonical production environment is intentionally

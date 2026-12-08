@@ -22,7 +22,8 @@ class IdentityHandler(unittest.TestCase):
         self.assertIn('emitInfoJson();', dispatch)
         self.assertIn('emitStatusJson();', dispatch)
         self.assertIn('emitAtexIdentityJson(command.payload);', dispatch)
-        self.assertIn('#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX',dispatch)
+        self.assertIn('defined(PGL_GLD_24V_CYCLE_CANDIDATE)',dispatch)
+        self.assertIn('defined(PGL_GLD_DATASET_WORKFLOW)',dispatch)
         handler=body(src,'void emitAtexIdentityJson(')
         prefix=r'''
 #include <cassert>

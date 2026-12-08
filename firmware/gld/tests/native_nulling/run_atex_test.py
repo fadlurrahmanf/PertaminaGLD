@@ -74,7 +74,7 @@ def main():
         (folder / "TCA9548.h").write_text(TCA, encoding="utf-8")
         for name in ("BoardPins.h", "BoardPinsGLD2.h", "BoardPinsGLD3.h", "BoardPinsGLDATEX.h",
                      "GldAds1256Reader.h", "GldDacMux.h", "GldPcf8574.h", "GldNullingProfile.h",
-                     "GldNullingService.h"):
+                     "GldNullingService.h", "Gld4AdaptiveNullingExperiment.h"):
             (folder / name).write_text(old_namespace((INC / name).read_text(encoding="utf-8")), encoding="utf-8")
         for name in ("GldDacMux.cpp", "GldNullingService.cpp"):
             (folder / name).write_text(old_namespace((SRC / name).read_text(encoding="utf-8")), encoding="utf-8")
@@ -88,13 +88,15 @@ def main():
             adc_source, "uint8_t adsInputForSensor("), encoding="utf-8")
         (folder / "test.cpp").write_text(old_namespace(
             (HERE / "test_atex_nulling_native.cpp").read_text(encoding="utf-8")), encoding="utf-8")
-        for name, gld2, atex in (("gld1", 0, 0), ("gld2", 1, 0), ("atex", 1, 1)):
+        for name, gld2, atex in (("gld1", 0, 0), ("gld2", 1, 0), ("atex", 1, 1), ("atex_trial", 1, 1)):
             exe = folder / (name + ".exe")
             # GLD1's preprocessor selects one of two internal algorithms;
             # compiling their translation unit into this harness can leave the
             # other internal function unused even though production is valid.
             command = [compiler, "-std=c++1z", "-static", "-O0", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function",
-                       "-DPGL_GLD1_FAST_NULLING=1", f"-DPGL_GLD_BOARD_PROFILE_GLD2={gld2}",
+                       *(["-DPGL_GLD1_FAST_NULLING=1"] if name == "gld1" else []),
+                       *(["-DPGL_GLD4_ADAPTIVE_NULLING_EXPERIMENT=1"] if name == "atex_trial" else []),
+                       f"-DPGL_GLD_BOARD_PROFILE_GLD2={gld2}",
                        f"-DPGL_GLD_BOARD_PROFILE_GLD_ATEX={atex}",
                        f"-DPGL_GLD_BOARD_PROFILE_WROOM_U1_N16R8={1-gld2}",
                        "-I", str(folder), str(folder / "test.cpp"), "-o", str(exe)]

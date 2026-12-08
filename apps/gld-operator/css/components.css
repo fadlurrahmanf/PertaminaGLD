@@ -462,6 +462,20 @@ button.is-busy::before {
   margin-top: var(--space-3);
 }
 
+.nulling-details-attempt {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.nulling-details-attempt > h3 {
+  margin: 0;
+  color: var(--accent-2);
+}
+
 .nulling-details-stage {
   min-width: 0;
 }
@@ -1213,3 +1227,22 @@ button.is-busy::before {
 @media(max-width:700px){.chart-analysis-head{align-items:flex-start;flex-direction:column}.chart-analysis-table th,.chart-analysis-table td{padding:8px}}
 .chart-analysis-table tbody tr{background:color-mix(in srgb,var(--series-color) 9%,var(--surface));box-shadow:inset 3px 0 0 var(--series-color)}.chart-analysis-table tbody tr:hover{background:color-mix(in srgb,var(--series-color) 17%,var(--surface))}.chart-analysis-table td.sensor{color:var(--series-color)}.chart-analysis-table tr.status-stable,.chart-analysis-table tr.status-moving,.chart-analysis-table tr.status-unstable{background:color-mix(in srgb,var(--series-color) 9%,var(--surface))}
 .chart-analysis-table tr.direction-flash>td{animation:chart-analysis-direction-flash .45s ease-out 1!important}@keyframes chart-analysis-direction-flash{from{background:color-mix(in srgb,var(--series-color) 15%,#fff)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--series-color) 45%,#fff),0 0 6px color-mix(in srgb,var(--series-color) 35%,#fff)}to{background:transparent;box-shadow:inset 0 0 0 0 transparent}}
+
+/* GLD4 status colors are scoped to the status cell, leaving the direction,
+   telemetry, other tables and GLD1 unchanged. */
+.chart-analysis-table td.gld4-status { font-weight: 800; }
+.chart-analysis-table tr.direction-flash > td.gld4-status { animation: none !important; }
+.chart-analysis-table td.gld4-status-stable { color: #176c45; }
+.chart-analysis-table td.gld4-status-up { color: #a44700; }
+.chart-analysis-table td.gld4-status-down { color: #175c9b; }
+.chart-analysis-table td.gld4-status-collecting { color: #5c6b66; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chart-analysis-table td.gld4-status-stable { color: #3ecf8e; }
+  :root:not([data-theme="light"]) .chart-analysis-table td.gld4-status-up { color: #ffad5c; }
+  :root:not([data-theme="light"]) .chart-analysis-table td.gld4-status-down { color: #66c9ff; }
+  :root:not([data-theme="light"]) .chart-analysis-table td.gld4-status-collecting { color: #b4c0bc; }
+}
+:root[data-theme="dark"] .chart-analysis-table td.gld4-status-stable { color: #3ecf8e; }
+:root[data-theme="dark"] .chart-analysis-table td.gld4-status-up { color: #ffad5c; }
+:root[data-theme="dark"] .chart-analysis-table td.gld4-status-down { color: #66c9ff; }
+:root[data-theme="dark"] .chart-analysis-table td.gld4-status-collecting { color: #b4c0bc; }

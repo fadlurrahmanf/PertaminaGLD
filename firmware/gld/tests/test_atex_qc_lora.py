@@ -17,7 +17,10 @@ class QCLora(unittest.TestCase):
 #include <cassert>
 #include <string>
 #include <cstdint>
-namespace pgl { namespace gld { enum class GldMode {INFERENCE,DATASET}; bool readGldExternalPower(){return true;} } }
+namespace pgl { namespace gld {
+enum class GldMode {INFERENCE,DATASET}; bool readGldExternalPower(){return true;}
+namespace datasetworkflowwifi { bool radioAutoTx=true; void updateAtexRadioAutoTx(bool enabled){radioAutoTx=enabled;} }
+} }
 bool external24VPowerMode=true,batteryPowerMode=false;
 pgl::gld::GldMode currentMode=pgl::gld::GldMode::INFERENCE;
 bool loraAutoTransmit=true,radioReady=true,lastLoraTxOk=true,saveOk=true;
@@ -30,6 +33,9 @@ int atexCalls=0,gld1Calls=0;bool runAtexLoraTxAttempt(){++atexCalls;return true;
 int main(){
 #if PGL_GLD_BOARD_PROFILE_GLD_ATEX || !PGL_GLD_BOARD_PROFILE_GLD2
  onSetLoraAutoTransmitJson("{\"enabled\":false}");assert(!loraAutoTransmit && ack=="ok" && lastTxMs==456);
+#if PGL_GLD_BOARD_PROFILE_GLD_ATEX
+ assert(!pgl::gld::datasetworkflowwifi::radioAutoTx);
+#endif
  saveOk=false;onSetLoraAutoTransmitJson("{\"enabled\":true}");assert(!loraAutoTransmit && ack=="error");
  onSetLoraAutoTransmitJson("{\"enabled\":1}");assert(ack=="rejected");
  onManualLoraTxFromSerialCommand();assert(ack=="ok");

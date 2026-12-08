@@ -14,6 +14,7 @@ def extract(source,signature):
  raise AssertionError('body not found')
 
 PRE=r'''
+bool atexConfigRecoveryRequired=false;
 #include <ArduinoJson.h>
 #include <cassert>
 #include <cstdio>

@@ -1,0 +1,15 @@
+{
+  "settle_ms": 5,
+  "device_id": "1001",
+  "threshold_config_v": 1E-05,
+  "baseline_definition": "Sweep DAC 0-10 with valid ADC and successful write",
+  "nulling_profile_before": 2,
+  "firmware_image_sha256": "195612066C44501BEB8793B5C80D2C96175F09F7B88776CA1D2DD3DD3E8A775E",
+  "warning": "DAC 0-50 rule applies to new package. Restore ACK is not hardware readback.",
+  "port": "COM3",
+  "average_count": 6,
+  "channel": "CH3 MQ3",
+  "dac_before": 7,
+  "started_local": "2026-12-08 12:21:14 WIB (waktu file dibuat)",
+  "finished_local": "2026-12-08 12:34:10 WIB (waktu log selesai)"
+}

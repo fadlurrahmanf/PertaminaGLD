@@ -1,0 +1,285 @@
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 1 
+RENCANA INSTALASI 
+Gas Leak Detection (GLD) Tahap 2 ? Field Test RU VI Balongan 
+Item Keterangan 
+Nomor dokumen LGU/GLD/RI-BLG/2026-001 
+Revisi 0.3 (Draf) 
+Tanggal 27 November 2026 
+Lokasi PT Kilang Pertamina Internasional RU VI Balongan, Indramayu ? area WHB 
+Lingkup 2 GLD, 2 Cluster Head (CH), 1 Gateway, PC server lokal 
+Acuan Site survey & notulensi rapat 17 Nov 2026; rapat koordinasi 13 Nov 2026; contoh material RU VI (terminal 
+box HEXLON, PSU TDK-Lambda); konfigurasi dikonfirmasi 26 Nov 2026 
+ 
+1. Tujuan dan batasan 
+Dokumen ini merencanakan pemasangan sistem GLD di RU VI Balongan untuk uji performansi dan reliabilitas di lapangan. 
+Isinya: tata letak titik, skema catu daya dan jalur data, metode mounting, pembagian tanggung jawab, tahapan kerja, 
+serta kriteria commissioning. 
+Batasan keselamatan: unit GLD belum memiliki sertifikat Ex (proses sertifikasi berjalan). Sesuai kesepakatan survei 17 Nov 2026, 
+GLD dipasang di area bawah bersuhu aman yang dinilai berisiko rendah, bukan di zona berbahaya, dan penempatan final mengikuti 
+persetujuan HSE/klasifikasi area RU VI. GLD dioperasikan tanpa baterai (24 VDC saja), dengan temperature cut-off pada firmware 
+dan fan aktif hanya saat sampling. 
+ 
+2. Tata letak titik 
+ 
+Gambar 1. Rencana titik GLD, Cluster Head, dan Gateway di atas citra Google Maps; garis biru putus-putus = link LoRa (jalur data). Jarak CH-
+02?GW diukur dengan Google Maps, jarak lain dari skala peta; perlu diverifikasi di lapangan. 
+Lokasi GLD-01, GLD-02, dan CH-01 berada di lantai dasar di bawah struktur WHB: area beratap dengan kolom beton persegi, 
+girder baja, serta pipa gas dan pipa berinsulasi di atasnya (survei 17?18 November 2026). 
+
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 2 
+ 
+Foto 1. Lokasi GLD di lantai dasar struktur WHB, di bawah pipa gas kuning; GLD-01 dan GLD-02 di sisi kiri dan kanan (foto survei 18 November 
+2026). 
+
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 3 
+ 
+Foto 2. Rencana posisi GLD di lantai dasar sisi depan struktur WHB, di antara kolom beton dan pedestal, di bawah header pipa berinsulasi (foto 
+survei 18 November 2026; wajah disamarkan). 
+ID Fungsi Posisi Catu daya Mounting Jarak (estimasi) 
+GLD-01 Sensor gas Lantai dasar WHB, di 
+bawah pipa gas kuning 
+(sisi kiri) 
+24 VDC via JB Stanchion 2" HDG 1 m + pelat 
+U-bolt 
+? 16 m ke CH-01 
+GLD-02 Sensor gas Lantai dasar WHB, di 
+bawah pipa gas kuning 
+(sisi kanan), ? 22 m dari 
+GLD-01 
+24 VDC via JB Stanchion 2" HDG 1 m + pelat 
+U-bolt 
+? 12 m ke CH-01 
+CH-01 Relay LoRa dari 2 
+GLD 
+Di antara GLD, di bawah 
+struktur, posisi rendah ? 
+1,5 m (tanpa cahaya 
+matahari) 
+5 VDC via JB Stanchion 2" HDG 1,5 m sendiri 
++ bracket CH 
+? 37 m ke CH-02 
+CH-02 Relay LoRa ke 
+Gateway 
+Di luar struktur, terpapar 
+matahari 
+Panel surya + 
+baterai CH 
+Stanchion 2" HDG 6 m + bracket 
+panel surya 
+? 78 m (garis lurus) ke 
+GW-01 
+GW-01 Gateway LoRa Tepi atap carport depan 
+gedung kantor (? 4 m) 
+5 VDC, adaptor di 
+dalam kantor 
+Dudukan siku besi L 50?50?5 
+HDG ? 0,5 m 
+? 
+Server PC server lokal + 
+router 
+Dalam gedung kantor Stopkontak/UPS 
+kantor 
+? ? 
+ 
+
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 4 
+3. Skema catu daya dan jalur data 
+ 
+Gambar 2. Diagram satu garis catu daya dan jalur data. 
+Model 3D instalasi 
+Model 3D berikut dibangun dari citra peta untuk memperlihatkan posisi dan ketinggian GLD, Cluster Head, dan Gateway serta 
+arah link LoRa. Junction box direncanakan di tengah antara GLD-01 dan GLD-02 (bawah struktur); rute kabel belum ditentukan 
+sehingga tidak digambarkan (lihat diagram satu garis di atas dan Skenario Instalasi LGU/GLD/SI-BLG/2026-001). Tampilan A?B: 
+ukuran perangkat dibesarkan 5? agar terlihat (tinggi tiang nyata); tampilan C?D: skala nyata. Posisi, bentuk bangunan, dan tinggi 
+atap carport kantor (? 4 m) adalah estimasi dari citra. 
+ 
+Gambar 3. Gambaran lokasi: klaster WHB dan Gateway di tepi atap kantor. 
+
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 5 
+ 
+Gambar 4. Posisi GLD-01/02 dan CH-01 di lantai dasar bawah struktur WHB, CH-02 di luar struktur. Bentuk bangunan dari foto survei; tinggi 
+dan dimensi adalah estimasi visual. 
+ 
+Gambar 5. Klaster WHB: GLD-01/02 (stanchion 1 m) dan CH-01 (? 1,5 m) di lantai dasar bawah struktur WHB (kolom beton, girder, deck 
+digambar transparan); link LoRa ke CH-02 (tiang 6 m, lihat Gambar 4) yang merelay data ke Gateway. 
+
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 6 
+ 
+Gambar 6. Detail GLD di stanchion 1 m dengan pelat U-bolt. 
+ 
+Gambar 7. Detail Gateway: siku L ? 0,5 m di tepi atap carport depan gedung kantor (? 4 m), GW di atas siku dan antena di atas GW. 
+
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 7 
+ 
+Foto 3. Posisi rencana GW-01 di tepi atap carport depan gedung kantor (foto survei 18 Nov 2026): siku L ? 0,5 m, Gateway di atas siku, antena 
+di atas Gateway. Wajah dan pelat nomor disamarkan. 
+Catu daya. PSU 24 VDC (Mean Well HDR-60-24, disediakan LGU ? unit DLP240-24-1 RU VI sudah discontinued) di panel 
+RU VI (safe area), ditambah PSU 5 VDC (Mean Well HDR-15-5) dan fuse per keluaran PSU (24 VDC & 5 VDC) di panel yang 
+sama; percabangan ke tiap unit di JB. Dua jalur kabel armoured (24 VDC dan 5 VDC) ditarik ke satu terminal box Ex d di 
+lapangan, lalu dicabangkan ke GLD-01, GLD-02 (24 VDC) dan CH-01 (5 VDC). Tidak ada PSU di lapangan. CH-02 mandiri 
+dengan panel surya. Gateway dicatu 5 VDC dari adaptor di dalam kantor; tidak ada 220 VAC di luar gedung.  
+Jalur data. GLD-01 dan GLD-02 mengirim data via LoRa ke CH-01, diteruskan ke CH-02, lalu ke Gateway di tepi atap 
+kantor. Gateway meneruskan ke PC server lokal di dalam kantor (rencana: Wi -Fi 2,4 GHz ke router LGU, seperti skema RU 
+IV; perlu dikonfirmasi). Sistem berdiri sendiri (standalone/advisory), tidak terhubung ke DCS.  
+Ruas Kabel Panjang (asumsi) Keterangan 
+Panel RU VI ? JB (24 & 5 VDC) NYFGbY 4?1,5 mm? (4 inti: ?24 V, ?5 
+V) 
+? 30 m 1 kabel; jarak panel belum diukur 
+JB ? GLD-01 / GLD-02 NYFGbY 4?1,5 mm? ? 16 m / ? 16 m JB di tengah antara GLD-01 & GLD-02; 
+gland Ex d M20 di kedua ujung 
+JB ? CH-01 NYFGbY 4?1,5 mm? ? 14 m 5 VDC; cek jatuh tegangan 
+Adaptor kantor ? GW-01 NYY 2C 1,5 mm? tahan UV + conduit ? 22 m 5 VDC, beban ? 0,73 W 
+ 
+Total kabel NYFGbY 4?1,5 mm? ? 76 m (estimasi termasuk allowance ? 10 %, lihat Cable Schedule LGU/GLD/CS-BLG/2026-001). 
+Karena panjang masih asumsi, BoQ dilebihkan menjadi 3 roll 50 m (150 m, ? 2?); kabel NYY 1 roll 50 m. 
+4. Junction box dan metode mounting 
+? Junction box: terminal box Helon HLBH31-D/M20?1.5F atau setara kualitas (Ex db IIC T6 Gb, 4 entry M20 ? 1,5 bawaan 
+pabrik, IP66) ? satu-satunya item indent (2?4 minggu) demi sertifikat terverifikasi; 1 input kabel 4 inti (24 V & 5 V) + 3 
+output (GLD-01, GLD-02, CH-01). Enclosure Ex d tidak boleh dilubangi di lapangan karena membatalkan sertifikat; keempat 
+entry terpakai sehingga tidak perlu stopping plug. 
+? GLD: stanchion pipa 2" Sch 40 HDG, tinggi 1 m di atas pelat dasar 240 ? 240 ? 10 mm (anchor bolt), pelat dudukan 250 ? 
+250 ? 5 mm SS304 dengan 2 U-bolt 2" M10. Casing GLD tipe mesh sensor di depan (tutup depan bermesh), mesh 
+menghadap area pantau dan tidak tertutup; tipe mesh di bawah belum disetujui. 
+
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 8 
+? CH-01: stanchion sendiri pipa 2" Sch 40 HDG 1,5 m dengan pelat dasar & anchor (tidak diklem ke struktur existing), bracket 
+CH + U-bolt 2" M10. 
+? CH-02: stanchion 2" HDG 6 m (pelat dasar & anchor); unit CH ? 4,2 m dengan antena di atasnya; 1 panel surya ? 2,5 m di 
+bawah unit CH (agar tidak menghalangi antena LoRa), menghadap utara dengan sudut kemiringan yang dapat diatur.  
+? GW-01: siku baja L 50 ? 50 ? 5 mm HDG ? 0,5 m (cukup, karena antena Gateway menambah tinggi) di tepi atap kantor, 
+diikat ke struktur atap dengan baut/klem SS304 (tanpa las di lokasi), lengkap pelat dudukan dan klem enclosure 
+Gateway/antena. 
+ 
+Gambar 8. Acuan pole & bracket GLD, Cluster Head, dan panel surya (desain umum LGU, dimensi mm). Untuk RU VI Balongan: CH-01 di 
+stanchion sendiri 1,5 m; CH-02 di tiang 6 m dengan unit CH ? 4,2 m dan 1 panel surya ? 2,5 m di bawah CH agar tidak menghalangi antena 
+LoRa (lihat Skenario Instalasi, Gambar S-4 dan S-5). 
+5. Pembagian tanggung jawab 
+Pihak Tanggung jawab 
+LGU & ITB Suplai GLD, CH, panel surya CH, Gateway (dengan adaptor), router; basis desain bracket; supervisi teknis & 
+QA; terminasi di unit GLD/CH, energize, konfigurasi, commissioning, dan berita acara 
+RU VI Balongan Izin kerja/HSE, persetujuan titik & klasifikasi area, sumber 220 VAC & ruang di panel & stopkontak/UPS 
+kantor, akses atap kantor, PC server/jaringan sesuai kesepakatan 
+Pelaksana instalasi Penyediaan & pemasangan stanchion, bracket, dudukan Gateway, JB, cable gland, penarikan kabel, 
+grounding (pelaksana RU VI, atau jasa instalasi LGU bila diambil sesuai penawaran) 
+ 
+6. Tahapan kerja 
+No Tahap Kegiatan PIC Durasi 
+
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 9 
+No Tahap Kegiatan PIC Durasi 
+1 Konfirmasi desain Validasi titik & rute kabel, jarak panel?JB, cara pasang 
+CH-01, jalur data GW?server 
+LGU + RU VI 1 minggu 
+2 Pengadaan & fabrikasi PO terminal box Helon HLBH31 lebih dulu (indent 2?4 
+minggu); material lain ready stock; fabrikasi 
+stanchion/bracket/siku di bengkel lokal 
+Pelaksana / LGU ? 2?4 minggu 
+(JB) 
+3 Izin kerja & HSE Permit, JSA, toolbox meeting, isolasi panel (LOTO) RU VI + pelaksana Paralel tahap 2 
+4 Pekerjaan mekanis Pengecoran/anchor stanchion, pasang bracket, JB, 
+dudukan GW 
+Pelaksana 2 hari 
+5 Pengkabelan Penarikan kabel, gland, terminasi di JB & panel, 
+grounding, kabel GW 
+Pelaksana 2 hari 
+6 Pemasangan perangkat Mount GLD, CH-01, CH-02 + panel surya, Gateway LGU (QA) + pelaksana 1 hari 
+7 Energize & 
+commissioning 
+Uji tegangan, LoRa per hop, alarm push, data di server LGU 2 hari 
+8 Serah terima Berita acara instalasi & commissioning, awal masa uji LGU + RU VI ? 
+ 
+Pekerjaan lapangan (tahap 4?7) ? 7 hari kerja, di luar waktu tunggu izin kerja. 
+7. Kriteria commissioning 
+No Uji Kriteria terima 
+C-1 Tegangan di terminal GLD-01/02 24 VDC ? 10 % saat fan aktif 
+C-2 Tegangan di terminal CH-01 5 VDC ? 5 % saat transmit 
+C-3 Kontinuitas & isolasi kabel, grounding Tidak ada hubung singkat; earthing JB & stanchion terhubung 
+C-4 Link LoRa per hop (GLD?CH-01?CH-02?GW) RSSI lebih baik dari ?90 dBm, tanpa paket hilang beruntun 
+C-5 Data normal sampai server Data tiap GLD tampil di dashboard sesuai interval 
+C-6 Alarm push Gas uji pada GLD memicu alarm di server tanpa pull request 
+C-7 Temperature cut-off & fan sampling Cut-off aktif sesuai setelan; fan hanya jalan saat sampling 
+C-8 Operasi kontinu Tidak ada gangguan selama 24 jam pertama 
+ 
+8. Hal yang perlu dikonfirmasi 
+? Lokasi panel RU VI dan jarak panel ke junction box (menentukan panjang kabel dan penampang jalur 5 VDC). 
+? Sumber 220 VAC dan ruang rel DIN di panel RU VI untuk PSU 24 VDC, PSU 5 VDC & fuse (disediakan LGU). 
+? Izin pengeboran lantai beton untuk anchor stanchion GLD-01, GLD-02 dan CH-01 di bawah struktur WHB. 
+? Jalur data Gateway ke PC server (Wi-Fi ke router di kantor, atau LAN) dan lokasi PC server. 
+? Akses ke atap kantor dan izin memasang dudukan siku besi; titik masuk kabel Gateway ke dalam gedung. 
+? Persetujuan HSE atas titik GLD (area risiko rendah) selama sertifikat Ex belum terbit. 
+? Verifikasi jarak di lapangan (dari peta, posisi ditandai user 27 Nov: CH-01?CH-02 ? 37 m, CH-02?GW ? 78 m, GLD-01/02?CH-
+01 ? 16/12 m, GLD-01?GLD-02 ? 22 m; total CH-01?GW ? 116 m). 
+Lampiran ? Daftar material (kuantitas) 
+Kode Material Qty Satuan 
+A.1 Terminal box Ex d 4 entry M20 (Helon HLBH31 atau setara kualitas) 1 unit 
+B.1 Cable gland armoured M20 ? 1,5 Ex d 8 pcs 
+B.3 Cable gland armoured M20 non-Ex (sisi panel) 1 pcs 
+C.1 Kabel armoured NYFGbY 4?1,5 mm? (ready stock) 3 roll 50 m 
+C.2 Kabel NYY 2C 1,5 mm? tahan UV (Gateway) 1 roll 50 m 
+C.3 Conduit & klem jalur kabel Gateway 1 lot 
+D.1 PSU 24 VDC Mean Well HDR-60-24 (di panel RU VI) 1 unit 
+D.2 PSU 5 VDC Mean Well HDR-15-5 (di panel RU VI) 1 unit 
+ 
+ 
+PT LAPI GANESHA UTAMA 
+Rencana Instalasi GLD ? RU VI Balongan 
+ 
+LGU/GLD/RI-BLG/2026-001 ? Rev 0.3 (Draf) ? Halaman 10 
+Kode Material Qty Satuan 
+D.3 Fuse terminal & terminal block di panel RU VI 1 set 
+E.1 Stanchion GLD 2" HDG 1 m 2 set 
+E.2 Stanchion CH-02 2" HDG 6 m 1 set 
+E.3 Bracket GLD (pelat U-bolt) 2 set 
+E.4 Bracket Cluster Head 2 set 
+E.5 Bracket panel surya CH-02 1 set 
+E.6 Dudukan Gateway siku L ? 0,5 m + kaki 1 set 
+E.7 Stanchion CH-01 2" HDG 1,5 m 1 set 
+F.1 Aksesoris terminasi (skun, heat-shrink, label, earth tag) 3 set 
+F.3 Material grounding (GLD-01, GLD-02, JB, CH-01, CH-02) 5 set 
+ 
+Perangkat GLD, CH, panel surya CH, Gateway beserta adaptor, dan router disediakan LGU (tidak termasuk daftar di atas). 

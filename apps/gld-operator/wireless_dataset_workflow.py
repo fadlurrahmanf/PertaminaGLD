@@ -36,6 +36,7 @@ class WorkflowCollector(WirelessDatasetReplayCollector):
         self._rejoin_wifi = rejoin_wifi
         self.mode = mode
         self.model = {}
+        self.sht40_csv = False
         self._radio_auto_tx = None
         self._radio_auto_tx_seen = None
         self._radio_identity = None
@@ -108,6 +109,9 @@ class WorkflowCollector(WirelessDatasetReplayCollector):
                 type(message.get("prediction_enabled")) is not bool or type(message.get("paused")) is not bool or
                 message.get("paused") and message.get("sampling")):
             raise ProtocolError("incompatible_capabilities")
+        if "sht40_csv" in caps and type(caps["sht40_csv"]) is not bool:
+            raise ProtocolError("incompatible_capabilities")
+        sht40_csv = caps.get("sht40_csv", False)
         if (not isinstance(model, dict) or any(not isinstance(model.get(k), str) or
                 model[k] != "" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/()+ -]{0,127}", model[k]) is None
                 for k in ("profile_id", "scaler_profile_id", "runtime_version")) or
@@ -130,7 +134,8 @@ class WorkflowCollector(WirelessDatasetReplayCollector):
                     not message["paused"] and message["acked_next_seq"] == message["oldest_seq"] == message["total_samples"]):
                 self.ownership_absent = True
                 raise ProtocolError("owned_session_no_longer_present")
-            if model != self.model or message["prediction_enabled"] != self.prediction_enabled:
+            if (model != self.model or message["prediction_enabled"] != self.prediction_enabled or
+                    sht40_csv != self.sht40_csv):
                 raise ProtocolError("model_or_prediction_changed")
             intent = self._transition_intent
             if intent:
@@ -148,6 +153,7 @@ class WorkflowCollector(WirelessDatasetReplayCollector):
         if message.get("incomplete") is True and message.get("reason") == "radio_fault":
             self.terminal_reason = "radio_fault"
         self.model = copy.deepcopy(model)
+        self.sht40_csv = sht40_csv
         self.prediction_available = (caps["prediction"] and message["prediction_ready"] and
             (model["production_approved"] or (model.get("test_inference_enabled") is True and
              model["profile_id"] == "cnn-dualbranch-board-1-backup-h2-lpg-v1")) and model["output_elements"] > 0)
@@ -447,6 +453,14 @@ class WorkflowCollector(WirelessDatasetReplayCollector):
             raise ProtocolError("invalid_prediction")
         record = {key: copy.deepcopy(message[key]) for key in list(CSV_HEADERS[:9]) +
             ["sensor_voltage", "sensor_gain", "sensor_status", "feature_order", "prediction"]}
+        if self.sht40_csv:
+            for key in ("temperature_c", "humidity_pct"):
+                if key not in message:
+                    raise ProtocolError("malformed_environment")
+                value = message[key]
+                if value is not None and (type(value) not in (int, float) or not math.isfinite(value)):
+                    raise ProtocolError("malformed_environment")
+                record[key] = value
         if seq < self.next_seq:
             prior = next((row for row in reversed(self._history) if row["seq"] == seq), None)
             if prior != record:

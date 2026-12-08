@@ -640,18 +640,36 @@
   }
 }
 
-/* The operator header has a deliberately non-wrapping status row.  At laptop
-   widths, move that row below the brand/actions rather than making the whole
-   page wider than the viewport (which used to clip the LoRa QC cards). */
-@media (min-width: 901px) and (max-width: 1380px) {
+/* At constrained desktop widths, place the gauges below the brand/actions in
+   two aligned rows instead of clipping the status row or widening the page. */
+@media (min-width: 901px) and (max-width: 1720px) {
   .strip {
     grid-template-columns: minmax(180px, 1fr) max-content;
   }
 
   .strip-gauges {
+    display: grid;
+    grid-template-columns: repeat(5, max-content);
+    grid-auto-flow: row;
+    justify-content: center;
     grid-column: 1 / -1;
     grid-row: 2;
     width: 100%;
+    overflow: visible;
+  }
+}
+
+@media (min-width: 1721px) and (max-width: 1920px) {
+  .strip {
+    grid-template-columns: minmax(180px, 220px) minmax(800px, 1fr) max-content;
+  }
+
+  .strip-gauges {
+    display: grid;
+    grid-template-columns: repeat(5, max-content);
+    grid-auto-flow: row;
+    justify-content: center;
+    overflow: visible;
   }
 }
 

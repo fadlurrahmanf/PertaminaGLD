@@ -1,0 +1,6 @@
+{"waktu_utc": "2026-12-02T20:19:34.644+00:00", "kind": "mulai", "detail": {"study": true, "interval": 0.5, "outside_mode": "study"}}
+{"waktu_utc": "2026-12-02T20:19:35.045+00:00", "kind": "perintah_power", "detail": {"enabled": false, "ack": "ok", "readback": "menunggu"}}
+{"waktu_utc": "2026-12-02T20:42:27.626+00:00", "kind": "fase", "detail": {"action": "nyalakan_sensor", "phase": "menunggu_nyala"}}
+{"waktu_utc": "2026-12-02T20:42:28.027+00:00", "kind": "perintah_power", "detail": {"enabled": true, "ack": "ok", "readback": "menunggu"}}
+{"waktu_utc": "2026-12-02T20:42:34.289+00:00", "kind": "fase", "detail": {"action": "semua_stabil", "phase": "satu_jam", "statuses": {"MQ8": "Stabil", "MQ135": "Stabil", "MQ3": "Stabil", "MQ5": "Stabil", "MQ4": "Stabil", "MQ7": "Stabil", "MQ6": "Stabil", "MQ2": "Stabil"}}}
+{"waktu_utc": "2026-12-02T21:42:34.554+00:00", "kind": "akhir", "detail": {"state": "selesai", "message": "Pendinginan, pemanasan dan satu jam selesai.", "phase": "selesai"}}

@@ -22,5 +22,6 @@ if errorlevel 1 (
 
 echo Starting Operator Hub and verified GLD/CH/Gateway bridges...
 echo Operator Hub tersedia di http://127.0.0.1:5173/ dan GLD Console di http://127.0.0.1:5174/
-"%PY_EXE%" bridge.py --host 127.0.0.1 --port 5173
+echo Interface Operator Hub akan dibuka otomatis di browser default setelah startup.
+"%PY_EXE%" bridge.py --host 127.0.0.1 --port 5173 --open-hub
 endlocal

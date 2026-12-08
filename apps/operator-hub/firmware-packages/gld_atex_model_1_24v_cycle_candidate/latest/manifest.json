@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "packageType": "pertamina-gld-prebuilt-firmware",
+  "deviceId": "ANY",
+  "boardProfile": "GLD ATEX MotherBoardGLDVer2 / GPIO7 fan",
+  "environment": "gld_atex_model_1_24v_cycle_candidate",
+  "firmwareVersion": "0.8.30",
+  "protocolVersion": "0.2.0",
+  "configSchemaVersion": "0.1.0",
+  "chip": "esp32s3",
+  "baud": 57600,
+  "createdAtUtc": "20261125T043801Z",
+  "source": {
+    "gitCommit": "83d4cef192960b55604dbf52af05f71bbd7e6514",
+    "gitTreeState": "build-output",
+    "gitTreeStateScope": "firmware/",
+    "firmwareTreeSnapshotSha256": "4226ef5391062fd3b642b3bd0a8107071c5dd233133e8d19cd1658cadedf0174",
+    "platformioCoreVersion": "6.1.19",
+    "platformioIniSha256": "acebe02d782a726b5cc42e8bdbda3b7bdd9dcc00a702161a2cb3fd519b3b0331",
+    "buildCommand": "pio run -e gld_atex_model_1_24v_cycle_candidate",
+    "packagedAtUtc": "20261125T043801Z"
+  },
+  "flashSetSha256": "8fc3dfd51a657f4941f5ef835ec41421a01ad572f9c7e18622c967d8cd25aabb",
+  "flashFiles": [
+    {
+      "path": "firmware.bin",
+      "offset": "0x00010000",
+      "size": 1050304,
+      "sha256": "9cd244f037b7e70ec53519703d0e575ddbb9c8795d273586f015ef00521bcbe1"
+    }
+  ]
+}

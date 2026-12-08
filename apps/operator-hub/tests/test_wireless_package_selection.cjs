@@ -107,7 +107,7 @@ async function hubFollowup(hotspot, initial) {
   const result = hotspot ? receiptFor(`gld_model_3${datasetSuffix}`) : {readback:{info:{}}};
   const context = vm.createContext({active:'gld',overview:{devices:{gld:{port:'COM999'}}},$:()=>element(),
     initialFirmwareRequired:true,show(){},requestFirmwareUploadOptions:async()=>({model:`model_3${datasetSuffix}`}),
-    runFirmwareUpload:async()=>result,refresh:async()=>{refreshes++;},testDevice:async()=>{deviceTests++;}});
+    runFirmwareUpload:async()=>result,isThermalStudyView:()=>false,refresh:async()=>{refreshes++;},testDevice:async()=>{deviceTests++;}});
   vm.runInContext(functionSource(hubSource,'isPendingHotspotUpload'),context);
   const name = initial ? 'initialFirmwareUpload' : 'manualFirmwareUpload';
   vm.runInContext(functionSource(hubSource,name),context);
@@ -128,6 +128,7 @@ async function hotspotSelector(initial) {
       return dialog;
     }}});
   vm.runInContext(functionSource(hubSource,'requestFirmwareUploadOptions'),context);
+  vm.runInContext(functionSource(hubSource,'isGld4BenchEnvironment'),context);
   const result=context.requestFirmwareUploadOptions({device:'gld',port:'COM999',initialFirmware:initial});
   const model=dialog.querySelector('#firmwareUploadModel');model.value=value;model.listeners.change();
   const reset=dialog.querySelector('#firmwareUploadReset');reset.checked=true;
@@ -157,7 +158,56 @@ async function hotspotSelector(initial) {
     assert.equal(selected.model,value);assert.equal(selected.resetNvs,false);
   }
 }
+async function gld4ModelSelector(initialFirmware, gld4Recovery = false) {
+  let dialog;
+  const models = [1, 2, 3].map((model) => ({
+    value: `gld4_model_${model}_bench`, label: `GLD4 Model ${model}`,
+    environment: `gld_atex_model_${model}_running_dataset_candidate`,
+  }));
+  const environments = Object.fromEntries(models.map(({ value, environment }) => [value, environment]));
+  const packages = Object.fromEntries(models.map(({ environment }) => [environment, { available: true, firmwareVersion: '0.8.30' }]));
+  const context = vm.createContext({devices:{gld:{label:'GLD'}},Option:class{},
+    overview:{firmwarePackageOptions:{gld:{models,environments,packages}}},
+    document:{body:{append(){}},createElement(){
+      const nodes={};
+      dialog={querySelector(id){return nodes[id] ||= element();},close(){this.closed=true;},remove(){},showModal(){},
+        set innerHTML(value){this.html=value;}};
+      return dialog;
+    }}});
+  for (const name of ['isGld4BenchEnvironment','requestFirmwareUploadOptions']) {
+    vm.runInContext(functionSource(hubSource,name),context);
+  }
+  const result=context.requestFirmwareUploadOptions({device:'gld',port:'COM7',initialFirmware,gld4Recovery});
+  assert.match(dialog.html,/id="firmwareUploadReset"/);
+  assert.doesNotMatch(dialog.html,/id="gld4CycleBenchConfirm"/);
+  assert.equal(dialog.html.includes('Paket kandidat ini hanya berisi aplikasi'),gld4Recovery);
+  for (const {value,label,environment} of models) {
+    const expectedLabel = environment === 'gld_atex_model_1_running_dataset_candidate'
+      ? 'GLD4 Model 1 — LPG, Clean Air' : label;
+    assert(dialog.html.includes(`<option value="${value}"${initialFirmware ? ' disabled' : ''}>${expectedLabel}`));
+  }
+  const model=dialog.querySelector('#firmwareUploadModel');
+  const reset=dialog.querySelector('#firmwareUploadReset');
+  const accept=dialog.querySelector('#firmwareUploadAccept');
+  model.value=models[0].value; model.listeners.change();
+  assert.equal(reset.checked,false);
+  assert.equal(reset.disabled,true);
+  assert.equal(dialog.querySelector('#firmwareUploadGld4ResetHelp').hidden,false);
+  model.value=models[1].value; model.listeners.change();
+  accept.onclick({preventDefault(){}});
+  if (initialFirmware) {
+    assert.equal(dialog.closed,undefined,'first firmware cannot reset NVS for the GLD4 candidate');
+    dialog.oncancel({preventDefault(){}});
+    assert.equal(await result,null);
+  } else {
+    const selected=await result;
+    assert.equal(selected.model,models[1].value);
+    assert.equal(selected.resetNvs,false);
+    assert.equal(selected.benchConfirmed,true);
+  }
+}
 (async()=>{
+  await gld4ModelSelector(false);await gld4ModelSelector(true);await gld4ModelSelector(false,true);
   for (const suffix of ['_dataset_wifi', '_dataset_replay_wifi', '_dataset_workflow_wifi']) {
   datasetSuffix = suffix;
   for(const number of [1,2,3]) await expert(number,true);

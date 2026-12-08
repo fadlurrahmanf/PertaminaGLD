@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include <TCA9548.h>
+#include <stdio.h>
 
 #include "BoardPins.h"
 #include "GldPcf8574.h"
@@ -16,7 +17,25 @@ constexpr uint8_t MCP4725_DAC_AND_EEPROM_REGISTER = 0x60;
 constexpr uint16_t DAC_I2C_TIMEOUT_MS = 50;
 constexpr uint8_t DAC_WRITE_ATTEMPTS = 3;
 
-void recoverTcaRootBus(TwoWire& i2c) {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(ARDUINO_ARCH_ESP32)
+// Bounded per boot so an unplugged or stuck bus cannot flood the serial link.
+uint8_t gld4I2cDiagLines = 0;
+int gld4LastMcpWriteError = -1;
+void logGld4I2cFailure(const char* stage, uint8_t channel, uint8_t muxChannel,
+                       uint16_t code, uint8_t attempt, int wireError) {
+    if (gld4I2cDiagLines >= 32) return;
+    ++gld4I2cDiagLines;
+    char line[192];
+    snprintf(line, sizeof(line), "GLD4_DAC_I2C_DIAG ms=%lu stage=%s ch=%u mux=%u code=%u attempt=%u wireError=%d sda=%d scl=%d\n",
+             static_cast<unsigned long>(millis()), stage, static_cast<unsigned>(channel), static_cast<unsigned>(muxChannel),
+             static_cast<unsigned>(code), static_cast<unsigned>(attempt), wireError,
+             digitalRead(board::PIN_I2C_SDA), digitalRead(board::PIN_I2C_SCL));
+    Serial.print(line);
+    Serial0.print(line);
+}
+#endif
+
+void recoverTcaRootBus(TwoWire& i2c, uint8_t channel = 255, uint8_t muxChannel = 255, uint16_t code = 0, uint8_t attempt = 0) {
     // A failed downstream MCP transaction must not leave the next sensor
     // stranded behind a stale TCA channel. Reinitialise the ESP I2C peripheral
     // and explicitly disable every TCA branch before the retry.
@@ -28,7 +47,12 @@ void recoverTcaRootBus(TwoWire& i2c) {
 #endif
     i2c.beginTransmission(board::TCA9548A_ADDR);
     i2c.write(static_cast<uint8_t>(0x00));
-    (void)i2c.endTransmission();
+    const int deselectError = i2c.endTransmission();
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(ARDUINO_ARCH_ESP32)
+    if (channel != 255) logGld4I2cFailure("recovery_deselect", channel, muxChannel, code, attempt, deselectError);
+#else
+    (void)deselectError; (void)channel; (void)muxChannel; (void)code; (void)attempt;
+#endif
     delay(5);
     if (mux != nullptr) mux->setForced(true);
 }
@@ -88,9 +112,18 @@ bool GldDacMux::writeDac(uint8_t sensorChannel, uint16_t value) {
     bool writeOk = false;
     for (uint8_t attempt = 0; attempt < DAC_WRITE_ATTEMPTS && !writeOk; ++attempt) {
         if (attempt > 0 && i2c_ != nullptr) {
-            recoverTcaRootBus(*i2c_);
+            recoverTcaRootBus(*i2c_, sensorChannel, muxChannel, value, static_cast<uint8_t>(attempt + 1));
         }
-        writeOk = selectMux(muxChannel) && writeRaw(value);
+        const bool selected = selectMux(muxChannel);
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(ARDUINO_ARCH_ESP32)
+        if (attempt == 0 && !selected) logGld4I2cFailure("tca_select", sensorChannel, muxChannel, value,
+                                         static_cast<uint8_t>(attempt + 1), mux ? mux->getError() : -1);
+#endif
+        writeOk = selected && writeRaw(value);
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(ARDUINO_ARCH_ESP32)
+        if (attempt == 0 && selected && !writeOk) logGld4I2cFailure("mcp_write", sensorChannel, muxChannel, value,
+                                                    static_cast<uint8_t>(attempt + 1), gld4LastMcpWriteError);
+#endif
     }
     const bool restoreOk = !restoreSensorPowerAfterWrite_ || restoreSensorPower();
     if (!writeOk || !restoreOk) return false;
@@ -200,7 +233,11 @@ bool GldDacMux::writeRaw(uint16_t value) {
     i2c_->write(MCP4725_DAC_REGISTER);
     i2c_->write(high);
     i2c_->write(low);
-    return i2c_->endTransmission() == 0;
+    const int wireError = i2c_->endTransmission();
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(ARDUINO_ARCH_ESP32)
+    gld4LastMcpWriteError = wireError;
+#endif
+    return wireError == 0;
 }
 
 bool GldDacMux::writeRawPersistent(uint16_t value) {

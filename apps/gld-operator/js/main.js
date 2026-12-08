@@ -14,7 +14,7 @@ import { requireUnlock } from "./security.js";
 import { modelBindingState } from "./model-binding.js";
 import {
   sendCommand, applyAndAlert, setSensorPowerAndWait, setAlarmModeAndWait, setManualAlarmAndWait, togglePolling, stopPolling, renderSensorCheck, toggleAlarmMute, updateAlarmState, updateTelemetryCollectionProgress
-} from "./serial-protocol.js";
+} from "./serial-protocol.js?v=20261201-target-ch-readback";
 import { drawChart, renderLegend, exportCsv } from "./chart.js";
 import { applyNullingConfig, requestFullNulling, requestManualNullingRetry, requestFailedNullingRetry, updateNullingMeta, renderNullingChannels, toggleNullingLogPause, applyNullingLogPauseVisibility, copyNullingLog, exportNullingLog, resetNullingMcpIndicator } from "./nulling.js";
 import {
@@ -23,7 +23,7 @@ import {
   testMqttBroker, saveSessionLog, refreshDatasetWaitingState,
   beginDatasetSwitch, markDatasetWizardStarted, initDatasetWizard, refreshGldAesKeyStatus, syncGldAesKey
 } from "./dataset.js?v=20260811-aes-provision-status-1";
-import { loadManifestFile, uploadFirmware, initFirmwareUploadDialog, injectDeviceId, injectChAddress, applyLoraConfig, checkPortLock } from "./firmware.js?v=20261103-native-hotspot-serial";
+import { loadManifestFile, uploadFirmware, initFirmwareUploadDialog, injectDeviceId, injectChAddress, applyLoraConfig, checkPortLock } from "./firmware.js?v=20261125-gld4-upload-readback";
 import { syncDeviceSummary, renderFleetPanel, addFleetSlot } from "./fleet.js";
 import { toggleMock } from "./mock.js";
 import { initQcTab, switchQcTab, switchQcGroup, restoreQcLatch } from "./qc.js";
@@ -271,8 +271,11 @@ function setupEvents() {
   });
   document.querySelectorAll("[data-mode]").forEach((button) => {
     button.addEventListener("click", () => {
-      if (button.dataset.mode === "nulling") requestFullNullingWithRealtime();
-      else sendCommand(`SET_MODE ${button.dataset.mode}`);
+      const mode = button.dataset.mode;
+      if (mode === "nulling") requestFullNullingWithRealtime();
+      else if (mode === "inference" && Number.isInteger(state.status?.hotspotStations ?? state.info?.hotspotStations)) {
+        withBusy(button, "Memeriksa mode…", () => applyAndAlert("SET_MODE inference", "SET_MODE", "Pindah ke Running"));
+      } else sendCommand(`SET_MODE ${mode}`);
     });
   });
   document.querySelectorAll(".tab").forEach((button) => {

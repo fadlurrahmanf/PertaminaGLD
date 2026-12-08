@@ -38,6 +38,19 @@
 #include "GldModeManager.h"
 #include "GldModbusRtu.h"
 #include "GldMovingAverage.h"
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+#include "Gld4NullingStability.h"
+#endif
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
+#include "Gld24vCycle.h"
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+#include "Gld4ThermalStudyFan.h"
+#endif
+#endif
+#if PGL_GLD4_HOTSPOT_MODE
+#include "Gld4HotspotMode.h"
+#include <nvs.h>
+#endif
 #include "GldModelBinding.h"
 #include "GldNullingProfile.h"
 #include "GldNullingService.h"
@@ -65,7 +78,9 @@
 
 namespace {
 
-#if PGL_GLD_BOARD_PROFILE_WROOM_U1_N16R8 && !PGL_GLD_BOARD_PROFILE_GLD2
+#if PGL_GLD4_HOTSPOT_MODE
+constexpr const char* GLD_RUNTIME_FIRMWARE_VERSION = "0.8.30-gld4.4";
+#elif PGL_GLD_BOARD_PROFILE_WROOM_U1_N16R8 && !PGL_GLD_BOARD_PROFILE_GLD2
 constexpr const char* GLD_RUNTIME_FIRMWARE_VERSION = pgl::firmware::GLD1_FIRMWARE_VERSION;
 #else
 constexpr const char* GLD_RUNTIME_FIRMWARE_VERSION = pgl::firmware::GLD_FIRMWARE_VERSION;
@@ -241,12 +256,8 @@ constexpr bool ALLOW_UNAUTHENTICATED_ALARM_ACK = false;
 #endif
 
 #if PGL_GLD_BOARD_PROFILE_GLD2
-#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
-#if PGL_GLD_BOARD_PROFILE_GLD_ATEX
+#if PGL_GLD_BOARD_PROFILE_GLD_ATEX && ((defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW) || (defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE))
 constexpr const char* BOARD_PROFILE = "GLD ATEX MotherBoardGLDVer2";
-#else
-constexpr const char* BOARD_PROFILE = "GLD2 WROOM-1U-N16R8";
-#endif
 #else
 constexpr const char* BOARD_PROFILE = "GLD2 WROOM-1U-N16R8";
 #endif
@@ -280,6 +291,27 @@ static_assert(pgl::gld::board::PIN_ADS1256_PDOWN == 45, "Unexpected GLD2 ADS pow
 // Runtime objects
 // ---------------------------------------------------------------------------
 pgl::gld::GldMode    currentMode = pgl::gld::GldMode::INFERENCE;
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+// Only the separately built thermal-study image enables this state.
+bool gld4StudyHold = true;
+bool gld4StudyResetCycle = false;
+bool gld4StudyFanOn = false;
+bool gld4StudyValid[pgl::gld::board::SENSOR_COUNT]{};
+bool gld4StudyPowerReadbackValid = false;
+uint8_t gld4StudyPowerReadbackMask = 0;
+uint32_t gld4StudyPowerReadbackMs = 0;
+pgl::gld::Gld4ThermalStudyFan gld4StudyFan;
+void optionalDigitalWrite(int pin, uint8_t value);
+#endif
+#if PGL_GLD4_HOTSPOT_MODE
+pgl::gld::Gld4HotspotMode hotspotMode;
+bool hotspotSensorsPowered = false;
+uint32_t hotspotWarmupStartedMs = 0;
+
+uint8_t hotspotStationCount() {
+    return (WiFi.getMode() & WIFI_MODE_AP) ? WiFi.softAPgetStationNum() : 0;
+}
+#endif
 SPIClass             gldSpi;
 pgl::gld::GldAds1256Reader ads;
 pgl::gld::GldMovingAverage movingAvg;
@@ -303,6 +335,13 @@ bool nullDone   = false;
 bool nullingRetryArmed = false;
 bool nullingRetryAvailable = false;
 bool nullingRetryFailedAvailable = false;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+bool gld4NullingServiceActive = false;
+struct Gld4NullingServiceGuard {
+    Gld4NullingServiceGuard() { gld4NullingServiceActive = true; }
+    ~Gld4NullingServiceGuard() { gld4NullingServiceActive = false; }
+};
+#endif
 uint8_t nullingRetryChannelMask = 0xFFu;
 pgl::gld::GldNullingServiceResult pendingNullingResult{};
 bool pendingNullingResultValid = false;
@@ -591,6 +630,12 @@ float    latestSensorVoltage[pgl::gld::board::SENSOR_COUNT]{};
 uint8_t  latestSensorGain[pgl::gld::board::SENSOR_COUNT]{};
 uint8_t  latestSensorStatus[pgl::gld::board::SENSOR_COUNT]{};
 bool     latestTelemetryValid = false;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+pgl::gld::Gld4NullingStability gld4NullingStability;
+bool gld4WaitingForStability = false;
+uint8_t gld4StabilityAdcErrorMask = 0;
+uint8_t gld4StabilitySaturatedMask = 0;
+#endif
 uint16_t runtimeMcpReadback[pgl::gld::board::SENSOR_COUNT]{};
 uint16_t runtimeMcpExpected[pgl::gld::board::SENSOR_COUNT]{};
 bool     runtimeMcpReadbackVerified[pgl::gld::board::SENSOR_COUNT]{};
@@ -700,6 +745,7 @@ volatile bool loraRxFlag = false;
 bool workflowCaptureInterrupted = false;
 bool workflowSharedSpiQuarantined = false;
 bool atexConfigPersistenceFault = false;
+bool atexConfigRecoveryRequired = false;
 void latchAtexConfigPersistenceFault() {
     atexConfigPersistenceFault = true;
     runtimeConfig.ctrlword = 0;
@@ -982,6 +1028,20 @@ void loadRuntimeConfig() {
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
         runtimeConfig.ctrlword = 0;
         loraAutoTransmit = false;
+#if PGL_GLD4_HOTSPOT_MODE
+        // Preferences exposes only a bool. A missing read-only namespace is
+        // a blank app configuration that explicit provisioning may create.
+        nvs_handle_t handle{};
+        const esp_err_t openResult = nvs_open("gld_app", NVS_READONLY, &handle);
+        if (openResult == ESP_OK) nvs_close(handle);
+        atexConfigRecoveryRequired = openResult != ESP_ERR_NVS_NOT_FOUND;
+        if (!atexConfigRecoveryRequired) {
+            logPrintln("GLD_APP_CONFIG_LOAD=DEFAULT reason=namespace_not_created");
+            return;
+        }
+#else
+        atexConfigRecoveryRequired = true;
+#endif
 #endif
         logPrintln("GLD_APP_CONFIG_LOAD=DEFAULT reason=nvs_unavailable");
         applySelfTestAesFallbackIfAllowed();
@@ -1028,6 +1088,11 @@ void loadRuntimeConfig() {
 #endif
     runtimeConfig.ctrlword = static_cast<uint8_t>(prefs.getUChar("ctrlword", runtimeConfig.ctrlword));
     const String storedSchema = prefs.getString("schema", "");
+#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
+    // A marker already present distinguishes an interrupted record from an
+    // empty first boot. Never publish discarded/default fields via an ID edit.
+    const bool storedRecordPresent = prefs.isKey("ctrlword") || storedSchema.length() > 0;
+#endif
     if (storedSchema.length() > 0 &&
         storedSchema != pgl::firmware::CONFIG_SCHEMA_VERSION) {
         runtimeConfig.ctrlword = 0;
@@ -1050,6 +1115,9 @@ void loadRuntimeConfig() {
     }
     runtimeConfig.lastDownlinkCommandId = prefs.getUShort("lastCmdId", 0);
     prefs.end();
+#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
+    atexConfigRecoveryRequired = storedRecordPresent && runtimeConfig.ctrlword != GLD_CTRL_WORD_VALUE;
+#endif
     if (runtimeConfig.ctrlword != GLD_CTRL_WORD_VALUE) {
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
         // An invalid record may contain partially written values. Keep the AP
@@ -1144,6 +1212,9 @@ void loadRuntimeConfig() {
 }
 
 bool saveRuntimeConfig() {
+#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
+    if (atexConfigRecoveryRequired) return false;
+#endif
     Preferences prefs;
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
     if (!prefs.begin("gld_app", false)) { latchAtexConfigPersistenceFault(); return false; }
@@ -1647,6 +1718,9 @@ void addCapabilities(JsonObject caps) {
 #endif
 #endif
     caps["modeSwitchReboots"] = true;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    caps["nullingNoReboot"] = true;
+#endif
     caps["datasetControlPath"] = "mqtt";
     caps["nullingConfig"] = "SET_NULLING_CONFIG_JSON thresholdV,minFinalV";
     caps["sessionMcp"] = "SET_SESSION_MCP_JSON channel,code (volatile inference-only)";
@@ -1812,6 +1886,39 @@ void addTelemetry(JsonObject telemetry) {
         dacVerified.add(runtimeMcpReadbackVerified[ch]);
         dacVerifiedAtMs.add(runtimeMcpVerifiedAtMs[ch]);
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    const uint32_t stabilityNow = millis();
+    telemetry["observationOnly"] = !lastInferenceValid;
+    JsonObject stability = telemetry.createNestedObject("stability");
+    stability["available"] = true;
+    stability["ready"] = latestTelemetryValid && gld4NullingStability.ready(stabilityNow);
+    stability["waiting"] = gld4WaitingForStability;
+    stability["fresh"] = latestTelemetryValid && gld4NullingStability.fresh(stabilityNow);
+    stability["sampleCount"] = gld4NullingStability.count(stabilityNow);
+    stability["windowMs"] = pgl::gld::Gld4NullingStability::kWindowMs;
+    stability["adcErrorMask"] = gld4StabilityAdcErrorMask;
+    stability["saturatedMask"] = gld4StabilitySaturatedMask;
+    stability["reason"] = gld4StabilityAdcErrorMask ? "adc_invalid" :
+        gld4StabilitySaturatedMask ? "adc_saturated" :
+        !gld4NullingStability.fresh(stabilityNow) ? "no_fresh_sample" :
+        gld4NullingStability.count(stabilityNow) < pgl::gld::Gld4NullingStability::kMinimumSamples ? "collecting" :
+        !gld4NullingStability.ready(stabilityNow) ? "unstable" : "ready";
+    const int32_t age = gld4NullingStability.ageMs(stabilityNow);
+    if (age < 0) stability["ageMs"] = nullptr; else stability["ageMs"] = age;
+    JsonArray channels = stability.createNestedArray("channels");
+    for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+        JsonObject item = channels.createNestedObject();
+        pgl::gld::Gld4StabilityChannel state;
+        const bool measured = latestTelemetryValid && gld4NullingStability.channel(stabilityNow, ch, state);
+        item["state"] = !measured || !state.evaluated ? "menunggu" : state.stable ? "stabil" : "bergerak";
+        if (measured) {
+            item["spanV"] = state.spanV;
+            item["trendVPerMin"] = state.trendVPerMin;
+            item["direction"] = state.direction > 0 ? "+" : state.direction < 0 ? "-" : "=";
+            item["directionDurationMs"] = state.directionDurationMs;
+        }
+    }
+#endif
 }
 
 // GLD2's PCF8574 drives TPS22919 EN0..EN7. The PCF8574 is output-only in
@@ -1842,7 +1949,13 @@ void emitTelemetryJson() {
     // Telemetry includes eight-element voltage/gain/status/DAC arrays plus
     // GLD2 sensorPower.channels and enChannels. Keep sufficient node metadata
     // headroom so the final MQ6/MQ2 entries cannot be silently omitted.
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    static StaticJsonDocument<6144> doc;
+#elif defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    static StaticJsonDocument<4608> doc;
+#else
     static StaticJsonDocument<4096> doc;
+#endif
     doc.clear();
     doc["deviceId"] = runtimeConfig.deviceId;
     doc["mode"] = pgl::gld::gldModeName(currentMode);
@@ -1857,6 +1970,15 @@ void emitTelemetryJson() {
     addTelemetry(telemetry);
     addEnvironmentJson(doc.as<JsonObject>());
     addSensorPowerJson(doc.as<JsonObject>());
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    doc["studyFan"] = gld4StudyFanOn;
+    doc["study24v"] = external24VPowerMode && !batteryPowerMode && pgl::gld::readGldExternalPower();
+    doc["studyPowerReadbackValid"] = gld4StudyPowerReadbackValid;
+    doc["studyPowerReadbackMask"] = gld4StudyPowerReadbackMask;
+    doc["studyPowerReadbackAgeMs"] = gld4StudyPowerReadbackMs == 0 ? -1 : static_cast<uint32_t>(millis() - gld4StudyPowerReadbackMs);
+    JsonArray studyValid = doc.createNestedArray("studyValid");
+    for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) studyValid.add(gld4StudyValid[ch]);
+#endif
     if (doc.overflowed()) {
         logPrintln("GLD_TELEMETRY_JSON_OVERFLOW capacity=4096");
     }
@@ -1884,7 +2006,12 @@ void emitInfoJson() {
     doc["firmwareVersion"] = GLD_RUNTIME_FIRMWARE_VERSION;
     doc["protocolVersion"] = pgl::firmware::PROTOCOL_VERSION;
     doc["boardProfile"] = BOARD_PROFILE;
+#if PGL_GLD4_HOTSPOT_MODE
+    doc["mode"] = pgl::gld::gldModeName(hotspotMode.dataset() ? pgl::gld::GldMode::DATASET : currentMode);
+    doc["hotspotStations"] = hotspotStationCount();
+#else
     doc["mode"] = pgl::gld::gldModeName(currentMode);
+#endif
     doc["batteryServiceHold"] = serviceHoldActive;
     doc["baud"] = 115200;
     doc["sensorCount"] = pgl::gld::board::SENSOR_COUNT;
@@ -1965,16 +2092,26 @@ void emitStatusJson() {
     // manual-alarm objects. ArduinoJson's memory use exceeds serialized bytes
     // because every key and nested node needs metadata; 8 KiB leaves measured
     // headroom rather than silently dropping trailing status fields.
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    static StaticJsonDocument<10240> doc;
+#else
     static StaticJsonDocument<8192> doc;
+#endif
     doc.clear();
     char chIdHex[5];
     formatHex4(runtimeConfig.chId, chIdHex, sizeof(chIdHex));
     doc["deviceId"] = runtimeConfig.deviceId;
     doc["nodeId"] = runtimeConfig.nodeId;
     doc["targetChId"] = chIdHex;
+#if PGL_GLD4_HOTSPOT_MODE
+    doc["mode"] = pgl::gld::gldModeName(hotspotMode.dataset() ? pgl::gld::GldMode::DATASET : currentMode);
+    doc["hotspotStations"] = hotspotStationCount();
+#else
     doc["mode"] = pgl::gld::gldModeName(currentMode);
+#endif
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
     doc["configPersistenceFault"] = atexConfigPersistenceFault;
+    doc["configRecoveryRequired"] = atexConfigRecoveryRequired;
 #endif
     doc["uptimeMs"] = static_cast<uint32_t>(millis());
     doc["debugEnabled"] = debugEnabled;
@@ -2259,8 +2396,66 @@ void runAdsMcpSweepFromSerialCommand();
 void sleepNowFromSerialCommand();
 bool serviceHoldBlocksClr();
 void setServiceHoldActive(bool active, const char* source);
+void disableNetworkForOfflineMode(const char* reason);
 
 void onModeCmd(pgl::gld::GldMode newMode) {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (newMode == pgl::gld::GldMode::NULLING &&
+        (!latestTelemetryValid || !gld4NullingStability.ready(millis()))) {
+        emitCommandAck("SET_MODE", "rejected", "Tunggu semua 8 sensor stabil sebelum nulling", false);
+        return;
+    }
+    if (newMode == pgl::gld::GldMode::NULLING) {
+        // Do not restart here: the normal boot diagnostics deliberately switch
+        // sensor rails off and would undo the warmup just measured in Running.
+        // This mode request is session-only and must not leave a pending NVS
+        // one-shot NULLING mode that could run unexpectedly after a reset.
+        uint8_t liveOutputs = 0;
+        if (currentMode != pgl::gld::GldMode::INFERENCE || batteryPowerMode ||
+            !external24VPowerMode || !pcfReady || !pcf8574.readOutputs(liveOutputs) ||
+            liveOutputs != pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON) {
+            emitCommandAck("SET_MODE", "rejected", "Nulling memerlukan 24 V dan semua daya sensor ON", false);
+            return;
+        }
+        disableNetworkForOfflineMode("nulling_mode");
+        dac.setAutomaticSensorPowerControl(false);
+        dac.setRestoreSensorPowerAfterWrite(true);
+        currentMode = pgl::gld::GldMode::NULLING;
+        nullDone = false;
+        nullingRetryArmed = true;
+        nullingRetryAvailable = false;
+        nullingRetryFailedAvailable = false;
+        nullingRetryChannelMask = 0xFFu;
+        pendingNullingResultValid = false;
+        nextNullingRetryMs = millis();
+        gld4WaitingForStability = true;
+        nullingProfileApplied = false;
+        nullingProfileId = 0;
+        modelProfileReady = false;
+        lastInferenceValid = false;
+        logPrintln("GLD4_NULLING_START policy=all_sensor_power_on restart=0");
+        emitCommandAck("SET_MODE", "ok", "nulling dimulai tanpa restart; semua daya sensor tetap ON", false);
+        return;
+    }
+    if (newMode == pgl::gld::GldMode::INFERENCE && currentMode == pgl::gld::GldMode::NULLING) {
+        currentMode = pgl::gld::GldMode::INFERENCE;
+        nullingRetryArmed = false;
+        gld4WaitingForStability = false;
+        gld4NullingStability.reset();
+        latestTelemetryValid = false;
+        lastInferenceValid = false;
+        modelProfileReady = modelProfileMatchesActiveNulling();
+        emitCommandAck("SET_MODE", "ok", "Running dipilih tanpa restart", false);
+        emitStatusJson();
+        return;
+    }
+#endif
+#if PGL_GLD4_HOTSPOT_MODE
+    if (newMode == pgl::gld::GldMode::INFERENCE && currentMode == newMode) {
+        emitCommandAck("SET_MODE", "ok", "Running aktif atau akan dilanjutkan setelah jeda hotspot", false);
+        return;
+    }
+#endif
     if (!pgl::gld::writeGldMode(newMode)) {
         emitCommandAck("SET_MODE", "error", "mode persistence failed; restart cancelled", false);
         logPrintf("GLD_MODE_SWITCH current=%s new=%s persisted=0 restart=0\n",
@@ -2694,6 +2889,12 @@ void onSetAppConfigJson(const char* payload) {
 }
 
 void onSetDeviceIdJson(const char* payload) {
+#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
+    if (atexConfigRecoveryRequired) {
+        emitCommandAck("SET_DEVICE_ID", "rejected", "incomplete configuration requires recovery before ID changes", false);
+        return;
+    }
+#endif
     StaticJsonDocument<256> doc;
     if (deserializeJson(doc, payload)) {
         emitCommandAck("SET_DEVICE_ID", "error", "invalid json", false);
@@ -2838,6 +3039,11 @@ void onSetSessionMcpJson(const char* payload) {
         emitCommandAck("SET_SESSION_MCP", "error", "DAC not ready", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    gld4NullingStability.reset();
+    latestTelemetryValid = false;
+    movingAvg.reset();
+#endif
     const uint8_t channelIndex = static_cast<uint8_t>(channel);
     const bool isolateForVerify = !batteryPowerMode && pgl::gld::board::HAS_PCF8574;
     if (isolateForVerify) {
@@ -2875,6 +3081,18 @@ void driveAlarmOutputs(bool inferenceAlarm);
 // commissioning control: boot always returns every sensor module to ON and
 // the command never modifies a Nulling profile, model binding, or NVS.
 void onSetSensorPowerJson(const char* payload) {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (currentMode == pgl::gld::GldMode::NULLING) {
+        emitCommandAck("SET_SENSOR_POWER", "rejected", "Daya seluruh sensor dipertahankan selama nulling", false);
+        return;
+    }
+#endif
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE && !(defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY)
+    if (external24VPowerMode && currentMode == pgl::gld::GldMode::INFERENCE) {
+        emitCommandAck("SET_SENSOR_POWER", "rejected", "cyclic acquisition owns sensor power", false);
+        return;
+    }
+#endif
     StaticJsonDocument<96> doc;
     if (deserializeJson(doc, payload)) {
         emitCommandAck("SET_SENSOR_POWER", "error", "invalid json", false);
@@ -2904,6 +3122,28 @@ void onSetSensorPowerJson(const char* payload) {
         emitCommandAck("SET_SENSOR_POWER", "error", "PCF8574 is not ready", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    gld4NullingStability.reset();
+    latestTelemetryValid = false;
+    movingAvg.reset();
+#endif
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    if (!all || !external24VPowerMode || currentMode != pgl::gld::GldMode::INFERENCE) {
+        emitCommandAck("SET_SENSOR_POWER", "rejected", "study requires all sensors in 24V Running", false);
+        return;
+    }
+    if (!enabled) {
+        // Cooling is independent of nulling and model-binding readiness.
+        gld4StudyHold = true;
+        gld4StudyFanOn = false;
+        latestTelemetryValid = false;
+        for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+            gld4StudyValid[ch] = false;
+            latestSensorVoltage[ch] = NAN;
+        }
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+    }
+#endif
 
     const uint8_t current = pcf8574.outputs();
     uint8_t next = current;
@@ -2923,6 +3163,20 @@ void onSetSensorPowerJson(const char* payload) {
         emitCommandAck("SET_SENSOR_POWER", "error", "PCF8574 output write failed", false);
         return;
     }
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    uint8_t studyReadback = 0;
+    if (!pcf8574.readOutputs(studyReadback) || studyReadback != next) {
+        gld4StudyHold = true;
+        gld4StudyPowerReadbackValid = false;
+        emitCommandAck("SET_SENSOR_POWER", "error", "study power readback mismatch", false);
+        return;
+    }
+    gld4StudyPowerReadbackValid = true;
+    gld4StudyPowerReadbackMask = studyReadback;
+    gld4StudyPowerReadbackMs = millis();
+    gld4StudyHold = !enabled;
+    gld4StudyResetCycle = enabled;
+#endif
     pcfAllLoadSwitchesOn = next == pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON;
     logPrintf("GLD_SENSOR_POWER_APPLY=OK scope=%s sensor=%ld en=%u enabled=%u outputs=0x%02X persisted=0\n",
               all ? "all" : "single", channel, static_cast<unsigned>(enChannel), enabled ? 1u : 0u, pcf8574.outputs());
@@ -3037,6 +3291,17 @@ void onVerifyCleanAirForNulling() {
                    false);
 }
 
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+// GLD4-only acceptance rule. Do not modify or erase older saved profiles:
+// they remain available for inspection and profile numbering.
+bool gld4NullingProfileMeetsMinDac(const pgl::gld::GldNullingProfile& profile) {
+    for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+        if (profile.dacCode[ch] <= 50u) return false;
+    }
+    return true;
+}
+#endif
+
 // Explicit local operator action: approve the most recently saved complete
 // Nulling profile for this exact compiled model/scaler pair. New Nulling runs
 // deliberately invalidate readiness until this action is repeated.
@@ -3058,6 +3323,12 @@ void onBindModelToActiveNullingProfile() {
         emitCommandAck("BIND_MODEL_TO_ACTIVE_NULLING_PROFILE", "rejected", "latest complete nulling profile is unavailable or changed", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!gld4NullingProfileMeetsMinDac(profile)) {
+        emitCommandAck("BIND_MODEL_TO_ACTIVE_NULLING_PROFILE", "rejected", "GLD4 nulling profile contains DAC below 51; rerun nulling", false);
+        return;
+    }
+#endif
 
     pgl::gld::GldModelBinding updated{};
     updated.magic = pgl::gld::MODEL_BINDING_MAGIC;
@@ -3214,12 +3485,22 @@ void emitQcStatusJson() {
 // Forward declaration - defined further down near the nulling retry state
 // machine, but the QC tab's single-channel nulling command needs it here.
 bool ensureNullingHardwareReady();
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+bool ensureNullingSensorPowerReady(const char* source);
+bool verifyAllOnNullingProfile(const pgl::gld::GldNullingProfile& profile, const char* source);
+#endif
 void requestNullingRetryFromSerialCommand(bool failedOnly = false);
 void checkSerial();
 void firmwareServiceTick();
 
 void onRunNullingSingleJson(const char* payload) {
 #if PGL_GLD_BOARD_PROFILE_GLD_ATEX
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!latestTelemetryValid || !gld4NullingStability.ready(millis())) {
+        emitCommandAck("RUN_NULLING_SINGLE", "rejected", "Tunggu semua 8 sensor stabil sebelum nulling", false);
+        return;
+    }
+#endif
     StaticJsonDocument<96> doc;
     if (deserializeJson(doc, payload)) {
         emitCommandAck("RUN_NULLING_SINGLE", "error", "invalid json", false);
@@ -3243,13 +3524,28 @@ void onRunNullingSingleJson(const char* payload) {
         emitCommandAck("RUN_NULLING_SINGLE", "rejected", "nulling profile id exhausted; maintenance reset required", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!ensureNullingSensorPowerReady("single_nulling")) {
+        emitCommandAck("RUN_NULLING_SINGLE", "error", "semua daya sensor harus tetap ON", false);
+        return;
+    }
+    // Reinitialization of DAC must never inherit an earlier isolation mode.
+    dac.setAutomaticSensorPowerControl(false);
+#endif
     if (!ensureNullingHardwareReady()) {
         emitCommandAck("RUN_NULLING_SINGLE", "error", "ADS/DAC not ready", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    Gld4NullingServiceGuard nullingGuard;
+#endif
     // The service writes the selected DAC during its search. Suspend use of
     // the profile until an isolated saved-profile apply/readback succeeds.
     nullingProfileApplied = false;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    gld4NullingStability.reset();
+    latestTelemetryValid = false;
+#endif
     lastInferenceValid = false;
     modelProfileReady = false;
     runtimeMcpReadbackVerified[channel] = false;
@@ -3273,6 +3569,13 @@ void onRunNullingSingleJson(const char* payload) {
     toSave.baselineV[channel] = result.baselineV;
     toSave.afterV[channel] = result.afterV;
     toSave.channelOk[channel] = 1u;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!gld4NullingProfileMeetsMinDac(toSave)) {
+        (void)restoreSavedCode();
+        emitCommandAck("RUN_NULLING_SINGLE", "failed", "profile contains DAC below 51; complete nulling required", false);
+        return;
+    }
+#endif
     if (!pgl::gld::isNullingProfileValid(toSave)) {
         (void)restoreSavedCode();
         emitCommandAck("RUN_NULLING_SINGLE", "error", "updated profile validation failed; verify saved profile before running", false);
@@ -3283,15 +3586,39 @@ void onRunNullingSingleJson(const char* payload) {
         emitCommandAck("RUN_NULLING_SINGLE", "error", "DAC apply failed; verify saved profile before running", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!verifyAllOnNullingProfile(toSave, "single_nulling")) {
+        (void)restoreSavedCode();
+        emitCommandAck("RUN_NULLING_SINGLE", "error", "DAC readback gagal; profil tidak disimpan", false);
+        return;
+    }
+#endif
     if (!pgl::gld::saveNullingProfile(toSave)) {
         (void)restoreSavedCode();
         emitCommandAck("RUN_NULLING_SINGLE", "error", "failed to save profile; verify saved profile before running", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    // All eight DAC registers were verified with sensor power ON before the
+    // NVS write. Resume Running without a reboot or a rail-isolating boot.
+    nullingProfileId = toSave.profileId;
+    nullingProfileApplied = true;
+    currentMode = pgl::gld::GldMode::INFERENCE;
+    nullingRetryArmed = false;
+    gld4WaitingForStability = false;
+    latestTelemetryValid = false;
+    lastInferenceValid = false;
+    modelProfileReady = modelProfileMatchesActiveNulling();
+    logPrintf("GLD_ATEX_NULLING_SINGLE_SAVE=OK channel=%d profileId=%u readback=verified restart=0\n",
+              channel, toSave.profileId);
+    emitCommandAck("RUN_NULLING_SINGLE", "ok", "profil disimpan dan DAC terverifikasi; Running tanpa restart", false);
+    emitStatusJson();
+#else
     nullingProfileId = toSave.profileId;
     logPrintf("GLD_ATEX_NULLING_SINGLE_SAVE=OK channel=%d profileId=%u runtimeInvalidated=1\n",
               channel, toSave.profileId);
     emitCommandAck("RUN_NULLING_SINGLE", "ok", "profile saved; restart to apply and verify before running", false);
+#endif
 #else
     StaticJsonDocument<96> doc;
     if (deserializeJson(doc, payload)) {
@@ -3440,6 +3767,11 @@ void onRunFullScaleSweepJson(const char* payload) {
         emitCommandAck("RUN_FULLSCALE_SWEEP", "error", "ADS/DAC not ready", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    gld4NullingStability.reset();
+    latestTelemetryValid = false;
+    movingAvg.reset();
+#endif
 
     // Restore exactly the effective DAC code that was active when the sweep
     // began. This preserves a session-only Running trim as well as a saved
@@ -3500,24 +3832,7 @@ void onCancelFullScaleSweep() {
     emitCommandAck("CANCEL_FULLSCALE_SWEEP", "ok", "full scale sweep cancellation requested", false);
 }
 
-#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
-// Native commands keep their original implementation. A wireless session owns
-// configuration until Stop is delivered and Disconnect releases the lease.
-bool workflowReadOnlyCommand(pgl::gld::GldSerialCommandType type) {
-    using Type = pgl::gld::GldSerialCommandType;
-    switch (type) {
-        case Type::None: case Type::Unknown:
-        case Type::DebugOn: case Type::DebugOff:
-        case Type::AppPing: case Type::GetInfo: case Type::GetStatus:
-#if PGL_GLD_BOARD_PROFILE_GLD_ATEX
-        case Type::GetAtexIdentityJson:
-#endif
-        case Type::GetTelemetry: case Type::GetQcStatus: return true;
-        default: return false;
-    }
-}
-
-#if PGL_GLD_BOARD_PROFILE_GLD_ATEX
+#if PGL_GLD_BOARD_PROFILE_GLD_ATEX && ((defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW) || (defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE))
 void emitAtexIdentityJson(const char* payload) {
     // Recheck the parser contract before indexing or echoing input.
     if (payload == nullptr || strlen(payload) != 44 ||
@@ -3539,6 +3854,25 @@ void emitAtexIdentityJson(const char* payload) {
     rawJsonLine("GLD_ATEX_IDENTITY_JSON", doc);
 }
 #endif
+
+#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
+// Native commands keep their original implementation. A wireless session owns
+// configuration until Stop is delivered and Disconnect releases the lease.
+bool workflowReadOnlyCommand(pgl::gld::GldSerialCommandType type) {
+    using Type = pgl::gld::GldSerialCommandType;
+    switch (type) {
+        case Type::None: case Type::Unknown:
+        case Type::DebugOn: case Type::DebugOff:
+        case Type::AppPing: case Type::GetInfo: case Type::GetStatus:
+#if PGL_GLD_BOARD_PROFILE_GLD_ATEX
+        case Type::GetAtexIdentityJson:
+#endif
+        case Type::GetTelemetry: case Type::GetQcStatus: return true;
+        default: return false;
+    }
+}
+
+
 
 const char* workflowCommandName(pgl::gld::GldSerialCommandType type) {
     using Type = pgl::gld::GldSerialCommandType;
@@ -3627,7 +3961,44 @@ struct WorkflowNativeOperation {
 };
 #endif
 
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+bool gld4AllowSerialDuringNulling(pgl::gld::GldSerialCommandType type) {
+    using T = pgl::gld::GldSerialCommandType;
+    if (!gld4NullingServiceActive && currentMode != pgl::gld::GldMode::NULLING) return true;
+    const bool statusOnly = type == T::AppPing || type == T::GetInfo ||
+                            type == T::GetStatus || type == T::GetTelemetry || type == T::GetQcStatus;
+    const bool idleNullingControl = !gld4NullingServiceActive &&
+        (type == T::SetMode || type == T::RetryNulling || type == T::RetryFailedNulling ||
+         type == T::RunNullingSingleJson);
+    return statusOnly || idleNullingControl;
+}
+#endif
+
 void handleSerialCommand(const pgl::gld::GldSerialCommand& command) {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    // Recheck on dispatch too: a command may have been queued before the
+    // in-place transition and become unsafe while waiting in that queue.
+    if (!gld4AllowSerialDuringNulling(command.type)) {
+        emitCommandAck("SERIAL_COMMAND", "busy", "Perintah ditahan selama nulling agar daya sensor tetap ON", false);
+        return;
+    }
+#endif
+#if PGL_GLD4_HOTSPOT_MODE
+    if (command.type == pgl::gld::GldSerialCommandType::SetMode) {
+        const uint8_t stations = hotspotStationCount();
+        if (command.mode == pgl::gld::GldMode::INFERENCE && stations != 0) {
+            char reason[176]{};
+            snprintf(reason, sizeof(reason), "Belum bisa pindah ke Running. Masih ada %u perangkat tersambung ke hotspot GLD4. Putuskan koneksi Wi-Fi untuk kembali ke Running.",
+                     static_cast<unsigned>(stations));
+            emitCommandAck("SET_MODE", "rejected", reason, false);
+            return;
+        }
+        if (command.mode == pgl::gld::GldMode::DATASET) {
+            emitCommandAck("SET_MODE", "rejected", "Sambungkan komputer ke hotspot GLD4 untuk masuk Dataset.", false);
+            return;
+        }
+    }
+#endif
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
     if (rejectWorkflowMutation(command)) return;
     // Status/telemetry polling must not race with Wi-Fi START admission.
@@ -3656,7 +4027,7 @@ void handleSerialCommand(const pgl::gld::GldSerialCommand& command) {
         case pgl::gld::GldSerialCommandType::GetStatus:
             emitStatusJson();
             break;
-#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
+#if PGL_GLD_BOARD_PROFILE_GLD_ATEX && ((defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW) || (defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE))
         case pgl::gld::GldSerialCommandType::GetAtexIdentityJson:
             emitAtexIdentityJson(command.payload);
             break;
@@ -3793,6 +4164,12 @@ void checkSerial() {
 
     pgl::gld::GldSerialCommand parsed{};
     if (pgl::gld::parseSerialCommand(parsed)) {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+        if (!gld4AllowSerialDuringNulling(parsed.type)) {
+            emitCommandAck("SERIAL_COMMAND", "busy", "Perintah ditahan selama nulling agar daya sensor tetap ON", false);
+            return;
+        }
+#endif
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
         // Also protect the priority RESTART/CANCEL path outside normal dispatch.
         if (rejectWorkflowMutation(parsed)) return;
@@ -4163,7 +4540,7 @@ void applyRuntimePowerReading(const pgl::gld::GldPowerReading& power,
     batteryFaultPowerOffArmed = false;
     batteryCyclePoweredOff = false;
     logPrintln("GLD_BATTERY_SESSION_CANCEL reason=external_power_restored clrInhibited=1");
-#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
+#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && !(defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY)
     if (workflowDeferredDatasetRestart &&
         workflowPowerRecoveryRestartCount == 0 &&
         currentMode == pgl::gld::GldMode::INFERENCE &&
@@ -4412,6 +4789,14 @@ void armBootReportRecoveryIfNeeded(const BootAdsReport& adsReport,
                                    bool radioOk,
                                    bool mlChecked,
                                    bool mlOk) {
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    // A comparison board may have no MQ modules or ADC. Keep SHT and serial
+    // usable; the host records fault/validity rather than restarting it.
+    bootRecoveryArmed = false;
+    bootRecoveryRestartAllowed = false;
+    logPrintln("GLD4_STUDY_BOOT_RECOVERY disabled=1");
+    return;
+#endif
     if (SENSORLESS_BENCH && SIMULATED_MODEL_OUTPUT && (!radioChecked || radioOk)) {
         bootRecoveryArmed = false;
         bootRecoveryRestartAllowed = false;
@@ -4921,13 +5306,24 @@ BootDiagnosticsResult runBootHardwareDiagnostics(bool externalPower, bool automa
     logPrintln("BOOT_PROBE_MCP_CONTROL=start");
     const bool rootI2cReadyForMcpControl = result.i2c.tcaOk &&
         (!pgl::gld::board::HAS_PCF8574 || result.i2c.pcfOk);
-    if (rootI2cReadyForMcpControl) {
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    // The comparison GLD intentionally has no MQ/MCP modules. Probing all
+    // DAC edges when none answered only delays SHT/serial readiness.
+    const bool shouldProbeMcpControl = result.i2c.mcpOkCount > 0;
+#else
+    const bool shouldProbeMcpControl = true;
+#endif
+    if (rootI2cReadyForMcpControl && shouldProbeMcpControl) {
         result.mcpControl = testBootMcpControl(externalPower);
     } else {
         // Do not let a root I2C outage turn a reported boot failure into a
         // long blocking TCA library call.  The I2C report already carries the
         // authoritative root failure; MCP control is explicitly not tested.
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+        logPrintln("BOOT_PROBE_MCP_CONTROL=skip reason=root_or_mcp_unavailable");
+#else
         logPrintln("BOOT_PROBE_MCP_CONTROL=skip reason=root_i2c_unavailable");
+#endif
     }
 
     lastBootAdsDrdyLevel = result.ads.drdyLevel;
@@ -5103,6 +5499,17 @@ void enableNonBatteryRuntimeSensorPower(const char* source) {
 // preceding inference session: explicitly command and verify all rails ON.
 bool ensureNullingSensorPowerReady(const char* source) {
 #if PGL_GLD_BOARD_PROFILE_GLD2
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    // During a warm in-place run never toggle or reinitialize any sensor rail.
+    uint8_t outputs = 0;
+    const bool ok = !batteryPowerMode && external24VPowerMode && pcfReady &&
+                    pcf8574.readOutputs(outputs) &&
+                    outputs == pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON;
+    pcfAllLoadSwitchesOn = ok;
+    logPrintf("NULLING_SENSOR_POWER_READY=%s source=%s outputs=0x%02X policy=all_on\n",
+              ok ? "PASS" : "FAIL", source != nullptr ? source : "unknown", outputs);
+    return ok;
+#else
     if (batteryPowerMode || !pgl::gld::board::HAS_PCF8574) return true;
     if (!pcfReady) {
         pcfReady = pcf8574.begin(Wire);
@@ -5126,6 +5533,7 @@ bool ensureNullingSensorPowerReady(const char* source) {
               allOn ? "PASS" : "FAIL", source != nullptr ? source : "unknown",
               liveOutputs, readOk ? 1u : 0u);
     return allOn;
+#endif
 #else
     (void)source;
     return true;
@@ -5138,6 +5546,23 @@ bool ensureNullingSensorPowerReady(const char* source) {
 // The original PCF mask is captured and restored after the full service.
 bool runNullingMcpWritePreflight(const char* source, uint8_t channelMask = 0xFFu) {
 #if PGL_GLD_BOARD_PROFILE_GLD2
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!ensureNullingSensorPowerReady(source)) return false;
+    // Test the exact all-ON topology. A NACK or mismatch blocks the run;
+    // do not silently switch off other sensors as a recovery mechanism.
+    dac.setAutomaticSensorPowerControl(false);
+    for (uint8_t channel = 0; channel < pgl::gld::board::SENSOR_COUNT; ++channel) {
+        if ((channelMask & static_cast<uint8_t>(1u << channel)) == 0u) continue;
+        uint16_t readback = 0;
+        const bool wrote = dac.writeDac(channel, 0);
+        const bool read = wrote && dac.readDac(channel, readback);
+        logPrintf("NULLING_MCP_PREFLIGHT source=%s channel=%u write=%u read=%u value=%u policy=all_on\n",
+                  source != nullptr ? source : "unknown", static_cast<unsigned>(channel),
+                  wrote ? 1u : 0u, read ? 1u : 0u, static_cast<unsigned>(readback));
+        if (!wrote || !read || readback != 0) return false;
+    }
+    return ensureNullingSensorPowerReady(source);
+#else
     if (batteryPowerMode || !pgl::gld::board::HAS_PCF8574) return true;
 
     dac.captureSensorPowerState();
@@ -5167,6 +5592,7 @@ bool runNullingMcpWritePreflight(const char* source, uint8_t channelMask = 0xFFu
               pass ? "PASS" : "FAIL", source != nullptr ? source : "unknown",
               outputs, readOk ? 1u : 0u);
     return pass;
+#endif
 #else
     (void)source;
     return true;
@@ -5175,17 +5601,25 @@ bool runNullingMcpWritePreflight(const char* source, uint8_t channelMask = 0xFFu
 
 bool armNullingMcpIsolation() {
 #if PGL_GLD_BOARD_PROFILE_GLD2
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    dac.setAutomaticSensorPowerControl(false);
+    return ensureNullingSensorPowerReady("nulling_start");
+#else
     if (batteryPowerMode || !pgl::gld::board::HAS_PCF8574) return true;
     dac.captureSensorPowerState();
     dac.setAutomaticSensorPowerControl(true);
     dac.setRestoreSensorPowerAfterWrite(false);
     logPrintln("NULLING_MCP_ISOLATION=ARMED policy=one_active_rail_after_warmup");
 #endif
+#endif
     return true;
 }
 
 bool restoreNullingMcpIsolation() {
 #if PGL_GLD_BOARD_PROFILE_GLD2
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    return ensureNullingSensorPowerReady("nulling_finish");
+#else
     if (batteryPowerMode || !pgl::gld::board::HAS_PCF8574) return true;
     const bool restored = dac.restoreSensorPower();
     dac.setAutomaticSensorPowerControl(false);
@@ -5198,13 +5632,18 @@ bool restoreNullingMcpIsolation() {
     logPrintf("NULLING_MCP_ISOLATION_RESTORE=%s outputs=0x%02X read=%u\n",
               pass ? "PASS" : "FAIL", outputs, readOk ? 1u : 0u);
     return pass;
+#endif
 #else
     return true;
 #endif
 }
 
 pgl::gld::GldNullingServiceResult runNullingServiceWithMcpIsolation(uint8_t channelMask = 0xFFu) {
-    (void)armNullingMcpIsolation();
+    if (!armNullingMcpIsolation()) {
+        pgl::gld::GldNullingServiceResult blocked{};
+        blocked.status = pgl::gld::GldNullingStatus::DacNotReady;
+        return blocked;
+    }
     pgl::gld::GldNullingServiceResult result =
         pgl::gld::runNullingService(ads, dac, nullingLogLine, firmwareServiceTick, nullingConfig, channelMask);
     if (!restoreNullingMcpIsolation()) {
@@ -5213,6 +5652,35 @@ pgl::gld::GldNullingServiceResult runNullingServiceWithMcpIsolation(uint8_t chan
     }
     return result;
 }
+
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+bool verifyAllOnNullingProfile(const pgl::gld::GldNullingProfile& profile, const char* source) {
+    if (!ensureNullingSensorPowerReady(source)) return false;
+    dac.setAutomaticSensorPowerControl(false);
+    bool allOk = true;
+    for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+        uint16_t readback = 0;
+        const bool readOk = dac.readDac(ch, readback);
+        const uint16_t expected = profile.dacCode[ch];
+        recordRuntimeDacVerification(ch, expected, readback, readOk, source, true);
+        if (!readOk || readback != expected) {
+            logPrintf("NULLING_ALL_ON_DAC_VERIFY=FAIL ch=%u expected=%u read=%u actual=%u\n",
+                      static_cast<unsigned>(ch), static_cast<unsigned>(expected),
+                      readOk ? 1u : 0u, static_cast<unsigned>(readback));
+            allOk = false;
+            break;
+        }
+    }
+    // After any failure none of the eight cached verification flags may be
+    // interpreted as proof that a complete profile was applied correctly.
+    if (!allOk || !ensureNullingSensorPowerReady(source)) {
+        for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) runtimeMcpReadbackVerified[ch] = false;
+        nullingProfileApplied = false;
+        return false;
+    }
+    return true;
+}
+#endif
 
 void printBootIcReport(const pgl::gld::GldPowerReading& power,
                        const BootAdsReport& adsReport,
@@ -5691,6 +6159,12 @@ bool initNulling(bool runIfMissing) {
     nullingProfileApplied = false;
     pgl::gld::GldNullingProfile profile{};
     if (pgl::gld::loadNullingProfile(profile)) {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+        if (!gld4NullingProfileMeetsMinDac(profile)) {
+            logPrintf("NULLING_NVS_APPLY=BLOCKED profileId=%u reason=dac_below_min min=51\n", profile.profileId);
+            return false;
+        }
+#endif
         logPrintf("NULLING_NVS_LOAD=found profileId=%u\n", profile.profileId);
         bool allApplied = true;
         for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
@@ -5790,9 +6264,21 @@ void requestNullingRetryFromSerialCommand(bool failedOnly) {
         emitCommandAck(commandName, "rejected", "no failed channels are available for targeted retry", false);
         return;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (batteryPowerMode || !ensureNullingHardwareReady() || !ensureNullingSensorPowerReady("retry_wait_stability")) {
+        emitCommandAck(commandName, "error", "sensor atau daya belum siap untuk memeriksa stabilitas", false);
+        return;
+    }
+#endif
     nullingRetryAvailable = false;
     nullingRetryFailedAvailable = false;
     nullingRetryArmed = true;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    gld4WaitingForStability = true;
+    gld4NullingStability.reset();
+    latestTelemetryValid = false;
+    movingAvg.reset();
+#endif
     nullingRetryChannelMask = failedOnly ? pendingNullingFailedMask() : 0xFFu;
     nextNullingRetryMs = millis();
     logPrintf("NULLING_RETRY_ACCEPTED attempt=%u policy=%s channelMask=0x%02X\n",
@@ -5830,6 +6316,12 @@ bool saveCompleteNullingProfile(const pgl::gld::GldNullingServiceResult& result,
     }
     toSave = result.profile;
     toSave.validMagic = pgl::gld::NULLING_PROFILE_VALID_MAGIC;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!gld4NullingProfileMeetsMinDac(toSave)) {
+        logPrintln("NULLING_NVS_SAVE=FAIL reason=dac_below_min min=51");
+        return false;
+    }
+#endif
     toSave.profileId  = static_cast<uint8_t>(
         pgl::gld::isNullingProfileValid(existing)
             ? static_cast<uint8_t>(existing.profileId + 1u) : 1u);
@@ -5837,6 +6329,14 @@ bool saveCompleteNullingProfile(const pgl::gld::GldNullingServiceResult& result,
         logPrintln("NULLING_NVS_SAVE=FAIL reason=profile_validation");
         return false;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    // This runs after a failed-only retry is merged into the complete profile.
+    // Validate all eight live DAC registers before writing that profile to NVS.
+    if (!verifyAllOnNullingProfile(toSave, "nulling_before_save")) {
+        logPrintln("NULLING_NVS_SAVE=FAIL reason=all_on_dac_readback");
+        return false;
+    }
+#endif
     const bool saved = pgl::gld::saveNullingProfile(toSave);
     logPrintf("NULLING_NVS_SAVE=%s profileId=%u\n",
               saved ? "OK" : "FAIL", toSave.profileId);
@@ -5875,6 +6375,20 @@ pgl::gld::GldNullingServiceResult mergeFailedOnlyRetry(
 }
 
 void returnToRunningAfterNulling(const pgl::gld::GldNullingProfile& profile) {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    // The all-ON service verified every DAC before saving the profile. Resume
+    // Running in place so boot diagnostics cannot interrupt sensor heating.
+    currentMode = pgl::gld::GldMode::INFERENCE;
+    nullingProfileApplied = true;
+    nullingProfileId = profile.profileId;
+    lastInferenceValid = false;
+    latestTelemetryValid = false;
+    modelProfileReady = modelProfileMatchesActiveNulling();
+    logPrintf("NULLING_AUTO_MODE_SWITCH target=running profileId=%u restart=0 policy=all_sensor_power_on\n",
+              static_cast<unsigned>(profile.profileId));
+    emitStatusJson();
+    return;
+#else
     logPrintf("NULLING_AUTO_MODE_SWITCH target=running mode=inference profileId=%u delayMs=%lu\n",
               profile.profileId,
               static_cast<unsigned long>(NULLING_AUTO_RESTART_DELAY_MS));
@@ -5889,9 +6403,17 @@ void returnToRunningAfterNulling(const pgl::gld::GldNullingProfile& profile) {
     Serial0.flush();
 #endif
     ESP.restart();
+#endif
 }
 
 void runNullingRetryAttempt() {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!latestTelemetryValid || !gld4NullingStability.ready(millis())) return;
+    Gld4NullingServiceGuard nullingGuard;
+    gld4WaitingForStability = false;
+    gld4NullingStability.reset();
+    latestTelemetryValid = false;
+#endif
     nullingRetryArmed = false;
     nullingRetryAvailable = false;
     ++nullingAttemptCount;
@@ -6010,6 +6532,13 @@ bool applySavedNullingProfileOnly() {
         return false;
     }
 
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    if (!gld4NullingProfileMeetsMinDac(profile)) {
+        logPrintf("BOOT_NULLING_PROFILE_APPLY=SKIP profileId=%u reason=dac_below_min min=51\n", profile.profileId);
+        return false;
+    }
+#endif
+
     if (!dacReady) {
         dacReady = dac.begin(Wire, &pcf8574);
         logPrintf("BOOT_NULLING_DAC_BEGIN=%s\n", passFail(dacReady));
@@ -6112,6 +6641,14 @@ void printBootSensorSnapshotRow(uint8_t rowNumber) {
 }
 
 void runExternalPowerBootSensorSamples(const pgl::gld::GldPowerReading& power) {
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    if (lastBootMcpOkCount == 0) {
+        // The comparison board may deliberately have no MQ/DAC modules.
+        // Leave its saved profile intact and make the SHT available promptly.
+        logPrintln("GLD4_STUDY_SKIP_SENSOR_BOOT reason=no_mcp_modules");
+        return;
+    }
+#endif
     // The DAC loses its volatile register state whenever the main rail is cut.
     // Apply and verify the complete profile on every boot, including a TPL5010
     // battery wake, before any inference path can become ready.
@@ -6700,6 +7237,201 @@ bool runInference(const float mavVoltage[8]) {
     return true;
 }
 
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
+void evaluateCapturedScan(bool allValid, bool primed, const float mavVoltage[8]) {
+    modelProfileReady = modelProfileMatchesActiveNulling();
+    if (FIELDTEST_MODEL_UNVERIFIED) {
+        // Payload is intentionally dummy/safe: it proves the authenticated
+        // GLD -> CH telemetry path, not gas classification correctness. LoRa
+        // cadence is the primary field-test objective, so ADS warm-up/read
+        // failures remain visible in diagnostics but never block dummy TX.
+        lastResult = {pgl::protocol::GLD_GAS_CLEAR, 0};
+        lastInferenceValid = true;
+        logPrintf("GLD_FIELDTEST_DUMMY_RESULT allValid=%u primed=%u gasClass=%u confidence=%u\n",
+                  allValid ? 1u : 0u, primed ? 1u : 0u,
+                  lastResult.gasClass, lastResult.confidence);
+#if defined(PGL_GLD_SIMULATED_ALARM_MODEL)
+    } else if (true) {
+        // Bench-only alarm simulation: keep the production alarm/radio path
+        // active, but replace the ML output with a deterministic non-clear
+        // result so end-to-end alarm routing can be tested without gas.
+        lastResult = {
+            static_cast<uint8_t>(PGL_GLD_SIMULATED_ALARM_GAS_CLASS),
+            static_cast<uint8_t>(PGL_GLD_SIMULATED_ALARM_CONFIDENCE),
+        };
+        lastInferenceValid = true;
+        logPrintf("GLD_SIM_ALARM_MODEL_RESULT allValid=%u primed=%u gasClass=%u(%s) confidence=%u\n",
+                  allValid ? 1u : 0u, primed ? 1u : 0u,
+                  lastResult.gasClass, pgl::gld::gldGasClassName(lastResult.gasClass),
+                  lastResult.confidence);
+#elif defined(PGL_GLD_SIMULATED_CLEAR_MODEL)
+    } else if (true) {
+        // Bench-only clear simulation for route/pull tests while the bundled
+        // model artifact contract is being updated.
+        lastResult = {pgl::protocol::GLD_GAS_CLEAR, 100};
+        lastInferenceValid = true;
+        logPrintf("GLD_SIM_CLEAR_MODEL_RESULT allValid=%u primed=%u gasClass=%u(%s) confidence=%u\n",
+                  allValid ? 1u : 0u, primed ? 1u : 0u,
+                  lastResult.gasClass, pgl::gld::gldGasClassName(lastResult.gasClass),
+                  lastResult.confidence);
+#endif
+    } else {
+#if PGL_GLD_BOARD_PROFILE_WROOM_U1_N16R8 && !PGL_GLD_BOARD_PROFILE_GLD2
+        const bool inferencePreconditions = allValid && primed && mlReady &&
+            nullingProfileApplied && modelProfileReady && runtimeDacVerificationReady();
+        lastGld1InferenceReadiness.executionAttempted = inferencePreconditions;
+        if (inferencePreconditions) {
+            lastGld1InferenceReadiness.executionSucceeded = runInference(mavVoltage);
+        }
+        lastInferenceValid = inferencePreconditions &&
+            lastGld1InferenceReadiness.executionSucceeded;
+#else
+        lastInferenceValid = allValid && primed && mlReady && nullingProfileApplied &&
+                             modelProfileReady && runtimeDacVerificationReady() &&
+                             runInference(mavVoltage);
+#endif
+    }
+    sensorFaultActive = FIELDTEST_MODEL_UNVERIFIED ? !(allValid && primed)
+                                                   : !lastInferenceValid;
+    // The model output is classification confidence, not a calibrated %LEL
+    // value. A valid non-clear classification therefore uses a conservative
+    // fail-safe alarm policy instead of comparing softmax confidence to 30%.
+    const bool classifierAlarm = lastInferenceValid &&
+                                 lastResult.gasClass != pgl::protocol::GLD_GAS_CLEAR;
+    const bool alarm = FIELDTEST_MODEL_UNVERIFIED ? false : classifierAlarm;
+    if (!(loraTransmitFocus || loraTargetTransmitOnly)) logPrintf("GLD_SENSOR_SCAN seq=%lu allValid=%u primed=%u inferenceValid=%u sensorFault=%u gasClass=%u(%s) confidence=%u alarm=%u\n",
+              static_cast<unsigned long>(txCounter),
+              allValid ? 1 : 0, primed ? 1 : 0,
+              lastInferenceValid ? 1 : 0, sensorFaultActive ? 1 : 0,
+              lastResult.gasClass, pgl::gld::gldGasClassName(lastResult.gasClass),
+              lastResult.confidence, alarm ? 1 : 0);
+    if (lastInferenceValid) {
+        (void)updateAlarmOutputs(alarm);
+    } else {
+#if PGL_GLD_BOARD_PROFILE_WROOM_U1_N16R8 && !PGL_GLD_BOARD_PROFILE_GLD2
+        lastAlarm = false;
+        driveAlarmOutputs(false);
+        logPrintf("GLD1_ALARM_OUTPUT gpio48Command=%s reason=inference_invalid\n",
+                  physicalAlarmCommanded ? "HIGH" : "LOW");
+#else
+        logPrintf("GLD_ALARM_OUTPUT held=%u reason=sensor_or_inference_fault\n",
+                  lastAlarm ? 1 : 0);
+#endif
+    }
+}
+
+bool runScan(bool requireCompleteBatch = false, const volatile bool* rxInterrupt = nullptr,
+             bool* scanInterrupted = nullptr, bool captureOnly = false) {
+    (void)requireCompleteBatch;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    const int32_t lastStabilityAge = gld4NullingStability.ageMs(millis());
+    if (lastStabilityAge > static_cast<int32_t>(pgl::gld::Gld4NullingStability::kMaxGapMs)) {
+        gld4NullingStability.reset();
+        movingAvg.reset();
+    }
+#endif
+    if (scanInterrupted) *scanInterrupted = false;
+    pgl::gld::GldAds1256Reading readings[pgl::gld::board::SENSOR_COUNT]{};
+    float mavVoltage[8] = {};
+    uint8_t okChannels = 0;
+    if (SENSORLESS_BENCH) {
+        okChannels = pgl::gld::board::SENSOR_COUNT;
+        for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+            latestSensorGain[ch] = 1;
+            latestSensorStatus[ch] = static_cast<uint8_t>(pgl::gld::GldAds1256Status::Ok);
+            latestSensorVoltage[ch] = 0.0f;
+            mavVoltage[ch] = 0.0f;
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+            gld4StudyValid[ch] = true;
+#endif
+        }
+        logPrintf("GLD_SENSORLESS_BENCH_SCAN dummyChannels=%u adsReady=%u mcpOk=%u/%u\n",
+                  static_cast<unsigned>(okChannels),
+                  adsReady ? 1u : 0u,
+                  static_cast<unsigned>(lastBootMcpOkCount),
+                  static_cast<unsigned>(pgl::gld::board::SENSOR_COUNT));
+    } else {
+        if (!pgl::gld::collectRxAwareScan(readings, pgl::gld::board::SENSOR_COUNT,
+                rxInterrupt, [](uint8_t ch) {
+                    // This is pre-nulling observation, not calibration: use
+                    // normal AGC so a fresh uncalibrated channel can be seen.
+                    // GldNullingService independently fixes every calibration
+                    // ADC conversion at gain 64.
+                    return ads.readChannel(ch);
+                })) {
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+            gld4NullingStability.reset();
+            latestTelemetryValid = false;
+#endif
+            if (scanInterrupted) *scanInterrupted = true;
+            return false;
+        }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+        gld4StabilityAdcErrorMask = 0;
+        gld4StabilitySaturatedMask = 0;
+#endif
+        for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+            latestSensorGain[ch] = readings[ch].gain;
+            latestSensorStatus[ch] = static_cast<uint8_t>(readings[ch].status);
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+            if (readings[ch].status != pgl::gld::GldAds1256Status::Ok || !std::isfinite(readings[ch].voltage))
+                gld4StabilityAdcErrorMask |= static_cast<uint8_t>(1u << ch);
+            else if (readings[ch].saturated)
+                gld4StabilitySaturatedMask |= static_cast<uint8_t>(1u << ch);
+#endif
+            if (readings[ch].status == pgl::gld::GldAds1256Status::Ok && !readings[ch].saturated
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+                && std::isfinite(readings[ch].voltage)
+#endif
+            ) ++okChannels;
+        }
+    }
+    noteAdsReadHealth(okChannels, "runScan");
+    const bool allValid = okChannels == pgl::gld::board::SENSOR_COUNT;
+    latestTelemetryValid = allValid;
+
+    uint8_t primedChannels = 0;
+    if (SENSORLESS_BENCH) {
+        primedChannels = pgl::gld::board::SENSOR_COUNT;
+    } else {
+        for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+            const bool mayCommit = allValid &&
+                                   readings[ch].status == pgl::gld::GldAds1256Status::Ok &&
+                                   !readings[ch].saturated;
+            mavVoltage[ch] = mayCommit ? movingAvg.add(ch, readings[ch].voltage)
+                                       : movingAvg.value(ch);
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+            // Keep raw MQ observations for the thermal study; the classifier
+            // continues to consume its independent moving-average buffer.
+            gld4StudyValid[ch] = readings[ch].status == pgl::gld::GldAds1256Status::Ok && !readings[ch].saturated;
+            latestSensorVoltage[ch] = gld4StudyValid[ch] ? readings[ch].voltage : NAN;
+#else
+            latestSensorVoltage[ch] = mavVoltage[ch];
+#endif
+            if (movingAvg.count(ch) >= MIN_PRIMED_COUNT) ++primedChannels;
+        }
+    }
+
+    const bool primed = primedChannels >= pgl::gld::board::SENSOR_COUNT;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+    gld4NullingStability.observe(millis(), latestSensorVoltage, allValid);
+    if (!allValid) movingAvg.reset();
+#endif
+#if PGL_GLD_BOARD_PROFILE_WROOM_U1_N16R8 && !PGL_GLD_BOARD_PROFILE_GLD2
+    lastGld1InferenceReadiness.scanObserved = true;
+    lastGld1InferenceReadiness.allSensorsValid = allValid;
+    lastGld1InferenceReadiness.sensorsPrimed = primed;
+    lastGld1InferenceReadiness.executionAttempted = false;
+    lastGld1InferenceReadiness.executionSucceeded = false;
+#endif
+    if (captureOnly) {
+        lastInferenceValid = false;
+        return allValid;
+    }
+    evaluateCapturedScan(allValid, primed, mavVoltage);
+    return allValid;
+}
+#else
 bool runScan(bool requireCompleteBatch = false, const volatile bool* rxInterrupt = nullptr,
              bool* scanInterrupted = nullptr) {
     (void)requireCompleteBatch;
@@ -6840,6 +7572,7 @@ bool runScan(bool requireCompleteBatch = false, const volatile bool* rxInterrupt
     }
     return allValid;
 }
+#endif
 
 bool openLoRaRxWindow(bool expectAlarmAck, uint8_t expectedSeq, bool scanDuringRx = false) {
     if (!radioReady || !loraRadio) return false;
@@ -7403,6 +8136,353 @@ bool activateQueuedFreshAlarm(const char* reason) {
               batteryTxSnapshot.sequence);
     return true;
 }
+
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
+// Experimental candidate only. The timing is not a sensor-readiness claim.
+constexpr uint32_t CYCLE_24V_PERIOD_MS = 180000;
+#if PGL_GLD4_HOTSPOT_MODE
+constexpr uint32_t CYCLE_24V_WARMUP_MS = 120000;
+constexpr uint32_t DATASET_HOTSPOT_WARMUP_MS = 30000;
+pgl::gld::Gld24vCycle cycle24v(CYCLE_24V_PERIOD_MS, CYCLE_24V_WARMUP_MS,
+                               pgl::gld::GLD_SENSOR_MOVING_AVERAGE_WINDOW, true);
+bool cycle24vStartupDacVerified = false;
+#else
+constexpr uint32_t CYCLE_24V_WARMUP_MS = 30000;
+pgl::gld::Gld24vCycle cycle24v(CYCLE_24V_PERIOD_MS, CYCLE_24V_WARMUP_MS,
+                               pgl::gld::GLD_SENSOR_MOVING_AVERAGE_WINDOW);
+#endif
+bool cycle24vStarted = false;
+bool cycle24vWaitingForBinding = false;
+bool cycle24vWaitingPowerOffConfirmed = false;
+uint32_t cycle24vLastSample = 0;
+uint32_t cycle24vLastFaultRetry = 0;
+#if PGL_GLD4_HOTSPOT_MODE
+bool cycle24vSensorPowerConfirmed = false;
+#endif
+
+bool cycle24vSetPower(uint8_t mask) {
+    uint8_t readback = 0;
+#if PGL_GLD4_HOTSPOT_MODE
+    bool writeOk = false;
+    bool readOk = false;
+    bool ok = false;
+    for (uint8_t attempt = 0; attempt < 3 && !ok; ++attempt) {
+        writeOk = pcfReady && pcf8574.ready() && pcf8574.writeOutputs(mask);
+        // Allow the load switches to settle before reading the PCF pin levels.
+        // A lost read is retried; the scheduler advances only after a match.
+        if (writeOk) delay(20);
+        readOk = writeOk && pcf8574.readOutputs(readback);
+        ok = readOk && readback == mask;
+    }
+    cycle24vSensorPowerConfirmed = ok;
+    if (!ok) logPrintf("GLD_24V_CYCLE_POWER_ERROR requested=%u write=%u read=%u readback=%u\n",
+                       mask, writeOk, readOk, readback);
+#else
+    const bool ok = pcfReady && pcf8574.ready() && pcf8574.writeOutputs(mask) &&
+                    pcf8574.readOutputs(readback) && readback == mask;
+    if (!ok) logPrintf("GLD_24V_CYCLE_POWER_ERROR requested=%u readback=%u\n", mask, readback);
+#endif
+    pcfAllLoadSwitchesOn = ok && mask == pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON;
+    return ok;
+}
+
+bool cycle24vVerifyDacs() {
+    if (!dacReady || !dac.ready() || !nullingProfileApplied || !runtimeDacVerificationReady()) return false;
+    dac.captureSensorPowerState();
+    dac.setAutomaticSensorPowerControl(true);
+    dac.setRestoreSensorPowerAfterWrite(false);
+    dac.setSensorPowerSettleMs(500);
+    bool ok = true;
+    for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+        uint16_t value = 0;
+        const bool readOk = dac.readDac(ch, value);
+        recordRuntimeDacVerification(ch, runtimeMcpExpected[ch], value, readOk, "24v_cycle", true);
+        if (!readOk || value != runtimeMcpExpected[ch]) { ok = false; break; }
+    }
+    const bool restored = dac.restoreSensorPower();
+    dac.setAutomaticSensorPowerControl(false);
+    dac.setRestoreSensorPowerAfterWrite(true);
+    dac.setSensorPowerSettleMs(50);
+    return ok && restored;
+}
+
+bool cycle24vStopOutputs() {
+    optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+#if PGL_GLD4_HOTSPOT_MODE
+    const bool ok = cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON);
+    if (!ok) logPrintln("GLD_24V_CYCLE_FAULT sensor_power_on_unconfirmed");
+#else
+    const bool ok = cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_OFF);
+    if (!ok) {
+        logPrintln("GLD_24V_CYCLE_FAULT sensor_power_off_unconfirmed");
+    }
+#endif
+    return ok;
+}
+
+#if PGL_GLD4_HOTSPOT_MODE
+void publishGld4CycleStatus(uint32_t now) {
+    using State = pgl::gld::Gld24vCycle::State;
+    using RadioState = pgl::gld::GldWorkflowRadioSchedule::State;
+    const char* phase = "inactive";
+    bool timed = false;
+    uint32_t remaining = 0;
+    const bool eligible = external24VPowerMode && !batteryPowerMode &&
+                          !powerTransitionShutdownPending && currentMode == pgl::gld::GldMode::INFERENCE;
+    if (eligible) {
+        if (workflowSharedSpiQuarantined) {
+            phase = "fault";
+        } else if (hotspotMode.dataset()) {
+            const uint32_t elapsed = now - hotspotWarmupStartedMs;
+            if (!hotspotSensorsPowered) phase = "fault";
+            else if (elapsed >= DATASET_HOTSPOT_WARMUP_MS) phase = "dataset";
+            else {
+                phase = "dataset_warming";
+                timed = true;
+                remaining = DATASET_HOTSPOT_WARMUP_MS - elapsed;
+            }
+        } else if (!pgl::gld::datasetworkflowwifi::ownsSession() &&
+                   (workflowRadioScheduler.state() == RadioState::Idle ||
+                    workflowRadioScheduler.state() == RadioState::Fault)) {
+            if (cycle24vWaitingForBinding) {
+                phase = cycle24vWaitingPowerOffConfirmed ? "waiting_binding" : "fault";
+            } else if (cycle24vStarted) {
+                switch (cycle24v.state()) {
+                case State::Idle:
+                    if (cycle24v.waitingForNextCycle()) { phase = "waiting_powered"; timed = true; }
+                    break;
+                case State::PowerOn: phase = "checking_powered"; break;
+                case State::Warmup: phase = "warming"; timed = true; break;
+                case State::FanOn: phase = "fan_on"; break;
+                case State::Sampling: phase = "sampling"; break;
+                case State::PowerOff: phase = "fan_off"; break;
+                case State::Infer: phase = "inference"; break;
+                case State::Transmit: phase = "transmit"; break;
+                case State::Fault: phase = "fault"; break;
+                }
+                if (timed) remaining = cycle24v.remainingMs(now);
+            }
+        }
+    } else {
+        cycle24vSensorPowerConfirmed = false;
+    }
+    static const char* lastPhase = "";
+    static uint32_t lastPublishedMs = 0;
+    if (strcmp(lastPhase, phase) == 0 && now - lastPublishedMs < 1000) return;
+    lastPhase = phase;
+    lastPublishedMs = now;
+
+    StaticJsonDocument<256> doc;
+    doc["phase"] = phase;
+    doc["batches"] = cycle24v.batches();
+    doc["batchesTotal"] = pgl::gld::GLD_SENSOR_MOVING_AVERAGE_WINDOW;
+    if (timed) doc["remainingMs"] = remaining;
+    if (eligible && cycle24vSensorPowerConfirmed && pcfReady && pcf8574.ready()) {
+        const uint8_t outputs = pcf8574.outputs();
+        if (outputs == pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON) doc["sensorPower"] = true;
+        if (outputs == pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_OFF) doc["sensorPower"] = false;
+    }
+    if (eligible && pgl::gld::board::HAS_DC_FAN) {
+        doc["fan"] = digitalRead(pgl::gld::board::PIN_DC_FAN) == HIGH;
+    }
+    rawJsonLine("GLD_24V_CYCLE_STATUS_JSON", doc);
+}
+#endif
+
+void service24vCycle(uint32_t now) {
+    using State = pgl::gld::Gld24vCycle::State;
+    // A fresh nulling profile may not yet be bound to this model.  Do not
+    // enter the terminal acquisition fault before the operator can bind it.
+    static bool stopAttempted = false;
+    static uint32_t lastStopAttemptMs = 0;
+    if (!modelProfileMatchesActiveNulling()) {
+        if ((!cycle24vWaitingForBinding || !cycle24vWaitingPowerOffConfirmed || cycle24vStarted) &&
+            (!stopAttempted || now - lastStopAttemptMs >= 1000)) {
+            stopAttempted = true;
+            lastStopAttemptMs = now;
+            const bool stopped = cycle24vStopOutputs();
+#if PGL_GLD4_HOTSPOT_MODE
+            // If rail state could not be confirmed, require a fresh warmup.
+            cycle24v.reset(stopped && cycle24vSensorPowerConfirmed && pcfAllLoadSwitchesOn);
+#else
+            cycle24v.reset();
+#endif
+            cycle24vStarted = false;
+            movingAvg.reset();
+            lastInferenceValid = false;
+            cycle24vWaitingForBinding = true;
+            cycle24vWaitingPowerOffConfirmed = stopped;
+            if (!stopped) sensorFaultActive = true;
+            logPrintln("GLD_24V_CYCLE_WAIT reason=model_binding_not_ready");
+        }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && PGL_GLD4_HOTSPOT_MODE
+        // GLD4 can observe sensors before a nulling profile/model is bound.
+        // This does not classify, control alarms, transmit, or write a DAC.
+        if (cycle24vWaitingPowerOffConfirmed && cycle24vSensorPowerConfirmed &&
+            pcfAllLoadSwitchesOn && adsReady && now - lastScanMs >= SCAN_INTERVAL_MS) {
+            lastScanMs = now;
+            (void)runScan(true, nullptr, nullptr, true);
+        } else if (!cycle24vWaitingPowerOffConfirmed || !cycle24vSensorPowerConfirmed ||
+                   !pcfAllLoadSwitchesOn || !adsReady) {
+            latestTelemetryValid = false;
+            gld4NullingStability.reset();
+        }
+#endif
+        return;
+    }
+    if (cycle24vWaitingForBinding) {
+        cycle24vWaitingForBinding = false;
+        cycle24vWaitingPowerOffConfirmed = false;
+        logPrintln("GLD_24V_CYCLE_WAIT_END reason=model_binding_ready");
+    }
+    stopAttempted = false;
+    if (!cycle24vStarted) {
+        cycle24vStarted = true;
+        movingAvg.reset();
+        lastInferenceValid = false;
+#if !PGL_GLD4_HOTSPOT_MODE
+        cycle24vStopOutputs();
+#endif
+        cycle24v.start(now);
+    }
+    cycle24v.tick(now);
+#if PGL_GLD4_HOTSPOT_MODE
+    // Report before DAC verification, inference or radio work can block.
+    publishGld4CycleStatus(now);
+#endif
+    const State previousState = cycle24v.state();
+    switch (previousState) {
+    case State::Idle: break;
+    case State::PowerOn: {
+        lastInferenceValid = false;
+        movingAvg.reset();
+#if PGL_GLD4_HOTSPOT_MODE
+        // Isolate DAC rails only once before startup warmup. Later cycles
+        // consume the verified readback and preserve continuous sensor power.
+        bool ok = true;
+        if (!cycle24vStartupDacVerified) {
+            ok = cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_OFF) && cycle24vVerifyDacs();
+            cycle24vStartupDacVerified = ok;
+        }
+        ok = ok && runtimeDacVerificationReady() &&
+             cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON);
+#else
+        const bool ok = cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_OFF) &&
+                        cycle24vVerifyDacs() &&
+                        cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON);
+#endif
+        cycle24v.acknowledge(ok, millis());
+        logPrintf("GLD_24V_CYCLE_POWER_ON ok=%u warmupMs=%lu\n", ok ? 1u : 0u,
+                  static_cast<unsigned long>(cycle24v.state() == State::Warmup ? CYCLE_24V_WARMUP_MS : 0));
+        break;
+    }
+    case State::Warmup: break;
+    case State::FanOn:
+        movingAvg.reset();
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, HIGH);
+        cycle24vLastSample = now - SCAN_INTERVAL_MS;
+        cycle24v.acknowledge(true, now);
+        break;
+    case State::Sampling:
+        if (now - cycle24vLastSample >= SCAN_INTERVAL_MS) {
+            cycle24vLastSample = now;
+            lastScanMs = now;
+            const bool valid = (adsReady || SENSORLESS_BENCH) && runScan(true, nullptr, nullptr, true);
+            cycle24v.sample(valid);
+        }
+        break;
+    case State::PowerOff: {
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+#if PGL_GLD4_HOTSPOT_MODE
+        cycle24v.acknowledge(true, now);
+#else
+        const bool ok = cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_OFF);
+        cycle24v.acknowledge(ok, now);
+#endif
+        break;
+    }
+    case State::Infer: {
+        float captured[pgl::gld::board::SENSOR_COUNT]{};
+        bool primed = true;
+        for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+            captured[ch] = movingAvg.value(ch);
+            primed = primed && (SENSORLESS_BENCH || movingAvg.count(ch) >= MIN_PRIMED_COUNT);
+        }
+        evaluateCapturedScan(true, primed, captured);
+        cycle24v.acknowledge(lastInferenceValid, now);
+        break;
+    }
+    case State::Transmit:
+        lastLoraTxOk = false;
+        (void)transmitOnce();
+        logPrintf("GLD_24V_CYCLE_TX ok=%u\n", lastLoraTxOk ? 1u : 0u);
+        // A radio failure does not stop future acquisition cycles.
+        cycle24v.acknowledge(true, millis());
+        lastInferenceValid = false;
+        break;
+    case State::Fault:
+        if (now - cycle24vLastFaultRetry >= 1000) {
+            cycle24vLastFaultRetry = now;
+            cycle24vStopOutputs();
+        }
+        lastInferenceValid = false;
+        break;
+    }
+    if (cycle24v.state() == State::Fault && previousState != State::Fault) {
+        cycle24vStopOutputs();
+        lastInferenceValid = false;
+        sensorFaultActive = true;
+        logPrintln("GLD_24V_CYCLE_FAULT action=hold_until_mode_change_or_restart");
+    }
+}
+#endif
+
+#if PGL_GLD4_HOTSPOT_MODE
+void serviceGld4HotspotMode(uint32_t now) {
+    using Change = pgl::gld::Gld4HotspotMode::Change;
+    using CycleState = pgl::gld::Gld24vCycle::State;
+    static uint32_t lastPowerAttemptMs = 0;
+    static uint8_t lastReportedStations = 0;
+    const bool eligible = external24VPowerMode && !batteryPowerMode &&
+                          pgl::gld::readGldExternalPower() && currentMode == pgl::gld::GldMode::INFERENCE;
+    const uint8_t stations = hotspotStationCount();
+    const bool canSwitch = !fullScaleSweepActive && !atexQcSchedule.admissionHeld() && !workflowSharedSpiQuarantined &&
+                           (cycle24v.state() == CycleState::Idle || cycle24v.state() == CycleState::Fault);
+    const Change change = hotspotMode.update(now, eligible, stations, canSwitch);
+    if (change != Change::None) {
+        cycle24v.reset(eligible && cycle24vSensorPowerConfirmed && pcfAllLoadSwitchesOn);
+        if (!eligible) cycle24vStartupDacVerified = false;
+        cycle24vStarted = false;
+        cycle24vWaitingForBinding = false;
+        cycle24vWaitingPowerOffConfirmed = false;
+        movingAvg.reset();
+        latestTelemetryValid = lastInferenceValid = false;
+        hotspotSensorsPowered = false;
+        if (change == Change::EnterRunning) {
+            pgl::gld::datasetworkflowwifi::endHotspotAcquisition();
+            optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+        }
+        lastPowerAttemptMs = now - 1000;
+        logPrintf("GLD4_HOTSPOT_MODE mode=%s stations=%u\n",
+                  hotspotMode.dataset() ? "dataset" : "inference", static_cast<unsigned>(stations));
+    }
+    if (hotspotMode.dataset() && !hotspotSensorsPowered && now - lastPowerAttemptMs >= 1000) {
+        lastPowerAttemptMs = now;
+        hotspotSensorsPowered = cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON);
+        if (hotspotSensorsPowered) {
+            hotspotWarmupStartedMs = millis();
+            optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, HIGH);
+        } else {
+            sensorFaultActive = true;
+            optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+        }
+    }
+    if (change != Change::None || stations != lastReportedStations) {
+        lastReportedStations = stations;
+        emitStatusJson();
+    }
+}
+#endif
 
 void runBatteryInferenceSession() {
     const uint32_t now = millis();
@@ -8010,6 +9090,9 @@ bool datasetWifiReady() {
     // Stage 1 is explicitly for the externally powered GLD1 bench. A battery
     // session never silently enables service hold or takes the CLR path.
     return !batteryPowerMode && pgl::gld::readGldExternalPower() &&
+#if PGL_GLD4_HOTSPOT_MODE
+           hotspotMode.dataset() && hotspotSensorsPowered && millis() - hotspotWarmupStartedMs >= DATASET_HOTSPOT_WARMUP_MS &&
+#endif
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
            external24VPowerMode && !atexConfigPersistenceFault &&
            workflowRadioScheduler.state() != pgl::gld::GldWorkflowRadioSchedule::State::Fault &&
@@ -8049,6 +9132,16 @@ bool captureDatasetWifi(pgl::gld::datasetwifi::Sample& sample) {
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
     if (!external24VPowerMode || batteryPowerMode || !pgl::gld::readGldExternalPower()) return false;
     if (loraRxFlag) { workflowCaptureInterrupted = true; return false; }
+#endif
+#if PGL_GLD4_HOTSPOT_MODE
+    // Snapshot the last completed SHT40 conversion with this ADC frame.
+    // Its validity travels in the retained sample for replay after Wi-Fi loss.
+    sample.environmentValid = sht40Valid && std::isfinite(sht40TemperatureC) &&
+                              std::isfinite(sht40RelativeHumidity);
+    if (sample.environmentValid) {
+        sample.temperatureC = sht40TemperatureC;
+        sample.humidityPct = sht40RelativeHumidity;
+    }
 #endif
     return pgl::gld::validateGldDatasetSample(validationSamples, 8,
                                              nullingProfileApplied, nullingProfileId).accepted;
@@ -8148,6 +9241,10 @@ void predictDatasetWorkflow(const pgl::gld::datasetworkflowwifi::RawSample& samp
 }
 
 void beginDatasetWorkflowIfNeeded() {
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    // The USB-only study must not accept a Wi-Fi lease that owns sensor power.
+    return;
+#endif
     if (pgl::gld::datasetworkflowwifi::available() || batteryPowerMode ||
 #if PGL_GLD_BOARD_PROFILE_GLD_ATEX
         !external24VPowerMode ||
@@ -8398,9 +9495,16 @@ void setup() {
     beginServiceHoldButton();
     movingAvg.reset();
 
-#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    // readGldMode consumes non-inference intent in NVS. Do not call it for
+    // this temporary study; preserve that stored intent for the next firmware.
+    currentMode = pgl::gld::GldMode::INFERENCE;
+#elif defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
     // Final hotspot is additive: keep the ordinary stored boot intent.
     currentMode = pgl::gld::readGldMode();
+#if PGL_GLD4_HOTSPOT_MODE
+    if (currentMode == pgl::gld::GldMode::DATASET) currentMode = pgl::gld::GldMode::INFERENCE;
+#endif
 #elif defined(PGL_GLD_DATASET_WIFI) && PGL_GLD_DATASET_WIFI
     // Dedicated image only: do not consume or write the stored boot intent.
     currentMode = pgl::gld::GldMode::DATASET;
@@ -8659,6 +9763,24 @@ void setup() {
         } else {
             // NULLING mode: run calibration first (blocking)
             disableNetworkForOfflineMode("nulling_mode");
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+            // RAM evidence is intentionally cleared on reboot. Observe fresh
+            // sensor data again before any nulling preflight writes a DAC.
+            gld4NullingStability.reset();
+            movingAvg.reset();
+            latestTelemetryValid = false;
+            if (batteryPowerMode || !ensureNullingHardwareReady() || !ensureNullingSensorPowerReady("boot_wait_stability")) {
+                gld4WaitingForStability = false;
+                logPrintln("NULLING_BLOCKED reason=stability_hardware_not_ready");
+                armNullingRetry("hardware_or_sensor_power_not_ready");
+            } else {
+                gld4WaitingForStability = true;
+                nullingRetryChannelMask = 0xFFu;
+                nullingRetryArmed = true;
+                nextNullingRetryMs = millis();
+                logPrintln("NULLING_WAIT_STABILITY reason=boot_new_observation");
+            }
+#else
             if (!adsReady || !dacReady) {
                 logPrintf("NULLING_BLOCKED adsReady=%u dacReady=%u\n",
                           adsReady ? 1 : 0, dacReady ? 1 : 0);
@@ -8741,6 +9863,7 @@ void setup() {
                         armNullingRetry(fullOk ? "nvs_save_failed" : nullingRetryReason(result.status));
                 }
             }
+#endif
         }
     }
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
@@ -8749,7 +9872,12 @@ void setup() {
 }
 
 void loop() {
-#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
+#if PGL_GLD4_HOTSPOT_MODE && !(defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY)
+    serviceGld4HotspotMode(millis());
+#endif
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    // USB study transport only; do not let wireless acquire a lease.
+#elif defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW
     pgl::gld::datasetworkflowwifi::refreshRuntime(nullingProfileId);
 #if PGL_GLD_BOARD_PROFILE_GLD_ATEX
     // Commands already received by the transport take priority over starting
@@ -8788,6 +9916,9 @@ void loop() {
 #endif
     firmwareServiceTick();
     reconcileRuntimePowerMode();
+#if PGL_GLD4_HOTSPOT_MODE
+    publishGld4CycleStatus(millis());
+#endif
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
     serviceAtexQcRadio();
 #endif
@@ -8795,10 +9926,34 @@ void loop() {
     // SHT40 has its own cached global values. Status/telemetry serialization
     // only snapshots this cache; it never starts a measurement itself.
     serviceSht40();
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    // Read PCF EN pin levels periodically. This does not measure 5 V at the
+    // modules, but avoids treating an old write cache as a live readback.
+    static uint32_t lastStudyPowerReadAttempt = 0;
+    const uint32_t studyPowerNow = millis();
+    if (studyPowerNow - lastStudyPowerReadAttempt >= 500) {
+        lastStudyPowerReadAttempt = studyPowerNow;
+        uint8_t mask = 0;
+        gld4StudyPowerReadbackValid = pcfReady && pcf8574.ready() && pcf8574.readOutputs(mask);
+        if (gld4StudyPowerReadbackValid) {
+            gld4StudyPowerReadbackMask = mask;
+            gld4StudyPowerReadbackMs = studyPowerNow;
+        }
+    }
+#endif
     // In external 24V mode the DC fan is a continuous-running load.
     // Keep this override after power reconciliation so it also applies when
     // the runtime power mode changes while the firmware is already running.
     static bool fanForcedOnFor24V = false;
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
+    if (pgl::gld::board::HAS_DC_FAN && external24VPowerMode && currentMode != pgl::gld::GldMode::INFERENCE) {
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, HIGH);
+        fanForcedOnFor24V = true;
+    } else if (fanForcedOnFor24V) {
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+        fanForcedOnFor24V = false;
+    }
+#else
     if (pgl::gld::board::HAS_DC_FAN && external24VPowerMode) {
         optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, HIGH);
         fanForcedOnFor24V = true;
@@ -8806,6 +9961,7 @@ void loop() {
         optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
         fanForcedOnFor24V = false;
     }
+#endif
     if (powerTransitionShutdownPending) {
         completeBatterySessionAndPowerOff("unsupported_mode_power_transition");
         return;
@@ -8846,6 +10002,12 @@ void loop() {
     workflowRadioInFlight = workflowRadioScheduler.state() != pgl::gld::GldWorkflowRadioSchedule::State::Idle &&
                             workflowRadioScheduler.state() != pgl::gld::GldWorkflowRadioSchedule::State::Fault;
 #endif
+#if PGL_GLD4_HOTSPOT_MODE
+    if (hotspotMode.dataset() && !batteryPowerMode && pgl::gld::readGldExternalPower()) {
+        delay(5);
+        return;
+    }
+#endif
     if ((workflowLease || workflowRadioInFlight) && !batteryPowerMode && pgl::gld::readGldExternalPower()) {
         // AP transport/replay and COM status stay alive. Native calibration,
         // recovery and legacy MQTT scans wait for session release. The ATEX
@@ -8860,14 +10022,75 @@ void loop() {
     maintainBootReportRecovery();
 #endif
 
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
+    if ((cycle24vStarted || cycle24vWaitingForBinding) && (batteryPowerMode || !external24VPowerMode ||
+                             currentMode != pgl::gld::GldMode::INFERENCE)) {
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+        if (!cycle24vSetPower(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON)) {
+            // Do not run a battery session with unknown sensor rail state.
+            nullingProfileApplied = false;
+            sensorFaultActive = true;
+            logPrintln("GLD_24V_CYCLE_EXIT sensor_power_restore_failed");
+        }
+        cycle24v.reset();
+#if PGL_GLD4_HOTSPOT_MODE
+        cycle24vStartupDacVerified = false;
+#endif
+        cycle24vStarted = false;
+        cycle24vWaitingForBinding = false;
+        cycle24vWaitingPowerOffConfirmed = false;
+        lastInferenceValid = false;
+    }
+#endif
+
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    if (!external24VPowerMode || batteryPowerMode || currentMode != pgl::gld::GldMode::INFERENCE) {
+        gld4StudyHold = true;
+        gld4StudyFanOn = false;
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+        delay(5);
+        return;
+    }
+#endif
     if (currentMode == pgl::gld::GldMode::INFERENCE) {
         const uint32_t now = millis();
-#if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+        // COM7 may lack an ADC; repeated blocking probes would starve SHT40
+        // and serial. A missing ADC on COM6 stays visible as invalid data.
+#elif defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW && PGL_GLD_BOARD_PROFILE_GLD_ATEX
         if (!atexQcSchedule.admissionHeld()) maintainAdsRecovery("inference_ads_not_ready");
 #else
         maintainAdsRecovery("inference_ads_not_ready");
 #endif
         serviceNonBatteryDacVerification();
+
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
+        if (!batteryPowerMode && external24VPowerMode) {
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+            if (gld4StudyHold) {
+                optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+                delay(5);
+                return;
+            }
+            if (gld4StudyResetCycle) {
+                gld4StudyFan.start(now);
+                gld4StudyResetCycle = false;
+            }
+            gld4StudyFanOn = gld4StudyFan.tick(now);
+            optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, gld4StudyFanOn ? HIGH : LOW);
+            static uint32_t studyLastObservationMs = 0;
+            if (now - studyLastObservationMs >= SCAN_INTERVAL_MS && (adsReady || SENSORLESS_BENCH)) {
+                studyLastObservationMs = now;
+                lastScanMs = now;
+                runScan(true, nullptr, nullptr, true);
+            }
+#else
+            service24vCycle(now);
+#endif
+            delay(5);
+            return;
+        }
+#endif
 
         if (batteryPowerMode && !TFBG_CONTINUOUS_BATTERY) {
             // One-shot wake cycle: warm-up, 10 complete valid sample batches,
@@ -8977,6 +10200,20 @@ void loop() {
 
     } else {
         // NULLING mode: offline calibration; Serial commands are checked at loop start.
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+        if (gld4WaitingForStability && nullingRetryArmed) {
+            const uint32_t now = millis();
+            if (adsReady && dacReady && pcfReady && pcfAllLoadSwitchesOn) {
+                if (now - lastScanMs >= SCAN_INTERVAL_MS) {
+                    lastScanMs = now;
+                    (void)runScan(true, nullptr, nullptr, true);
+                }
+            } else {
+                latestTelemetryValid = false;
+                gld4NullingStability.reset();
+            }
+        }
+#endif
         if (nullingRetryArmed &&
             static_cast<int32_t>(millis() - nextNullingRetryMs) >= 0) {
 #if defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW

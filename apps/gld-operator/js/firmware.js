@@ -222,7 +222,9 @@ function updateFirmwareResetGuard() {
     (!bench || selectedGld4Firmware()?.environment === state.manifest.environment) &&
     (!(bench || isAtexWorkflow(state.manifest.environment)) || verifiedAtexPackage?.environment === state.manifest.environment));
   const consented = !required || reset.checked;
-  $("firmwareUploadConfirmBtn").disabled = !ready || !consented;
+  // GLD4 keeps Upload clickable so the operator can see the exact blocker.
+  // The click handler still enforces every admission check before flash.
+  $("firmwareUploadConfirmBtn").disabled = bench ? false : (!ready || !consented);
   return ready && consented;
 }
 
@@ -492,7 +494,7 @@ async function performGld4BenchUpload(manifest, port) {
       manifest.environment !== selectedGld4Firmware()?.environment || !updateFirmwareResetGuard()) return;
   gld4BenchUploadInProgress = true;
   const slot = state.activeSlot;
-  const locked = ["firmwareUploadConfirmBtn", "firmwareUploadCancelBtn", "firmwareUploadEnv",
+  const locked = ["firmwareUploadCancelBtn", "firmwareUploadEnv",
     "firmwareUploadModel", "firmwareGld4Model", "firmwareUploadPort"];
   locked.forEach((id) => { $(id).disabled = true; });
   let flashCompleted = false;
@@ -556,15 +558,52 @@ async function performGld4BenchUpload(manifest, port) {
 }
 
 async function performFirmwareUpload() {
+  const isGld4Selection = $("firmwareUploadEnv").value === "gld4";
+  if (isGld4Selection && gld4BenchUploadInProgress) {
+    setUploadDialogStatus("Upload GLD4 sedang berlangsung. Tunggu sampai selesai.", "loading");
+    return;
+  }
   if (!(await requireUnlock())) return;
+  if (isGld4Selection && $("firmwareUploadEnv").value !== "gld4") {
+    setUploadDialogStatus("Pilihan board berubah. Periksa kembali paket dan port sebelum upload.", "warn");
+    return;
+  }
+  // Check again after the asynchronous unlock to prevent a double submission.
+  if (isGld4Selection && gld4BenchUploadInProgress) {
+    setUploadDialogStatus("Upload GLD4 sedang berlangsung. Tunggu sampai selesai.", "loading");
+    return;
+  }
   if (!state.bridgeAvailable) {
     appendLog("UPLOAD_SKIPPED local bridge is required for firmware upload", "in");
-    showBanner("Firmware upload requires the local bridge to be running.", "warn");
+    if (isGld4Selection) setUploadDialogStatus("Upload GLD4 belum dapat dimulai: bridge lokal belum terhubung.", "warn");
+    else showBanner("Firmware upload requires the local bridge to be running.", "warn");
     return;
   }
   const port = $("firmwareUploadPort").value;
   const env = state.manifest?.environment || "gld";
   const manifest = state.manifest;
+  if (isGld4Selection) {
+    if (!manifest) {
+      setUploadDialogStatus("Paket firmware GLD4 belum tersedia atau gagal diverifikasi. Periksa keterangan paket di atas.", "warn");
+      return;
+    }
+    if (!/^COM\d+$/i.test(port)) {
+      setUploadDialogStatus("Pilih port COM GLD4 terlebih dahulu. Jika belum ada, periksa kabel USB dan driver.", "warn");
+      return;
+    }
+    if (selectedGld4Firmware()?.environment !== manifest.environment ||
+        verifiedAtexPackage?.environment !== manifest.environment || !GLD4_BENCH_ENVIRONMENTS.has(env)) {
+      setUploadDialogStatus("Paket GLD4 belum terverifikasi atau tidak sesuai model yang dipilih.", "warn");
+      return;
+    }
+    const warning = validateManifestForUpload(manifest, env, "");
+    if (warning) {
+      setUploadDialogStatus(`Paket GLD4 tidak valid: ${warning}`, "warn");
+      return;
+    }
+    await performGld4BenchUpload(manifest, port);
+    return;
+  }
   if (GLD4_BENCH_ENVIRONMENTS.has(env)) {
     await performGld4BenchUpload(manifest, port);
     return;

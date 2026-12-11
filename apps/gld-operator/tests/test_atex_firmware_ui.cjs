@@ -104,6 +104,7 @@ async function run() {
       throw Error('unexpected bridge call: '+url);
     }});
   vm.runInContext(source,ctx);
+  const realValidateManifestForUpload=ctx.validateManifestForUpload;
   ctx.window = {addEventListener(){}};
   ctx.document = {querySelectorAll(){return [];}};
   nodes.firmwareGld4Model.options = [{value:'1',textContent:'Model 1'},{value:'2',textContent:'Model 2'},{value:'3',textContent:'Model 3'}];
@@ -244,6 +245,49 @@ async function run() {
     assert.match(nodes.firmwareUploadStatus.textContent,/Firmware kandidat terverifikasi/);
   }
   assert.equal(recoveryPrompts,0,'uploads never request identity-based recovery');
+  ctx.validateManifestForUpload=realValidateManifestForUpload;
+  // GLD4 button remains usable even when admission cannot succeed. Missing
+  // prerequisites must never fall back to a GLD1 upload or contact hardware.
+  const previousPosts=posts, previousWrites=commandWrites.length;
+  packageValid=false;
+  await ctx.loadBuiltinPackage('gld4');
+  assert.equal(nodes.firmwareUploadConfirmBtn.disabled,false);
+  await ctx.performFirmwareUpload();
+  assert.match(nodes.firmwareUploadStatus.textContent,/Paket firmware GLD4 belum tersedia/);
+  assert.equal(posts,previousPosts); assert.equal(commandWrites.length,previousWrites);
+  packageValid=true;
+  await ctx.loadBuiltinPackage('gld4');
+  state.bridgeAvailable=false;
+  await ctx.performFirmwareUpload();
+  assert.match(nodes.firmwareUploadStatus.textContent,/bridge lokal belum terhubung/);
+  assert.equal(posts,previousPosts); assert.equal(commandWrites.length,previousWrites);
+  state.bridgeAvailable=true;
+  nodes.firmwareUploadPort.value='';
+  ctx.updateFirmwareResetGuard();
+  assert.equal(nodes.firmwareUploadConfirmBtn.disabled,false);
+  await ctx.performFirmwareUpload();
+  assert.match(nodes.firmwareUploadStatus.textContent,/Pilih port COM GLD4/);
+  assert.equal(posts,previousPosts); assert.equal(commandWrites.length,previousWrites);
+  nodes.firmwareUploadPort.value='COM999';
+  state.manifestPackageFiles.delete('firmware.bin');
+  assert.equal(state.manifestPackageFiles.has('firmware.bin'),false);
+  await ctx.performFirmwareUpload();
+  assert.match(nodes.firmwareUploadStatus.textContent,/Paket GLD4 tidak valid/);
+  assert.equal(posts,previousPosts); assert.equal(commandWrites.length,previousWrites);
+  await ctx.loadBuiltinPackage('gld4');
+  // A second click while a serial lease is pending cannot launch a second
+  // upload, but the user still receives a clear progress message.
+  let releaseHold;
+  ctx.holdGld4UploadSerial=()=>new Promise(resolve=>{releaseHold=resolve;});
+  const pending=ctx.performFirmwareUpload();
+  await Promise.resolve(); await Promise.resolve();
+  assert.equal(nodes.firmwareUploadConfirmBtn.disabled,false);
+  await ctx.performFirmwareUpload();
+  assert.match(nodes.firmwareUploadStatus.textContent,/sedang berlangsung/);
+  assert.equal(posts,previousPosts);
+  releaseHold(()=>{});
+  await pending;
+  assert.equal(posts,previousPosts+1,'one click starts one upload');
   console.log('PASS ATEX release gate, same-COM stream pin and board/model readback; GLD1 native gate retained');
 }
 run().catch(err=>{console.error(err);process.exitCode=1;});

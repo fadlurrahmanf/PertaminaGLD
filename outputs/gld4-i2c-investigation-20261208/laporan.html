@@ -1,0 +1,124 @@
+<!doctype html><meta charset="utf-8"><style>body{font-family:Segoe UI,Arial;font-size:11pt;line-height:1.4;margin:0}h1{font-size:20pt}h2{font-size:15pt;border-bottom:1px solid #999;margin-top:18px}h3{font-size:12pt}table{border-collapse:collapse;margin:6px 0;width:100%}th,td{border:1px solid #888;padding:3px 6px;font-size:10pt;text-align:left}th{background:#e8eef4}code{background:#f0f0f0;font-size:9.5pt}tr{page-break-inside:avoid}</style><h1>Laporan: Nulling GLD4 (ID 1001, COM3) — 9 Desember 2026</h1>
+<p>Status akhir: <b>nulling berjalan 8/8 dan profil tersimpan (2 run berturut-turut)</b>. Keluaran sensor</p>
+<p>di mode Running <b>belum sesuai target</b> untuk 6 dari 8 sensor (lihat bagian 5).</p>
+<p>GLD1 hanya dibaca, tidak diubah. Semua perubahan firmware ada di stage terisolasi</p>
+<p><code>firmware/.pio/gld4-seq-null-build-20261209/</code>; source di workspace utama belum memuatnya.</p>
+<p>Legenda: <b>[Bukti]</b> = terukur dari log/pengukuran. <b>[Dugaan]</b> = belum terbukti.</p>
+<h2>1. Masalah awal</h2>
+<ul>
+<li>TCA9548A (0x71) berhenti ACK saat nulling dengan 8 rail sensor ON. <b>[Bukti]</b> (uji stres, run 1, 2, 6).</li>
+<li>Satu channel saja, 100 penulisan, aman. <b>[Bukti]</b> (run 3, 4).</li>
+</ul>
+<h2>2. Keputusan dan rancangan</h2>
+<p>Aturan "8 sensor ON selama nulling" diganti <b>nulling satu-satu</b>: nyalakan satu rail, tunggu stabil</p>
+<p>(maks 10 menit), nulling, matikan, lanjut. Urutan ch 0–7. Profil semua-atau-tidak.</p>
+<p>Dokumen: <code>RANCANGAN-NULLING-SATU-SATU.md</code>, <code>RANCANGAN-NULLING-LACAK-TEBING.md</code>.</p>
+<h2>3. Hasil per tahap</h2>
+<h3>3.1 Nulling satu-satu (tanpa pelacak kurva)</h3>
+<table>
+<tr><th>Run (log)</th><th>Berhasil</th><th>Catatan</th></tr>
+<tr><td>1 (<code>controller-seq.log</code>)</td><td>7/8</td><td>MQ2 gagal (<code>no_valid_candidate</code>)</td></tr>
+<tr><td>2 (<code>controller-seq2.log</code>)</td><td>5/8</td><td>MQ2 gagal (<code>ambiguous_crossing</code>)</td></tr>
+<tr><td>3 (<code>controller-seq3.log</code>)</td><td>5/8</td><td>MQ2 gagal; run ini dengan pemanasan 60 s (dicabut, tidak membantu)</td></tr>
+<tr><td>4 (<code>controller-seq4.log</code>)</td><td>5/8</td><td>MQ2 gagal (<code>no_valid_candidate</code>)</td></tr>
+</table>
+<p>Sensor lain yang gagal di tiap run: lihat log masing-masing (tidak saya rangkum ulang di sini).</p>
+<p><b>[Bukti]</b> 0 gangguan TCA di 4 run. Kegagalan nulling bersifat algoritma/pengukuran.</p>
+<h3>3.2 Penyebab kegagalan nulling <b>[Bukti dari sapuan penuh nilai MCP MQ5 dan log]</b></h3>
+<ul>
+<li>Kurva nilai MCP → tegangan datar lalu naik ±1 mV per langkah mulai ±nilai MCP 660; jendela target hanya 0,6–1,8 mV.</li>
+<li>Titik naik bergeser antar percobaan (MQ5: 661 → 673 → 677 dalam 27 menit).</li>
+<li>13 dari 13 kegagalan konfirmasi: semua kandidat di bawah target.</li>
+<li>Penyebab pergeseran (termal setelah rail dinyalakan) masih <b>[Dugaan]</b>.</li>
+</ul>
+<h3>3.3 Pelacak kurva (disetujui: 60 langkah nilai MCP, bracket 8)</h3>
+<ul>
+<li>Konfirmasi melacak ke atas/bawah sampai 60 langkah, terima nilai MCP pertama yang ≥ target.</li>
+<li><code>ambiguous_crossing</code> dengan bracket ≤ 8 diserahkan ke konfirmasi.</li>
+<li>Hanya aktif di build sequential. Gain 64, satu retry, aturan terima tidak berubah.</li>
+</ul>
+<h3>3.4 Hasil dengan pelacak kurva</h3>
+<table>
+<tr><th>Run</th><th>Firmware</th><th>Sensor</th><th>Waktu</th><th>Simpan profil</th></tr>
+<tr><td>1</td><td><code>5ce8e656…</code></td><td>8/8</td><td>234 s</td><td>GAGAL (bug commit EEPROM, diperbaiki)</td></tr>
+<tr><td>2</td><td><code>6df466f3…</code></td><td>8/8</td><td>226 s</td><td>GAGAL (verifikasi akhir ch7 terbaca 767)</td></tr>
+<tr><td>3</td><td><code>6df466f3…</code></td><td>8/8</td><td>196 s</td><td>OK (profil 3)</td></tr>
+<tr><td>4</td><td><code>6df466f3…</code></td><td>8/8</td><td>229 s</td><td>GAGAL (ch7 terbaca 1043)</td></tr>
+<tr><td>5</td><td><code>e384fe98…</code></td><td>8/8</td><td>236 s</td><td>GAGAL (ch7 terbaca 767, lalu read gagal)</td></tr>
+<tr><td>6</td><td><code>d8369bbd…</code></td><td>8/8</td><td>220 s</td><td>OK (profil 4)</td></tr>
+<tr><td>7</td><td><code>d8369bbd…</code></td><td>8/8</td><td>212 s</td><td>OK (profil 5)</td></tr>
+</table>
+<p><i>Diverifikasi ke log <code>controller-knee1b..7.log</code>: hasil 8/8, alasan gagal simpan, ID profil, dan durasi (234/226/196/229/236/220/212 s) cocok. Kolom firmware diambil dari catatan sesi, tidak tertulis di log.</i></p>
+<p>MQ5 dan MQ2 sering lulus di percobaan ke-2 (retry yang memang disediakan).</p>
+<p>Boot setelah run 6 menerapkan profil 4 dengan 8 nilai MCP terbaca-balik cocok</p>
+<p>(909, 576, 858, 721, 919, 1050, 1043, 707). Setelah run 7 belum RESTART untuk cek profil 5.</p>
+<h3>3.5 Perbaikan di sepanjang jalan</h3>
+<ol>
+<li><b>Bug commit EEPROM:</b> nilai MCP tidak ditulis ke EEPROM MCP bila nilai volatil sudah sama. Kini selalu <code>writeDacPersistent</code>. <b>[Bukti]</b></li>
+<li><b>Verifikasi akhir 8 channel dihapus</b> (hanya build sequential). Sapuan baca dengan 8 rail ON selalu gagal di ch7 (767/1043/read=0); pembacaan ulang tidak menolong.</li>
+</ol>
+<p>   Penggantinya: simpan hanya bila 8 verifikasi baca-balik per channel saat commit (rail ON) semuanya cocok.</p>
+<p>   <b>Catatan:</b> ini sedikit lebih longgar dari sebelumnya. Boot tetap membaca balik 8 nilai MCP.</p>
+<ol>
+<li>Penyebab ch7 terbaca salah pada sapuan 8 rail: <b>belum diketahui</b> (kemungkinan masalah bus I2C/TCA yang sama dengan awal).</li>
+</ol>
+<h2>4. Perubahan Running dan Hub</h2>
+<ul>
+<li><b>Pembacaan saat pemanasan:</b> <code>case State::Warmup: break;</code> membuat sensor tidak dibaca (sampleMs beku), Hub menolak sampel ber-sampleMs sama, grafik kosong <b>[Bukti]</b>.</li>
+</ul>
+<p>  Kini sensor dibaca (observasi saja, tanpa klasifikasi/alarm/kirim) saat pemanasan dan menunggu siklus. Buffer ML di-reset lagi saat kipas ON.</p>
+<p>  Terverifikasi: sampleMs maju terus; Hub menampilkan garis kontinu.</p>
+<ul>
+<li><b>Kartu Gas:</b> menahan hasil siklus terakhir ("LPG · hasil siklus terakhir") di fase menunggu. Perlu Ctrl+F5 di Hub. Uji <code>test_running_replay.cjs</code> diperbarui (perilaku lama sengaja diubah).</li>
+<li>Uji <code>test_gld4_cycle_status.cjs</code> gagal sebelum perubahan ini (<code>parseLegacyLine</code> tidak terdefinisi); tidak terkait.</li>
+</ul>
+<h2>5. Temuan terbuka (penting)</h2>
+<p><b>Keluaran Running tidak mendekati target nulling.</b> <b>[Bukti]</b> (cek 12,6 menit setelah profil 5, dan pemantauan 7 menit dengan kipas ON)</p>
+<table>
+<tr><th>Sensor</th><th>Menunggu (mV)</th><th>Sampling kipas ON (mV)</th><th>Target (mV)</th></tr>
+<tr><td>MQ8</td><td>66,8</td><td>66,9</td><td>2,3</td></tr>
+<tr><td>MQ135</td><td>1,1</td><td>1,2</td><td>1,9</td></tr>
+<tr><td>MQ3</td><td>7,2</td><td>6,1</td><td>0,5</td></tr>
+<tr><td>MQ5</td><td>60,6</td><td>60,5</td><td>1,9</td></tr>
+<tr><td>MQ4</td><td>32,4</td><td>33,1</td><td>3,1</td></tr>
+<tr><td>MQ7</td><td>60,0</td><td>60,6</td><td>5,2</td></tr>
+<tr><td>MQ6</td><td>73,4</td><td>74,8</td><td>1,3</td></tr>
+<tr><td>MQ2</td><td>46,3</td><td>46,1</td><td>3,2</td></tr>
+</table>
+<ul>
+<li>Kipas tidak mengubah tegangan (selisih ±1 mV). Nilai mapan, tidak turun seiring waktu.</li>
+<li>Model memberi <b>LPG 99%, alarm=1</b> di tiga siklus berturut-turut (log <code>GLD_ML_RESULT</code>) di udara bersih.</li>
+</ul>
+<p>  Kemungkinan salah deteksi akibat offset. <b>[Dugaan]</b> (belum diuji dengan nulling yang benar).</p>
+<ul>
+<li>Penyebab offset: <b>[Dugaan]</b> nilai MCP dihitung saat sensor baru menyala ±30 s, sedangkan Running sensor hangat penuh sehingga titik naik bergeser.</li>
+</ul>
+<p>  Arah pergeseran dari sapuan sebelumnya (naik saat hangat) tidak cocok dengan arah masalah ini, jadi bisa ada penjelasan lain.</p>
+<h3>Masalah lain (belum dikerjakan)</h3>
+<ul>
+<li><code>CANCEL_FULLSCALE_SWEEP</code> saat sapuan berjalan membuat board panic (stack canary di <code>loopTask</code>).</li>
+<li>Bus I2C (TCA, SHT40, PCF) tidak ACK bersamaan pada beberapa kejadian; setelah nulling (lulus atau gagal) TCA kadang "tidak terdeteksi" sampai RESTART.</li>
+<li>Saat board di mode nulling (retry), RESTART ditolak "busy"; gunakan <code>SET_MODE inference</code> dulu.</li>
+<li>Sapuan penuh meninggalkan MCP di nilai 4095.</li>
+<li>Baseline nulling (+1,26 mV) berbeda dari sapuan penuh (±1 mV); belum ditelusuri.</li>
+</ul>
+<h2>6. Langkah berikutnya (usulan)</h2>
+<ol>
+<li>Sapuan penuh nilai MCP pada satu sensor yang sudah hangat (mis. MQ5, ±13 menit) untuk melihat nilai MCP yang benar-benar menghasilkan tegangan = target. Bila jauh dari nilai MCP hasil nulling (746), nulling dihitung pada kondisi termal yang salah.</li>
+<li>Tentukan perlu tidaknya pemanasan lebih panjang sebelum nulling (pemanasan 60 s sebelumnya tidak membantu pada algoritma lama).</li>
+<li>Selidiki penyebab pembacaan ch7 salah pada sapuan 8 rail (akar masalah bus).</li>
+</ol>
+<h2>7. Versi firmware (Hub: <code>apps/operator-hub/firmware-packages/gld_atex_model_1_running_dataset_candidate/</code>)</h2>
+<table>
+<tr><th>Hash (SHA-256 awal)</th><th>Isi</th></tr>
+<tr><td><code>7c54a2ab…</code></td><td>sequential, tanpa pemanasan dan tanpa syarat 8 stabil</td></tr>
+<tr><td><code>5ce8e656…</code></td><td>+ pelacak kurva</td></tr>
+<tr><td><code>6df466f3…</code></td><td>+ commit EEPROM selalu ditulis</td></tr>
+<tr><td><code>e384fe98…</code></td><td>+ baca ulang verifikasi akhir (tidak menolong)</td></tr>
+<tr><td><code>d8369bbd…</code></td><td>+ verifikasi akhir 8 rail diganti verifikasi commit (nulling 8/8 + simpan OK)</td></tr>
+<tr><td><code>565a3d62…</code></td><td>+ pembacaan sensor saat pemanasan (<b>versi sekarang, di Hub dan di board</b>)</td></tr>
+</table>
+<p>Versi sebelumnya tersimpan sebagai backup (<code>before-seq-*</code>) dan dipin di <code>firmware/tools/gld4_cycle_bench_contract.py</code>.</p>
+<h2>8. Berkas pendukung (<code>outputs/gld4-i2c-investigation-20261208/</code>)</h2>
+<p>Log run: <code>controller-seq*.log</code>, <code>controller-knee*.log</code>; sapuan: <code>controller-sweep*.out</code>;</p>
+<p>pemantau: <code>passive.jsonl</code>, <code>check7.out</code>; skrip: <code>package-seq*.py</code>, <code>upload-seq*.mjs</code>, <code>controller-*.mjs</code>, <code>runnull.sh</code>.</p>

@@ -1,0 +1,28 @@
+2026-12-09T06:20:30.337Z sweep 1 start
+2026-12-09T06:20:32.357Z sweep 1 code 2 good 3 bad 0
+2026-12-09T06:22:33.165Z sweep 1 code 629 good 630 bad 0
+2026-12-09T06:24:34.020Z sweep 1 code 1250 good 1251 bad 0
+2026-12-09T06:26:34.832Z sweep 1 code 1868 good 1869 bad 0
+2026-12-09T06:28:35.634Z sweep 1 code 2491 good 2492 bad 0
+2026-12-09T06:30:36.669Z sweep 1 code 3118 good 3119 bad 0
+2026-12-09T06:32:37.509Z sweep 1 code 3744 good 3745 bad 0
+2026-12-09T06:33:45.999Z sweep 1 done:GLD_FULLSCALE_SWEEP_RESULT=PASS channel=3 restoreCode=4095 panic false lastCode 4095 good 4096 bad 0 sec 796
+2026-12-09T06:33:46.012Z sweep 2 start
+2026-12-09T06:33:48.034Z sweep 2 code 6 good 0 bad 7
+2026-12-09T06:35:48.824Z sweep 2 code 620 good 608 bad 13
+2026-12-09T06:37:49.686Z sweep 2 code 1241 good 1229 bad 13
+2026-12-09T06:39:50.522Z sweep 2 code 1864 good 1852 bad 13
+2026-12-09T06:41:51.293Z sweep 2 code 2491 good 2479 bad 13
+2026-12-09T06:43:52.118Z sweep 2 code 3112 good 3100 bad 13
+2026-12-09T06:45:52.888Z sweep 2 code 3735 good 3723 bad 13
+2026-12-09T06:47:03.354Z sweep 2 done:GLD_FULLSCALE_SWEEP_RESULT=PASS channel=3 restoreCode=4095 panic false lastCode 4095 good 4083 bad 13 sec 797
+2026-12-09T06:47:03.358Z sweep 3 start
+2026-12-09T06:47:05.362Z sweep 3 code 0 good 1 bad 0
+2026-12-09T06:49:06.147Z sweep 3 code 622 good 623 bad 0
+2026-12-09T06:51:06.833Z sweep 3 code 1244 good 1245 bad 0
+2026-12-09T06:53:07.580Z sweep 3 code 1867 good 1868 bad 0
+2026-12-09T06:55:08.304Z sweep 3 code 2494 good 2495 bad 0
+2026-12-09T06:57:08.975Z sweep 3 code 3115 good 3116 bad 0
+2026-12-09T06:59:09.600Z sweep 3 code 3739 good 3740 bad 0
+2026-12-09T07:00:19.824Z sweep 3 done:GLD_FULLSCALE_SWEEP_RESULT=PASS channel=3 restoreCode=4095 panic false lastCode 4095 good 4096 bad 0 sec 796
+RUN_COMPLETE

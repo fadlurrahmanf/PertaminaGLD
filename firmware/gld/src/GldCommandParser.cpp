@@ -221,6 +221,12 @@ bool decodeLine(const char* line, GldSerialCommand& outCommand) {
             return true;
         }
     }
+    if (strncmp(line, "RUN_I2C_STRESS_JSON ", 20) == 0) {
+        outCommand.type = GldSerialCommandType::RunI2cStressJson;
+        strncpy(outCommand.payload, line + 20, sizeof(outCommand.payload) - 1);
+        outCommand.payload[sizeof(outCommand.payload) - 1] = '\0';
+        return true;
+    }
     if (strcmp(line, "CANCEL_FULLSCALE_SWEEP") == 0) {
         outCommand.type = GldSerialCommandType::CancelFullScaleSweep;
         return true;

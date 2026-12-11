@@ -351,7 +351,16 @@ function updateCycleStatus(cycle) {
 }
 
 function telemetryGasDisplay(telemetry, warmupBlocked) {
-  if (warmupBlocked || telemetry?.observationOnly === true) return { gas: "Belum tersedia", confidence: "—" };
+  if (warmupBlocked) return { gas: "Belum tersedia", confidence: "—" };
+  if (telemetry?.observationOnly === true) {
+    // Between sampling windows the firmware only observes the sensors, but it
+    // still carries the previous completed cycle's result. Show that result,
+    // labelled as held, instead of an empty card. confidence 0 = no result yet.
+    const held = Number.isFinite(telemetry.confidence) && telemetry.confidence > 0;
+    if (!held) return { gas: "Belum tersedia", confidence: "—" };
+    return { gas: `${telemetry.gasName || formatGas(telemetry.gasClass)} · hasil siklus terakhir`,
+      confidence: `${telemetry.confidence}%` };
+  }
   return { gas: telemetry?.gasName || formatGas(telemetry?.gasClass),
     confidence: Number.isFinite(telemetry?.confidence) ? `${telemetry.confidence}%` : "-%" };
 }

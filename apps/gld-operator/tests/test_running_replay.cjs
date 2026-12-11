@@ -36,8 +36,10 @@ ctx.replayRunningTelemetry([{receivedMs:2300,line:'GLD_TELEMETRY_JSON '+JSON.str
   valid:true,observationOnly:true,sampleMs:1300,sensorVoltage:[.1],gasName:'LPG',gasClass:1,confidence:99}})}]);
 const replayed=state.history.find(p=>p.sampleMs===1300);
 assert.equal(replayed.gasName,'Belum tersedia'); assert.equal(replayed.gasClass,null); assert.equal(replayed.confidence,null);
-assert.equal(ctx.telemetryGasDisplay({observationOnly:true,gasName:'LPG',confidence:99},false).gas,'Belum tersedia');
-assert.equal(ctx.telemetryGasDisplay({observationOnly:true,gasName:'LPG',confidence:99},false).confidence,'—');
+assert.equal(ctx.telemetryGasDisplay({observationOnly:true,gasName:'LPG',confidence:99},false).gas,'LPG · hasil siklus terakhir');
+assert.equal(ctx.telemetryGasDisplay({observationOnly:true,gasName:'CO2',confidence:0},false).gas,'Belum tersedia');
+assert.equal(ctx.telemetryGasDisplay({observationOnly:true,gasName:'LPG',confidence:99},true).gas,'Belum tersedia');
+assert.equal(ctx.telemetryGasDisplay({observationOnly:true,gasName:'LPG',confidence:99},false).confidence,'99%');
 assert.equal(ctx.telemetryGasDisplay({gasName:'LPG',confidence:99},false).gas,'LPG');
 assert.equal(ctx.telemetryGasDisplay({gasName:'LPG',confidence:99},false).confidence,'99%');
 console.log('PASS Running replay merges timestamps, deduplicates and leaves Dataset history untouched');

@@ -1,0 +1,91 @@
+NULLING_MODE_ACCEPTED
+NULLING_SENSOR_POWER_READY=PASS source=manual_retry outputs=0xFF policy=all_on
+NULLING_SENSOR_POWER_READY=PASS source=manual_retry outputs=0xFF policy=all_on
+NULLING_SENSOR_POWER_READY=PASS source=nulling_start outputs=0xFF policy=all_on
+NULLING_SERVICE_START algorithm=gld1_legacy_deterministic channels=8 channelMask=0xFF baselineSamples=8 searchSamples=8 confirmSamples=10 confirmPositive=10 confirmNegative=20 settleMs=10 expMaxStep=2048 thresholdV=0.000010 minFinalV=0.000000
+NULLING_SEQUENTIAL mode=one_sensor_at_a_time channels=8
+NULLING_SEQ_PREPARE ch=0 sensor=MQ8 railMask=0x01 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x01 live=0x01 ok=1
+NULLING_SEQ_WAIT ch=0 sensor=MQ8 waitedMs=30109 valid=1
+NULLING_SEQ_STABLE ch=0 sensor=MQ8 waitedMs=42151 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=0 write=1 read=1 value=0
+NULLING_CH_START ch=0 sensor=MQ8 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=0 sensor=MQ8 code=924 voltage=0.003760733 target=0.002359832 overshoot=0.001400901 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=0 sensor=MQ8 attempt=1 max=2 success=1 error=0 code=924
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=0 sensor=MQ8 expected=924 readback=924 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=1 sensor=MQ135 railMask=0x40 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x40 live=0x40 ok=1
+NULLING_SEQ_STABLE ch=1 sensor=MQ135 waitedMs=7045 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=1 write=1 read=1 value=0
+NULLING_CH_START ch=1 sensor=MQ135 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=1 sensor=MQ135 code=576 voltage=0.013949333 target=0.001874504 overshoot=0.012074828 candidates=71 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=1 sensor=MQ135 attempt=1 max=2 success=1 error=0 code=576
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=1 sensor=MQ135 expected=576 readback=576 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=2 sensor=MQ3 railMask=0x80 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x80 live=0x80 ok=1
+NULLING_SEQ_STABLE ch=2 sensor=MQ3 waitedMs=12047 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=2 write=1 read=1 value=0
+NULLING_CH_START ch=2 sensor=MQ3 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=2 sensor=MQ3 code=808 voltage=0.001391772 target=0.000561527 overshoot=0.000830245 candidates=14 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=2 sensor=MQ3 attempt=1 max=2 success=1 error=0 code=808
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=2 sensor=MQ3 expected=808 readback=808 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=3 sensor=MQ5 railMask=0x08 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x08 live=0x08 ok=1
+NULLING_SEQ_STABLE ch=3 sensor=MQ5 waitedMs=29153 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=3 write=1 read=1 value=0
+NULLING_CH_START ch=3 sensor=MQ5 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=3 sensor=MQ5 code=736 voltage=0.002188211 target=0.001904467 overshoot=0.000283744 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=3 sensor=MQ5 attempt=1 max=2 success=1 error=0 code=736
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=3 sensor=MQ5 expected=736 readback=736 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=4 sensor=MQ4 railMask=0x10 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x10 live=0x10 ok=1
+NULLING_SEQ_STABLE ch=4 sensor=MQ4 waitedMs=11058 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=4 write=1 read=1 value=0
+NULLING_CH_START ch=4 sensor=MQ4 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=4 sensor=MQ4 code=916 voltage=0.003495114 target=0.003112552 overshoot=0.000382563 candidates=34 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=4 sensor=MQ4 attempt=1 max=2 success=1 error=0 code=916
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=4 sensor=MQ4 expected=916 readback=916 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=5 sensor=MQ7 railMask=0x20 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x20 live=0x20 ok=1
+NULLING_SEQ_STABLE ch=5 sensor=MQ7 waitedMs=6035 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=5 write=1 read=1 value=0
+NULLING_CH_START ch=5 sensor=MQ7 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=5 sensor=MQ7 code=1047 voltage=0.006948804 target=0.005269898 overshoot=0.001678905 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=5 sensor=MQ7 attempt=1 max=2 success=1 error=0 code=1047
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=5 sensor=MQ7 expected=1047 readback=1047 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=6 sensor=MQ6 railMask=0x04 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x04 live=0x04 ok=1
+NULLING_SEQ_STABLE ch=6 sensor=MQ6 waitedMs=7047 dir=1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=6 write=1 read=1 value=0
+NULLING_CH_START ch=6 sensor=MQ6 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=6 sensor=MQ6 code=1043 voltage=0.001404055 target=0.001312277 overshoot=0.000091778 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=6 sensor=MQ6 attempt=1 max=2 success=1 error=0 code=1043
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=6 sensor=MQ6 expected=1043 readback=1043 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=7 sensor=MQ2 railMask=0x02 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x02 live=0x02 ok=1
+NULLING_SEQ_STABLE ch=7 sensor=MQ2 waitedMs=13081 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=7 write=1 read=1 value=0
+NULLING_CH_START ch=7 sensor=MQ2 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=7 sensor=MQ2 stage=confirm reason=no_valid_candidate count=71
+NULLING_ATTEMPT_DONE ch=7 sensor=MQ2 attempt=1 max=2 success=0 error=4 code=0
+NULLING_CHANNEL_RETRY ch=7 sensor=MQ2 attempt=2 max=2 previousError=4
+NULLING_CH_START ch=7 sensor=MQ2 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=7 sensor=MQ2 code=730 voltage=0.005988155 target=0.003213516 overshoot=0.002774640 candidates=16 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=7 sensor=MQ2 attempt=2 max=2 success=1 error=0 code=730
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=7 sensor=MQ2 expected=730 readback=730 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SERVICE_DONE status=Ok successCount=8/8
+NULLING_SEQ_RAIL why=restore_all_on mask=0xFF live=0xFF ok=1
+NULLING_SENSOR_POWER_READY=PASS source=nulling_before_save outputs=0xFF policy=all_on
+RUNTIME_DAC_VERIFY source=nulling_before_save ch=0 sensor=MQ8 expected=924 readback=1057 read=1 match=0
+NULLING_NVS_SAVE=FAIL reason=all_on_dac_readback
+NULLING_RUNTIME_RESULT=FAIL_RETRY
+NULLING_RETRY_REQUIRED reason=nvs_save_failed action=operator_retry
+RUN_COMPLETE

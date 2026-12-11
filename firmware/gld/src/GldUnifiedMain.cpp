@@ -3819,6 +3819,125 @@ void onRunFullScaleSweepJson(const char* payload) {
     }
 }
 
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+// GLD4 diagnostic only: repeats TCA select -> MCP4725 write/readback (-> optional
+// fixed-gain-64 ADC reads) to find what makes the TCA9548A stop ACKing during
+// nulling. Never writes NVS or a nulling profile; DAC codes (and PCF outputs when
+// powerMask is given) are restored afterwards, and the runtime is invalidated if
+// that restore cannot be confirmed.
+void onRunI2cStressJson(const char* payload) {
+    StaticJsonDocument<160> doc;
+    if (deserializeJson(doc, payload)) {
+        emitCommandAck("RUN_I2C_STRESS", "error", "invalid json", false);
+        return;
+    }
+    const uint32_t channelMask = (doc["channels"] | 255U) & 0xFFU;
+    const uint32_t iterations = doc["iterations"] | 100U;
+    const bool useAdc = (doc["adc"] | 1) != 0;
+    const uint32_t clockHz = doc["clockHz"] | 100000U;
+    const bool hasPowerMask = doc.containsKey("powerMask");
+    const uint8_t powerMask = static_cast<uint8_t>(doc["powerMask"] | 255U);
+    if (channelMask == 0 || iterations == 0 || iterations > 500 ||
+        (clockHz != 100000U && clockHz != 50000U)) {
+        emitCommandAck("RUN_I2C_STRESS", "rejected",
+                       "channels 1..255, iterations 1..500, clockHz 100000|50000", false);
+        return;
+    }
+    if (currentMode != pgl::gld::GldMode::INFERENCE || fullScaleSweepActive || nullingRetryArmed) {
+        emitCommandAck("RUN_I2C_STRESS", "rejected", "only in idle Running mode", false);
+        return;
+    }
+    if (!ensureNullingHardwareReady()) {
+        emitCommandAck("RUN_I2C_STRESS", "error", "ADS/DAC not ready", false);
+        return;
+    }
+    const uint8_t sensorCount = pgl::gld::board::SENSOR_COUNT;
+    uint16_t restoreCode[8] = {};
+    for (uint8_t ch = 0; ch < sensorCount; ++ch) restoreCode[ch] = dac.lastValue(ch);
+    const uint8_t outputsBefore = pcf8574.outputs();
+    gld4NullingStability.reset();
+    latestTelemetryValid = false;
+    movingAvg.reset();
+    emitCommandAck("RUN_I2C_STRESS", "ok", "running i2c stress; no NVS write", false);
+    logPrintf("GLD4_I2C_STRESS_START channels=0x%02X iterations=%lu adc=%u clockHz=%lu powerMask=%s0x%02X outputsBefore=0x%02X\n",
+              static_cast<unsigned>(channelMask), static_cast<unsigned long>(iterations),
+              useAdc ? 1u : 0u, static_cast<unsigned long>(clockHz),
+              hasPowerMask ? "" : "(unchanged)", static_cast<unsigned>(powerMask),
+              static_cast<unsigned>(outputsBefore));
+
+    bool failed = false;
+    bool powerChangeFailed = false;
+    uint32_t failIter = 0;
+    int failChannel = -1;
+    const char* failStage = "none";
+    uint32_t completed = 0;
+    uint32_t okWrites = 0;
+    const uint32_t startedMs = millis();
+    if (hasPowerMask && !pcf8574.writeOutputs(powerMask)) powerChangeFailed = true;
+    if (!powerChangeFailed) {
+        Wire.setClock(clockHz);
+        serviceDelay(50);
+        for (uint32_t iter = 1; iter <= iterations && !failed; ++iter) {
+            if (millis() - startedMs > 150000UL) {
+                failed = true;
+                failIter = iter;
+                failStage = "time_budget";
+                break;
+            }
+            const uint16_t pattern = (iter & 1U) ? 1010U : 0U;
+            for (uint8_t ch = 0; ch < sensorCount && !failed; ++ch) {
+                if (((channelMask >> ch) & 1U) == 0) continue;
+                firmwareServiceTick();
+                if (!dac.writeDac(ch, pattern)) {
+                    failed = true; failIter = iter; failChannel = ch; failStage = "dac_write";
+                    break;
+                }
+                ++okWrites;
+                uint16_t readback = 0xFFFF;
+                if (!dac.readDac(ch, readback) || readback != pattern) {
+                    failed = true; failIter = iter; failChannel = ch;
+                    failStage = readback == 0xFFFF ? "dac_read" : "dac_mismatch";
+                    break;
+                }
+                if (useAdc) {
+                    serviceDelay(10);
+                    for (uint8_t sample = 0; sample < 8; ++sample) {
+                        firmwareServiceTick();
+                        const pgl::gld::GldAds1256Reading reading = ads.readChannelFixedGain64(ch);
+                        if (reading.status != pgl::gld::GldAds1256Status::Ok ||
+                            !std::isfinite(reading.voltage) || reading.gain != 64u) {
+                            failed = true; failIter = iter; failChannel = ch; failStage = "adc";
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!failed) completed = iter;
+        }
+        Wire.setClock(100000U);
+    }
+
+    // Restore the DAC codes that were effective before the test, then the PCF.
+    bool restoreOk = true;
+    if (hasPowerMask && !pcf8574.writeOutputs(outputsBefore)) restoreOk = false;
+    for (uint8_t ch = 0; ch < sensorCount; ++ch) {
+        if (((channelMask >> ch) & 1U) == 0) continue;
+        if (!dac.writeDac(ch, restoreCode[ch])) restoreOk = false;
+    }
+    if (powerChangeFailed) { failed = true; failStage = "power_write"; }
+    if (!restoreOk) {
+        dacReady = false;
+        nullingProfileApplied = false;
+        nullingProfileId = 0;
+    }
+    logPrintf("GLD4_I2C_STRESS_RESULT=%s completedIterations=%lu okWrites=%lu failIter=%lu failCh=%d failStage=%s elapsedMs=%lu restoreOk=%u%s\n",
+              failed ? "FAIL" : "PASS", static_cast<unsigned long>(completed),
+              static_cast<unsigned long>(okWrites), static_cast<unsigned long>(failIter),
+              failChannel, failStage, static_cast<unsigned long>(millis() - startedMs),
+              restoreOk ? 1u : 0u, restoreOk ? "" : " runtimeInvalidated=1");
+}
+#endif
+
 void onCancelFullScaleSweep() {
     if (!fullScaleSweepActive) {
         emitCommandAck("CANCEL_FULLSCALE_SWEEP", "rejected", "no full scale sweep is active", false);
@@ -3908,6 +4027,7 @@ const char* workflowCommandName(pgl::gld::GldSerialCommandType type) {
         case Type::ResetQcAll: return "RESET_QC_ALL";
         case Type::RunFullScaleSweepJson: return "RUN_FULLSCALE_SWEEP";
         case Type::CancelFullScaleSweep: return "CANCEL_FULLSCALE_SWEEP";
+        case Type::RunI2cStressJson: return "RUN_I2C_STRESS";
         case Type::InjectTplDone: return "INJECT_TPL_DONE";
         case Type::InjectTplClr: return "INJECT_TPL_CLR";
         default: return "SERIAL_COMMAND";
@@ -4127,6 +4247,13 @@ void handleSerialCommand(const pgl::gld::GldSerialCommand& command) {
             break;
         case pgl::gld::GldSerialCommandType::CancelFullScaleSweep:
             onCancelFullScaleSweep();
+            break;
+        case pgl::gld::GldSerialCommandType::RunI2cStressJson:
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
+            onRunI2cStressJson(command.payload);
+#else
+            emitCommandAck("RUN_I2C_STRESS", "rejected", "diagnostic build only", false);
+#endif
             break;
         case pgl::gld::GldSerialCommandType::InjectTplDone:
             injectTplDoneFromSerialCommand();

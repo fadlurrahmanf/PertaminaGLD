@@ -1,0 +1,70 @@
+WAIT 
+WAIT mode=inference up=30368 stable=2 tca=true mask=255
+WAIT mode=inference up=60813 stable=5 tca=true mask=255
+WAIT mode=inference up=90878 stable=6 tca=true mask=255
+WAIT mode=inference up=121356 stable=7 tca=true mask=255
+WAIT mode=inference up=151432 stable=5 tca=true mask=255
+WAIT mode=inference up=181886 stable=5 tca=true mask=255
+WAIT mode=inference up=211961 stable=7 tca=true mask=255
+READY kabel-baru run1 adc0 all-on mode=inference up=226746 stable=8 tca=true mask=255
+GLD4_I2C_STRESS_START channels=0xFF iterations=100 adc=0 clockHz=100000 powerMask=(unchanged)0xFF outputsBefore=0xFF
+GLD4_DAC_I2C_DIAG ms=227708 stage=mcp_write ch=2 mux=5 code=0 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=227709 tca71=0 sht44=0 pcf20=0 tcaCtl=32 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=227722 stage=recovery_deselect ch=2 mux=5 code=0 attempt=2 wireError=0 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=227740 stage=mcp_write ch=2 mux=5 code=1010 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=227741 tca71=0 sht44=0 pcf20=0 tcaCtl=32 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=227755 stage=recovery_deselect ch=2 mux=5 code=1010 attempt=2 wireError=0 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=227774 stage=mcp_write ch=2 mux=5 code=0 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=227775 tca71=0 sht44=0 pcf20=0 tcaCtl=32 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=227788 stage=recovery_deselect ch=2 mux=5 code=0 attempt=2 wireError=0 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=227797 stage=recovery_deselect ch=2 mux=5 code=0 attempt=3 wireError=0 sda=1 scl=1
+GLD4_I2C_STRESS_RESULT=FAIL completedIterations=3 okWrites=26 failIter=4 failCh=2 failStage=dac_write elapsedMs=167 restoreOk=1
+ACK GLD_CMD_ACK_JSON {"deviceId":"1001","nodeId":4097,"chId":"0010","cmd":"RUN_I2C_STRESS","status":"ok","message":"running i2c stress; no NVS write","rebootExpected":false,"mode":"inference","uptimeMs":2
+RESULT kabel-baru run1 adc0 all-on GLD4_I2C_STRESS_RESULT=FAIL completedIterations=3 okWrites=26 failIter=4 failCh=2 failStage=dac_write elapsedMs=167 restoreOk=1
+WAIT mode=inference up=7971 stable=0 tca=true mask=1
+WAIT mode=inference up=38215 stable=6 tca=true mask=255
+WAIT mode=inference up=68663 stable=5 tca=true mask=255
+WAIT mode=inference up=98666 stable=2 tca=true mask=255
+WAIT mode=inference up=129002 stable=8 tca=true mask=255
+READY kabel-baru run2 adc1 all-on mode=inference up=129002 stable=8 tca=true mask=255
+GLD4_I2C_STRESS_START channels=0xFF iterations=100 adc=1 clockHz=100000 powerMask=(unchanged)0xFF outputsBefore=0xFF
+GLD4_DAC_I2C_DIAG ms=130994 stage=tca_select ch=2 mux=5 code=0 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131008 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131011 stage=recovery_deselect ch=2 mux=5 code=0 attempt=2 wireError=0 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131029 stage=recovery_deselect ch=2 mux=5 code=0 attempt=3 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131035 stage=tca_select ch=0 mux=7 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131053 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131056 stage=recovery_deselect ch=0 mux=7 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131074 stage=recovery_deselect ch=0 mux=7 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131080 stage=tca_select ch=1 mux=6 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131098 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131101 stage=recovery_deselect ch=1 mux=6 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131119 stage=recovery_deselect ch=1 mux=6 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131125 stage=tca_select ch=2 mux=5 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131143 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131146 stage=recovery_deselect ch=2 mux=5 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131164 stage=recovery_deselect ch=2 mux=5 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131170 stage=tca_select ch=3 mux=4 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131188 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131191 stage=recovery_deselect ch=3 mux=4 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131209 stage=recovery_deselect ch=3 mux=4 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131215 stage=tca_select ch=4 mux=3 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131233 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131236 stage=recovery_deselect ch=4 mux=3 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131254 stage=recovery_deselect ch=4 mux=3 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131260 stage=tca_select ch=5 mux=2 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131278 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131281 stage=recovery_deselect ch=5 mux=2 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131299 stage=recovery_deselect ch=5 mux=2 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131305 stage=tca_select ch=6 mux=1 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131323 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131326 stage=recovery_deselect ch=6 mux=1 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131344 stage=recovery_deselect ch=6 mux=1 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131350 stage=tca_select ch=7 mux=0 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=131368 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131371 stage=recovery_deselect ch=7 mux=0 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=131389 stage=recovery_deselect ch=7 mux=0 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1473 restoreOk=0 runtimeInvalidated=1
+ACK GLD_CMD_ACK_JSON {"deviceId":"1001","nodeId":4097,"chId":"0010","cmd":"RUN_I2C_STRESS","status":"ok","message":"running i2c stress; no NVS write","rebootExpected":false,"mode":"inference","uptimeMs":1
+RESULT kabel-baru run2 adc1 all-on GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1473 restoreOk=0 runtimeInvalidated=1
+DONE [{"run":"kabel-baru run1 adc0 all-on","result":"GLD4_I2C_STRESS_RESULT=FAIL completedIterations=3 okWrites=26 failIter=4 failCh=2 failStage=dac_write elapsedMs=167 restoreOk=1"},{"run":"kabel-baru run2 adc1 all-on","result":"GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1473 restoreOk=0 runtimeInvalidated=1"}]

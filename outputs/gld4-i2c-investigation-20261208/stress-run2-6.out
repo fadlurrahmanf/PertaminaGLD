@@ -1,0 +1,71 @@
+WAIT mode=inference up=269026 stable=8 tca=false mask=255
+WAIT mode=inference up=4476 stable=0 tca=true mask=64
+WAIT mode=inference up=34931 stable=5 tca=true mask=255
+WAIT mode=inference up=53774 stable=6 tca=true mask=255
+WAIT mode=inference up=53774 stable=6 tca=true mask=255
+WAIT mode=inference up=53774 stable=6 tca=true mask=255
+READY run2 adc all-on mode=inference up=143367 stable=8 tca=true mask=255
+GLD4_I2C_STRESS_START channels=0xFF iterations=100 adc=1 clockHz=100000 powerMask=(unchanged)0xFF outputsBefore=0xFF
+GLD4_DAC_I2C_DIAG ms=145367 stage=mcp_write ch=2 mux=5 code=0 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=145368 tca71=0 sht44=0 pcf20=0 tcaCtl=32 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=145381 stage=recovery_deselect ch=2 mux=5 code=0 attempt=2 wireError=0 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=145390 stage=recovery_deselect ch=2 mux=5 code=0 attempt=3 wireError=0 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=145401 stage=mcp_write ch=7 mux=0 code=4095 attempt=1 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_PROBE ms=145416 tca71=2 sht44=0 pcf20=0 tcaCtl=-1 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=145418 stage=recovery_deselect ch=7 mux=0 code=4095 attempt=2 wireError=2 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=145436 stage=recovery_deselect ch=7 mux=0 code=4095 attempt=3 wireError=2 sda=1 scl=1
+GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1157 restoreOk=0 runtimeInvalidated=1
+ACK GLD_CMD_ACK_JSON {"deviceId":"1001","nodeId":4097,"chId":"0010","cmd":"RUN_I2C_STRESS","status":"ok","message":"running i2c stress; no NVS write","rebootExpected":false,"mode":"inference","uptimeMs":1
+RESULT run2 adc all-on GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1157 restoreOk=0 runtimeInvalidated=1
+WAIT mode=inference up=7951 stable=0 tca=true mask=1
+WAIT mode=inference up=38165 stable=7 tca=true mask=255
+WAIT mode=inference up=68623 stable=5 tca=true mask=255
+WAIT mode=inference up=98598 stable=7 tca=true mask=255
+WAIT mode=inference up=129046 stable=6 tca=true mask=255
+WAIT mode=inference up=159068 stable=7 tca=true mask=255
+WAIT mode=inference up=189467 stable=4 tca=true mask=255
+WAIT mode=inference up=219471 stable=5 tca=true mask=255
+WAIT mode=inference up=249916 stable=4 tca=true mask=255
+WAIT mode=inference up=279903 stable=7 tca=true mask=255
+READY run3 mux7 MQ8 adc mode=inference up=303637 stable=8 tca=true mask=255
+GLD4_I2C_STRESS_START channels=0x01 iterations=100 adc=1 clockHz=100000 powerMask=(unchanged)0xFF outputsBefore=0xFF
+GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10193 restoreOk=1
+ACK GLD_CMD_ACK_JSON {"deviceId":"1001","nodeId":4097,"chId":"0010","cmd":"RUN_I2C_STRESS","status":"ok","message":"running i2c stress; no NVS write","rebootExpected":false,"mode":"inference","uptimeMs":3
+RESULT run3 mux7 MQ8 adc GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10193 restoreOk=1
+WAIT mode=inference up=7983 stable=0 tca=true mask=1
+WAIT mode=inference up=38127 stable=7 tca=true mask=255
+WAIT mode=inference up=68524 stable=4 tca=true mask=255
+WAIT mode=inference up=98528 stable=6 tca=true mask=255
+WAIT mode=inference up=128883 stable=7 tca=true mask=255
+WAIT mode=inference up=158840 stable=6 tca=true mask=255
+WAIT mode=inference up=189276 stable=4 tca=true mask=255
+READY run4 mux6 MQ135 adc mode=inference up=202704 stable=8 tca=true mask=255
+GLD4_I2C_STRESS_START channels=0x02 iterations=100 adc=1 clockHz=100000 powerMask=(unchanged)0xFF outputsBefore=0xFF
+GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10225 restoreOk=1
+ACK GLD_CMD_ACK_JSON {"deviceId":"1001","nodeId":4097,"chId":"0010","cmd":"RUN_I2C_STRESS","status":"ok","message":"running i2c stress; no NVS write","rebootExpected":false,"mode":"inference","uptimeMs":2
+RESULT run4 mux6 MQ135 adc GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10225 restoreOk=1
+WAIT mode=inference up=7951 stable=0 tca=true mask=1
+WAIT mode=inference up=38108 stable=7 tca=true mask=255
+WAIT mode=inference up=68040 stable=6 tca=true mask=255
+WAIT mode=inference up=98416 stable=6 tca=true mask=255
+READY run5 mux7 1-rail mode=inference up=114987 stable=8 tca=true mask=255
+GLD4_I2C_STRESS_START channels=0x01 iterations=100 adc=1 clockHz=100000 powerMask=0x01 outputsBefore=0xFF
+GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10477 restoreOk=1
+ACK GLD_CMD_ACK_JSON {"deviceId":"1001","nodeId":4097,"chId":"0010","cmd":"RUN_I2C_STRESS","status":"ok","message":"running i2c stress; no NVS write","rebootExpected":false,"mode":"inference","uptimeMs":1
+RESULT run5 mux7 1-rail GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10477 restoreOk=1
+WAIT mode=inference up=7959 stable=0 tca=true mask=1
+WAIT mode=inference up=38231 stable=7 tca=true mask=255
+WAIT mode=inference up=68266 stable=6 tca=true mask=255
+WAIT mode=inference up=98739 stable=6 tca=true mask=255
+WAIT mode=inference up=128761 stable=7 tca=true mask=255
+WAIT mode=inference up=159172 stable=6 tca=true mask=255
+READY run6 50k all-on mode=inference up=165890 stable=8 tca=true mask=255
+GLD4_I2C_STRESS_START channels=0xFF iterations=100 adc=1 clockHz=50000 powerMask=(unchanged)0xFF outputsBefore=0xFF
+GLD4_DAC_I2C_DIAG ms=167871 stage=mcp_write ch=2 mux=5 code=0 attempt=1 wireError=2 sda=0 scl=1
+GLD4_DAC_I2C_PROBE ms=167873 tca71=0 sht44=0 pcf20=0 tcaCtl=32 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=167886 stage=recovery_deselect ch=2 mux=5 code=0 attempt=2 wireError=0 sda=1 scl=1
+GLD4_DAC_I2C_DIAG ms=167895 stage=recovery_deselect ch=2 mux=5 code=0 attempt=3 wireError=0 sda=1 scl=1
+GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1119 restoreOk=1
+ACK GLD_CMD_ACK_JSON {"deviceId":"1001","nodeId":4097,"chId":"0010","cmd":"RUN_I2C_STRESS","status":"ok","message":"running i2c stress; no NVS write","rebootExpected":false,"mode":"inference","uptimeMs":1
+RESULT run6 50k all-on GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1119 restoreOk=1
+DONE [{"run":"run2 adc all-on","result":"GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1157 restoreOk=0 runtimeInvalidated=1"},{"run":"run3 mux7 MQ8 adc","result":"GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10193 restoreOk=1"},{"run":"run4 mux6 MQ135 adc","result":"GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10225 restoreOk=1"},{"run":"run5 mux7 1-rail","result":"GLD4_I2C_STRESS_RESULT=PASS completedIterations=100 okWrites=100 failIter=0 failCh=-1 failStage=none elapsedMs=10477 restoreOk=1"},{"run":"run6 50k all-on","result":"GLD4_I2C_STRESS_RESULT=FAIL completedIterations=1 okWrites=10 failIter=2 failCh=2 failStage=dac_write elapsedMs=1119 restoreOk=1"}]

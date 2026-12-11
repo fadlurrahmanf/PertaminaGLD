@@ -1,0 +1,1243 @@
+{"k": "tel", "t": 1.5, "phase": "?", "sampleMs": 520188, "v": [64.46, 1.19, 5.42, 59.71, 32.91, 63.02, 71.96, 46.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 1.5, "phase": "?", "sampleMs": 520692, "v": [64.5, 1.27, 4.99, 60.14, 32.88, 63.96, 72.06, 46.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 1.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 1.5, "phase": "waiting_powered", "sampleMs": 521202, "v": [64.75, 1.27, 7.03, 60.68, 33.32, 65.3, 72.12, 47.02], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 3.1, "phase": "waiting_powered", "sampleMs": 521704, "v": [65.08, 1.29, 9.21, 60.86, 32.12, 64.85, 72.02, 46.88], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 3.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 3.1, "phase": "waiting_powered", "sampleMs": 522218, "v": [65.13, 1.16, 11.27, 60.98, 31.57, 64.62, 73.31, 46.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 3.1, "phase": "waiting_powered", "sampleMs": 522718, "v": [65.25, 1.12, 12.25, 61.2, 31.13, 63.87, 72.84, 46.77], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 3.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 4.6, "phase": "waiting_powered", "sampleMs": 523225, "v": [65.71, 1.13, 11.76, 61.15, 31.6, 64.73, 71.38, 46.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 4.6, "phase": "waiting_powered", "sampleMs": 523729, "v": [65.14, 1.03, 9.7, 61.2, 32.03, 64.01, 71.79, 46.55], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 4.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 4.6, "phase": "waiting_powered", "sampleMs": 524240, "v": [65.28, 1.06, 9.72, 61.16, 30.51, 62.87, 71.74, 46.37], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 6.1, "phase": "waiting_powered", "sampleMs": 524742, "v": [65.26, 1.07, 10.02, 60.97, 30.88, 62.12, 71.92, 46.17], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 6.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 6.1, "phase": "waiting_powered", "sampleMs": 525254, "v": [65.16, 1.07, 9.03, 60.39, 31.72, 60.87, 72.57, 45.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 6.1, "phase": "waiting_powered", "sampleMs": 525755, "v": [65.74, 1.06, 11.24, 60.14, 30.75, 59.81, 73.48, 45.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 6.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 7.6, "phase": "waiting_powered", "sampleMs": 526266, "v": [65.59, 1.06, 9.16, 59.78, 30.98, 58.67, 74.67, 45.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 7.6, "phase": "waiting_powered", "sampleMs": 526768, "v": [65.39, 1.01, 7.94, 59.48, 32.09, 60.7, 74.81, 45.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 7.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 7.6, "phase": "waiting_powered", "sampleMs": 527279, "v": [65.32, 1.13, 6.45, 59.32, 33.51, 59.9, 74.63, 45.37], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 9.1, "phase": "waiting_powered", "sampleMs": 527780, "v": [65.19, 1.12, 5.13, 58.84, 34.93, 60.14, 75.54, 45.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 9.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 9.1, "phase": "waiting_powered", "sampleMs": 528307, "v": [65.07, 1.13, 5.14, 58.75, 35.19, 58.9, 76.23, 45.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 9.1, "phase": "waiting_powered", "sampleMs": 528807, "v": [65.6, 1.14, 5.32, 58.59, 34.85, 60.09, 74.97, 44.83], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 9.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 10.6, "phase": "waiting_powered", "sampleMs": 529337, "v": [65.52, 1.16, 5.28, 58.32, 35.1, 60.58, 74.2, 44.9], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 10.6, "phase": "waiting_powered", "sampleMs": 529839, "v": [65.49, 1.14, 3.34, 58.25, 35.32, 61.41, 74.7, 45.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 10.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 10.6, "phase": "waiting_powered", "sampleMs": 530367, "v": [65.39, 1.14, 4.1, 58.09, 33.72, 60.74, 75.8, 44.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 12.1, "phase": "waiting_powered", "sampleMs": 530870, "v": [64.64, 1.11, 1.83, 57.83, 34.6, 60.59, 75.11, 44.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 12.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 12.1, "phase": "waiting_powered", "sampleMs": 531403, "v": [64.58, 0.92, 1.75, 57.75, 34.58, 62.12, 73.71, 45.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 12.1, "phase": "waiting_powered", "sampleMs": 531903, "v": [64.62, 0.92, 1.45, 57.77, 34.62, 61.32, 72.86, 44.99], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 12.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 13.7, "phase": "waiting_powered", "sampleMs": 532432, "v": [64.55, 0.73, 3.32, 57.74, 33.75, 61.59, 73.03, 44.89], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 13.7, "phase": "waiting_powered", "sampleMs": 532935, "v": [64.57, 0.74, 2.77, 57.87, 32.29, 61.48, 71.75, 44.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 13.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 13.7, "phase": "waiting_powered", "sampleMs": 533448, "v": [64.52, 0.72, 2.75, 57.73, 32.38, 63.24, 70.92, 44.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 15.2, "phase": "waiting_powered", "sampleMs": 533951, "v": [64.35, 0.6, 2.61, 57.93, 31.5, 62.5, 71.98, 45.37], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 15.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 15.2, "phase": "waiting_powered", "sampleMs": 534478, "v": [64.41, 0.56, 2.58, 58.22, 31.69, 63.24, 71.91, 45.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 16.7, "phase": "waiting_powered", "sampleMs": 534982, "v": [64.39, 0.57, 2.4, 58.33, 30.57, 63.57, 70.26, 45.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 16.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 16.7, "phase": "waiting_powered", "sampleMs": 535510, "v": [64.54, 0.64, 1.71, 58.59, 32.24, 65.64, 70.37, 45.76], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 16.7, "phase": "waiting_powered", "sampleMs": 536014, "v": [64.58, 0.79, 1.95, 58.65, 32.19, 64.69, 70.77, 45.59], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 16.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 16.7, "phase": "waiting_powered", "sampleMs": 536545, "v": [64.66, 1.03, 4.13, 58.61, 32.13, 63.43, 70.96, 45.37], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 18.2, "phase": "waiting_powered", "sampleMs": 537047, "v": [64.64, 1.03, 3.44, 58.67, 30.79, 63.61, 71.02, 45.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 18.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 18.2, "phase": "waiting_powered", "sampleMs": 537557, "v": [64.67, 1.2, 0.99, 58.69, 31.82, 64.21, 71.14, 45.43], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 19.7, "phase": "waiting_powered", "sampleMs": 538059, "v": [64.7, 1.26, 1.34, 58.72, 31.88, 62.88, 72.2, 45.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 19.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 19.7, "phase": "waiting_powered", "sampleMs": 538597, "v": [64.69, 1.26, 2.47, 58.92, 31.91, 62.75, 72.98, 45.61], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 19.7, "phase": "waiting_powered", "sampleMs": 539097, "v": [65.21, 1.38, 3.97, 58.84, 31.59, 61.81, 71.7, 45.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 19.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 21.2, "phase": "waiting_powered", "sampleMs": 539633, "v": [65.24, 1.39, 3.99, 58.96, 32.51, 62.33, 71.91, 45.66], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 21.2, "phase": "waiting_powered", "sampleMs": 540134, "v": [65.45, 1.37, 4.74, 60.06, 33.62, 61.84, 73.68, 46.23], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 21.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 21.2, "phase": "waiting_powered", "sampleMs": 540667, "v": [65.7, 1.31, 6.2, 60.87, 33.96, 59.92, 72.76, 46.86], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 22.8, "phase": "waiting_powered", "sampleMs": 541168, "v": [66.06, 1.21, 5.92, 61.65, 34.17, 59.68, 72.35, 47.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 22.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 22.8, "phase": "waiting_powered", "sampleMs": 541695, "v": [66.34, 1.16, 6.0, 62.32, 33.16, 61.35, 73.85, 48.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 22.8, "phase": "waiting_powered", "sampleMs": 542196, "v": [66.58, 1.07, 7.19, 62.66, 33.19, 60.34, 74.72, 48.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 22.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 24.3, "phase": "waiting_powered", "sampleMs": 542728, "v": [66.85, 1.12, 7.95, 62.97, 32.34, 59.36, 73.44, 49.15], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 24.3, "phase": "waiting_powered", "sampleMs": 543231, "v": [66.96, 1.04, 9.93, 63.22, 32.76, 59.56, 73.32, 49.22], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 24.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 24.3, "phase": "waiting_powered", "sampleMs": 543754, "v": [67.23, 1.06, 8.83, 63.45, 31.95, 59.01, 74.15, 49.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 25.8, "phase": "waiting_powered", "sampleMs": 544257, "v": [66.97, 0.89, 7.15, 63.5, 32.32, 60.05, 74.21, 49.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 25.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 25.8, "phase": "waiting_powered", "sampleMs": 544788, "v": [67.05, 0.87, 9.43, 63.35, 31.34, 57.97, 74.09, 49.22], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 25.8, "phase": "waiting_powered", "sampleMs": 545289, "v": [67.0, 0.83, 8.66, 62.25, 30.1, 56.61, 73.47, 48.75], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 25.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 27.3, "phase": "waiting_powered", "sampleMs": 545815, "v": [66.79, 0.96, 9.42, 61.32, 29.52, 57.9, 74.09, 48.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 27.3, "phase": "waiting_powered", "sampleMs": 546318, "v": [66.55, 0.94, 11.01, 60.58, 28.26, 57.95, 73.7, 47.34], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 27.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 27.3, "phase": "waiting_powered", "sampleMs": 546847, "v": [66.27, 0.94, 10.98, 59.8, 28.75, 57.63, 72.04, 46.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 28.8, "phase": "waiting_powered", "sampleMs": 547350, "v": [66.1, 1.03, 10.52, 59.46, 28.76, 57.77, 72.0, 47.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 28.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 28.8, "phase": "waiting_powered", "sampleMs": 547882, "v": [65.9, 0.94, 9.68, 59.35, 28.31, 59.16, 73.4, 47.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 28.8, "phase": "waiting_powered", "sampleMs": 548382, "v": [65.8, 1.0, 7.24, 59.17, 27.95, 59.26, 74.06, 47.13], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 28.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 30.3, "phase": "waiting_powered", "sampleMs": 548907, "v": [65.66, 0.99, 8.65, 58.99, 27.88, 58.17, 73.36, 47.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 30.3, "phase": "waiting_powered", "sampleMs": 549410, "v": [65.65, 1.17, 10.92, 59.0, 27.93, 58.7, 73.78, 46.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 30.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 30.3, "phase": "waiting_powered", "sampleMs": 549935, "v": [65.53, 1.16, 8.62, 58.9, 29.06, 59.8, 75.15, 47.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 31.8, "phase": "waiting_powered", "sampleMs": 550435, "v": [65.38, 1.24, 11.02, 59.16, 29.07, 59.86, 74.94, 46.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 31.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 31.8, "phase": "waiting_powered", "sampleMs": 550947, "v": [65.33, 1.09, 9.26, 59.13, 28.72, 59.2, 74.94, 47.02], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 31.8, "phase": "waiting_powered", "sampleMs": 551448, "v": [65.19, 1.1, 7.75, 59.05, 29.75, 59.82, 75.29, 46.77], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 31.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 33.3, "phase": "waiting_powered", "sampleMs": 551973, "v": [65.13, 1.08, 7.65, 59.24, 29.03, 58.98, 75.86, 46.77], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 33.3, "phase": "waiting_powered", "sampleMs": 552475, "v": [65.09, 1.1, 7.26, 59.22, 29.26, 60.54, 75.92, 46.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 33.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 33.3, "phase": "waiting_powered", "sampleMs": 553000, "v": [65.03, 1.15, 7.6, 59.1, 29.1, 60.37, 74.39, 46.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 34.8, "phase": "waiting_powered", "sampleMs": 553501, "v": [64.94, 1.11, 8.83, 58.95, 28.92, 60.43, 74.0, 45.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 34.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 34.8, "phase": "waiting_powered", "sampleMs": 554038, "v": [64.87, 1.12, 8.33, 58.8, 29.05, 60.55, 73.13, 45.62], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 34.8, "phase": "waiting_powered", "sampleMs": 554540, "v": [64.44, 0.92, 6.79, 58.76, 28.61, 59.25, 73.5, 45.51], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 34.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 36.3, "phase": "waiting_powered", "sampleMs": 555050, "v": [64.41, 0.94, 8.11, 58.75, 28.33, 59.34, 72.37, 45.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 36.3, "phase": "waiting_powered", "sampleMs": 555553, "v": [64.44, 0.91, 5.78, 58.41, 27.91, 60.78, 72.94, 45.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 36.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 36.3, "phase": "waiting_powered", "sampleMs": 556064, "v": [64.42, 0.74, 7.81, 58.38, 27.12, 62.03, 73.03, 44.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 37.9, "phase": "waiting_powered", "sampleMs": 556568, "v": [64.39, 0.74, 7.7, 58.2, 25.9, 61.97, 74.04, 44.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 37.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 37.9, "phase": "waiting_powered", "sampleMs": 557095, "v": [64.27, 0.72, 6.83, 58.16, 26.44, 61.46, 73.86, 44.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 37.9, "phase": "waiting_powered", "sampleMs": 557596, "v": [64.24, 0.71, 8.7, 58.1, 26.68, 60.35, 74.29, 44.38], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 37.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 39.4, "phase": "waiting_powered", "sampleMs": 558127, "v": [64.2, 0.72, 9.15, 58.11, 27.52, 60.11, 74.53, 44.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 39.4, "phase": "waiting_powered", "sampleMs": 558629, "v": [64.28, 0.85, 9.35, 58.25, 27.56, 61.14, 73.41, 44.66], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 39.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 39.4, "phase": "waiting_powered", "sampleMs": 559157, "v": [64.22, 0.85, 9.01, 58.4, 28.65, 61.84, 74.83, 44.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 40.9, "phase": "waiting_powered", "sampleMs": 559661, "v": [64.41, 1.02, 8.43, 58.47, 28.98, 62.8, 74.24, 44.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 40.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 40.9, "phase": "waiting_powered", "sampleMs": 560172, "v": [64.39, 1.0, 7.25, 58.38, 28.89, 62.78, 74.57, 44.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 40.9, "phase": "checking_powered", "batches": 0, "fan": false}
+{"k": "cyc", "t": 40.9, "phase": "fan_on", "batches": 0, "fan": false}
+{"k": "cyc", "t": 40.9, "phase": "sampling", "batches": 0, "fan": true}
+{"k": "tel", "t": 40.9, "phase": "sampling", "sampleMs": 560686, "v": [64.09, 1.4, 2.1, 59.6, 38.52, 67.55, 66.55, 45.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 42.4, "phase": "sampling", "sampleMs": 561197, "v": [64.12, 1.0, 7.48, 59.37, 36.78, 61.22, 67.69, 45.51], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 42.4, "phase": "sampling", "batches": 2, "fan": true}
+{"k": "tel", "t": 42.4, "phase": "sampling", "sampleMs": 561697, "v": [64.21, 1.2, 11.67, 60.39, 32.3, 60.7, 69.44, 45.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 42.4, "phase": "sampling", "sampleMs": 562225, "v": [64.2, 1.11, 9.42, 60.52, 34.01, 62.24, 71.46, 45.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 42.4, "phase": "sampling", "batches": 4, "fan": true}
+{"k": "tel", "t": 43.9, "phase": "sampling", "sampleMs": 562728, "v": [64.96, 1.16, 7.75, 61.43, 34.99, 59.53, 73.18, 46.02], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 43.9, "phase": "sampling", "sampleMs": 563245, "v": [65.12, 1.27, 7.06, 62.2, 35.59, 59.22, 71.97, 46.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 43.9, "phase": "sampling", "batches": 6, "fan": true}
+{"k": "tel", "t": 45.4, "phase": "sampling", "sampleMs": 563746, "v": [65.39, 1.31, 5.86, 62.52, 34.83, 58.54, 71.54, 47.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 45.4, "phase": "sampling", "sampleMs": 564274, "v": [65.63, 1.23, 5.57, 62.72, 34.66, 58.4, 72.27, 47.62], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 45.4, "phase": "sampling", "batches": 8, "fan": true}
+{"k": "tel", "t": 45.4, "phase": "sampling", "sampleMs": 564775, "v": [65.72, 1.19, 4.77, 62.74, 35.35, 59.72, 71.36, 47.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 45.4, "phase": "sampling", "sampleMs": 565304, "v": [65.62, 1.19, 4.26, 62.63, 35.19, 58.88, 71.67, 47.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 45.4, "phase": "fan_off", "batches": 10, "fan": true}
+{"k": "cyc", "t": 45.4, "phase": "inference", "batches": 10, "fan": false}
+{"k": "ml", "t": 46.9, "line": "GLD_ML_RESULT predictedClass=1 gasClass=1(LPG) confidence=99"}
+{"k": "ml", "t": 46.9, "line": "GLD_SENSOR_SCAN seq=3 allValid=1 primed=1 inferenceValid=1 sensorFault=0 gasClass=1(LPG) confidence=99 alarm=1"}
+{"k": "cyc", "t": 46.9, "phase": "transmit", "batches": 10, "fan": false}
+{"k": "tel", "t": 46.9, "phase": "transmit", "sampleMs": 565304, "v": [65.62, 1.19, 4.26, 62.63, 35.19, 58.88, 71.67, 47.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 46.9, "phase": "transmit", "sampleMs": 565304, "v": [65.62, 1.19, 4.26, 62.63, 35.19, 58.88, 71.67, 47.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 48.5, "phase": "transmit", "sampleMs": 565304, "v": [65.62, 1.19, 4.26, 62.63, 35.19, 58.88, 71.67, 47.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 48.5, "phase": "transmit", "sampleMs": 565304, "v": [65.62, 1.19, 4.26, 62.63, 35.19, 58.88, 71.67, 47.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "cyc", "t": 48.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 48.5, "phase": "waiting_powered", "sampleMs": 567993, "v": [65.88, 1.15, 4.68, 62.89, 35.4, 57.19, 72.89, 48.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 50.0, "phase": "waiting_powered", "sampleMs": 568494, "v": [66.11, 1.21, 3.22, 63.24, 34.67, 57.8, 72.88, 48.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 50.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 50.0, "phase": "waiting_powered", "sampleMs": 569002, "v": [66.32, 1.16, 3.17, 63.03, 34.88, 58.17, 72.39, 48.61], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 50.0, "phase": "waiting_powered", "sampleMs": 569505, "v": [66.55, 1.36, 2.94, 62.95, 33.47, 57.69, 71.57, 48.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 50.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 51.5, "phase": "waiting_powered", "sampleMs": 570023, "v": [66.39, 1.37, 3.56, 62.39, 32.72, 58.62, 71.34, 48.4], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 51.5, "phase": "waiting_powered", "sampleMs": 570524, "v": [66.37, 1.3, 3.85, 61.69, 32.62, 59.25, 72.71, 48.02], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 51.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 51.5, "phase": "waiting_powered", "sampleMs": 571035, "v": [66.76, 1.25, 5.16, 61.18, 32.13, 59.15, 72.58, 47.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 53.0, "phase": "waiting_powered", "sampleMs": 571536, "v": [66.58, 1.29, 6.88, 60.7, 31.18, 60.58, 72.09, 47.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 53.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 53.0, "phase": "waiting_powered", "sampleMs": 572046, "v": [66.44, 1.35, 7.11, 60.24, 29.6, 58.57, 72.48, 46.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 53.0, "phase": "waiting_powered", "sampleMs": 572550, "v": [66.53, 1.35, 9.03, 59.97, 29.95, 58.93, 72.08, 46.66], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 53.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 54.5, "phase": "waiting_powered", "sampleMs": 573063, "v": [66.32, 1.33, 9.83, 59.84, 28.36, 59.65, 72.32, 46.35], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 54.5, "phase": "waiting_powered", "sampleMs": 573565, "v": [66.19, 1.2, 9.8, 59.49, 28.4, 60.48, 72.52, 46.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 54.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 54.5, "phase": "waiting_powered", "sampleMs": 574075, "v": [66.04, 1.43, 9.18, 59.61, 28.44, 60.52, 73.96, 45.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 56.0, "phase": "waiting_powered", "sampleMs": 574579, "v": [65.86, 1.27, 8.98, 59.52, 28.88, 59.22, 74.39, 46.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 56.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 56.0, "phase": "waiting_powered", "sampleMs": 575093, "v": [65.73, 1.04, 9.59, 59.62, 29.38, 60.15, 73.54, 45.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 56.0, "phase": "waiting_powered", "sampleMs": 575595, "v": [65.75, 1.04, 11.17, 59.47, 29.06, 60.06, 71.96, 46.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 56.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 57.5, "phase": "waiting_powered", "sampleMs": 576107, "v": [65.05, 1.05, 11.38, 59.68, 29.15, 61.57, 73.34, 46.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 57.5, "phase": "waiting_powered", "sampleMs": 576610, "v": [65.38, 1.07, 9.14, 59.74, 29.79, 59.61, 74.68, 46.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 57.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 57.5, "phase": "waiting_powered", "sampleMs": 577139, "v": [65.41, 1.0, 8.74, 59.94, 31.03, 61.56, 75.99, 46.36], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 59.0, "phase": "waiting_powered", "sampleMs": 577640, "v": [65.31, 1.06, 8.57, 59.79, 30.99, 62.25, 76.54, 46.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 59.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 59.0, "phase": "waiting_powered", "sampleMs": 578168, "v": [65.2, 1.09, 7.69, 59.81, 31.67, 61.59, 75.91, 46.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 59.0, "phase": "waiting_powered", "sampleMs": 578670, "v": [65.47, 1.16, 7.7, 59.89, 31.47, 60.59, 75.31, 46.2], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 59.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 60.5, "phase": "waiting_powered", "sampleMs": 579178, "v": [65.41, 0.9, 6.21, 59.91, 32.88, 59.38, 73.63, 46.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 60.5, "phase": "waiting_powered", "sampleMs": 579682, "v": [65.6, 0.89, 8.63, 60.13, 32.71, 60.27, 74.47, 46.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 60.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 60.5, "phase": "waiting_powered", "sampleMs": 580215, "v": [66.26, 1.21, 9.55, 60.24, 32.8, 60.2, 75.25, 46.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 62.0, "phase": "waiting_powered", "sampleMs": 580716, "v": [66.21, 1.21, 7.28, 60.62, 33.04, 60.21, 76.37, 46.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 62.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 62.0, "phase": "waiting_powered", "sampleMs": 581230, "v": [66.44, 1.29, 5.81, 60.85, 33.6, 60.56, 74.96, 46.89], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 62.0, "phase": "waiting_powered", "sampleMs": 581733, "v": [66.16, 1.32, 5.86, 61.13, 34.57, 60.89, 73.98, 46.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 62.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 63.6, "phase": "waiting_powered", "sampleMs": 582249, "v": [66.24, 1.38, 8.04, 61.23, 34.67, 59.2, 72.35, 47.1], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 63.6, "phase": "waiting_powered", "sampleMs": 582750, "v": [66.41, 1.36, 8.24, 61.44, 34.27, 59.34, 72.33, 47.1], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 63.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 63.6, "phase": "waiting_powered", "sampleMs": 583279, "v": [66.69, 1.31, 9.14, 61.3, 33.92, 60.69, 72.15, 47.2], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 65.1, "phase": "waiting_powered", "sampleMs": 583779, "v": [66.49, 1.41, 9.21, 61.29, 35.16, 60.08, 73.03, 46.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 65.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 65.1, "phase": "waiting_powered", "sampleMs": 584317, "v": [66.34, 1.41, 9.53, 60.91, 34.41, 60.26, 73.86, 46.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 65.1, "phase": "waiting_powered", "sampleMs": 584817, "v": [66.27, 1.41, 7.2, 60.68, 35.25, 60.67, 73.57, 46.52], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 65.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 66.6, "phase": "waiting_powered", "sampleMs": 585329, "v": [65.62, 1.3, 5.61, 60.4, 34.16, 59.04, 73.58, 46.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 66.6, "phase": "waiting_powered", "sampleMs": 585832, "v": [65.59, 1.28, 8.02, 60.28, 34.23, 59.12, 74.31, 46.36], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 66.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 66.6, "phase": "waiting_powered", "sampleMs": 586380, "v": [65.5, 1.22, 7.98, 59.76, 33.56, 59.03, 74.77, 45.9], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 68.1, "phase": "waiting_powered", "sampleMs": 586884, "v": [66.0, 1.18, 8.85, 58.9, 32.35, 59.26, 74.18, 45.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 68.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 68.1, "phase": "waiting_powered", "sampleMs": 587410, "v": [65.83, 0.91, 6.62, 58.57, 31.24, 60.57, 75.44, 45.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 68.1, "phase": "waiting_powered", "sampleMs": 587913, "v": [65.69, 0.88, 5.2, 58.41, 31.1, 60.23, 74.05, 45.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 68.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 69.6, "phase": "waiting_powered", "sampleMs": 588427, "v": [65.5, 0.93, 3.6, 58.23, 32.15, 58.86, 74.94, 45.21], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 69.6, "phase": "waiting_powered", "sampleMs": 588927, "v": [65.38, 0.89, 3.97, 57.89, 30.87, 60.59, 75.7, 45.35], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 69.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 69.6, "phase": "waiting_powered", "sampleMs": 589463, "v": [65.6, 0.91, 5.21, 57.85, 29.97, 60.61, 74.7, 45.21], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 71.2, "phase": "waiting_powered", "sampleMs": 589965, "v": [65.43, 0.78, 7.52, 57.87, 29.88, 59.67, 73.91, 45.36], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 71.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 71.2, "phase": "waiting_powered", "sampleMs": 590488, "v": [65.36, 0.77, 7.14, 58.18, 31.18, 59.49, 73.9, 45.34], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 72.7, "phase": "waiting_powered", "sampleMs": 590992, "v": [65.39, 0.82, 6.32, 58.19, 31.04, 59.24, 73.02, 45.43], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 72.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 72.7, "phase": "waiting_powered", "sampleMs": 591503, "v": [65.42, 0.79, 8.7, 58.4, 32.06, 57.3, 73.47, 45.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 72.7, "phase": "waiting_powered", "sampleMs": 592003, "v": [64.83, 0.82, 7.94, 59.03, 32.76, 57.91, 73.85, 45.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 72.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 74.2, "phase": "waiting_powered", "sampleMs": 592519, "v": [64.94, 1.01, 10.69, 59.11, 33.78, 57.2, 73.02, 45.89], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 74.2, "phase": "waiting_powered", "sampleMs": 593019, "v": [65.23, 1.0, 12.15, 58.99, 33.88, 56.28, 74.48, 45.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 74.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 74.2, "phase": "waiting_powered", "sampleMs": 593534, "v": [65.29, 1.0, 12.23, 59.09, 33.8, 56.92, 73.54, 45.86], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 75.7, "phase": "waiting_powered", "sampleMs": 594035, "v": [65.34, 0.97, 13.97, 59.37, 35.01, 54.94, 72.48, 45.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 75.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 75.7, "phase": "waiting_powered", "sampleMs": 594559, "v": [65.32, 0.77, 12.42, 59.22, 35.57, 54.7, 73.25, 46.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 75.7, "phase": "waiting_powered", "sampleMs": 595063, "v": [65.43, 0.89, 10.28, 59.2, 34.42, 54.75, 72.81, 46.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 75.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 77.2, "phase": "waiting_powered", "sampleMs": 595582, "v": [65.44, 0.98, 11.29, 58.93, 32.94, 56.32, 72.43, 45.9], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 77.2, "phase": "waiting_powered", "sampleMs": 596084, "v": [65.41, 0.95, 10.62, 58.77, 33.23, 55.97, 72.36, 45.75], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 77.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 77.2, "phase": "waiting_powered", "sampleMs": 596633, "v": [65.31, 0.95, 8.19, 58.53, 32.93, 55.59, 73.01, 45.34], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 78.7, "phase": "waiting_powered", "sampleMs": 597133, "v": [64.74, 0.92, 9.76, 58.23, 33.21, 55.73, 74.07, 45.18], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 78.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 78.7, "phase": "waiting_powered", "sampleMs": 597652, "v": [64.63, 1.16, 7.24, 58.17, 31.92, 55.31, 74.36, 45.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 78.7, "phase": "waiting_powered", "sampleMs": 598153, "v": [64.35, 1.15, 6.57, 58.27, 32.39, 55.53, 74.82, 45.18], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 78.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 80.2, "phase": "waiting_powered", "sampleMs": 598680, "v": [64.26, 1.15, 6.5, 58.39, 32.53, 54.91, 75.13, 45.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 80.2, "phase": "waiting_powered", "sampleMs": 599181, "v": [64.13, 1.34, 6.63, 58.28, 31.23, 55.18, 75.67, 44.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 80.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 80.2, "phase": "waiting_powered", "sampleMs": 599693, "v": [64.0, 1.54, 6.78, 58.43, 30.88, 55.36, 75.85, 44.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 81.7, "phase": "waiting_powered", "sampleMs": 600193, "v": [63.93, 1.53, 6.55, 58.19, 30.64, 56.7, 76.84, 44.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 81.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 81.7, "phase": "waiting_powered", "sampleMs": 600729, "v": [63.84, 1.44, 6.78, 58.0, 31.7, 57.42, 76.2, 44.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 81.7, "phase": "waiting_powered", "sampleMs": 601230, "v": [63.75, 1.43, 5.72, 57.78, 31.46, 58.57, 77.18, 44.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 81.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 83.2, "phase": "waiting_powered", "sampleMs": 601761, "v": [63.67, 1.44, 6.38, 57.77, 31.84, 60.48, 76.03, 45.04], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 83.2, "phase": "waiting_powered", "sampleMs": 602262, "v": [64.17, 1.37, 5.02, 57.84, 30.9, 60.88, 75.47, 44.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 83.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 83.2, "phase": "waiting_powered", "sampleMs": 602793, "v": [64.2, 1.17, 6.91, 57.9, 30.67, 62.37, 75.98, 44.99], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 84.7, "phase": "waiting_powered", "sampleMs": 603295, "v": [64.18, 1.23, 5.47, 57.85, 30.35, 64.06, 75.4, 45.04], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 84.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 84.7, "phase": "waiting_powered", "sampleMs": 603808, "v": [64.23, 1.21, 5.83, 57.59, 29.86, 64.65, 75.84, 45.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 84.7, "phase": "waiting_powered", "sampleMs": 604311, "v": [64.26, 1.02, 3.51, 57.41, 29.52, 64.84, 75.8, 45.05], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 84.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 86.2, "phase": "waiting_powered", "sampleMs": 604812, "v": [64.36, 0.96, 3.28, 57.4, 29.8, 66.61, 75.82, 45.05], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 86.2, "phase": "waiting_powered", "sampleMs": 605314, "v": [64.38, 0.8, 4.52, 57.49, 29.97, 65.21, 75.29, 44.86], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 86.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 86.2, "phase": "waiting_powered", "sampleMs": 605824, "v": [64.39, 0.8, 2.83, 57.58, 29.73, 64.49, 76.41, 44.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 87.7, "phase": "waiting_powered", "sampleMs": 606324, "v": [64.39, 0.8, 5.11, 57.68, 29.4, 62.77, 75.83, 44.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 87.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 87.8, "phase": "waiting_powered", "sampleMs": 606853, "v": [64.39, 0.79, 6.79, 57.65, 28.96, 61.15, 76.7, 44.83], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 87.8, "phase": "waiting_powered", "sampleMs": 607356, "v": [64.4, 0.88, 8.3, 57.64, 29.17, 59.36, 75.32, 44.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 87.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 89.3, "phase": "waiting_powered", "sampleMs": 607885, "v": [64.26, 0.9, 6.95, 57.4, 29.07, 58.68, 74.38, 44.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 89.3, "phase": "waiting_powered", "sampleMs": 608385, "v": [64.18, 0.81, 8.25, 57.51, 28.45, 58.3, 73.42, 44.69], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 89.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 89.3, "phase": "waiting_powered", "sampleMs": 608911, "v": [64.09, 0.83, 9.74, 57.44, 28.59, 57.66, 72.0, 44.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 90.8, "phase": "waiting_powered", "sampleMs": 609413, "v": [64.05, 0.77, 10.25, 57.61, 28.8, 59.15, 71.27, 44.63], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 90.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 90.8, "phase": "waiting_powered", "sampleMs": 609947, "v": [63.98, 0.87, 12.53, 57.67, 29.81, 57.21, 71.55, 44.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 90.8, "phase": "waiting_powered", "sampleMs": 610449, "v": [63.96, 1.04, 11.29, 57.68, 31.4, 58.38, 72.28, 44.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 90.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 92.3, "phase": "waiting_powered", "sampleMs": 610977, "v": [64.01, 1.03, 11.31, 57.78, 32.07, 57.44, 71.65, 44.85], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 92.3, "phase": "waiting_powered", "sampleMs": 611477, "v": [64.03, 1.03, 9.12, 58.01, 32.6, 59.22, 71.8, 44.9], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 92.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 92.3, "phase": "waiting_powered", "sampleMs": 612010, "v": [64.19, 1.03, 7.23, 58.2, 33.18, 60.39, 70.96, 45.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 93.8, "phase": "waiting_powered", "sampleMs": 612514, "v": [64.24, 0.99, 6.75, 58.41, 33.73, 61.28, 71.6, 45.49], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 93.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 93.8, "phase": "waiting_powered", "sampleMs": 613029, "v": [64.41, 0.92, 7.06, 58.69, 34.57, 59.96, 72.41, 45.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 93.8, "phase": "waiting_powered", "sampleMs": 613533, "v": [64.49, 0.96, 5.77, 58.74, 34.09, 60.43, 72.99, 45.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 93.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 95.3, "phase": "waiting_powered", "sampleMs": 614040, "v": [64.67, 0.95, 5.99, 59.12, 33.03, 60.72, 73.09, 46.24], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 95.3, "phase": "waiting_powered", "sampleMs": 614540, "v": [64.91, 1.04, 6.26, 59.57, 34.08, 60.21, 73.79, 46.61], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 95.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 95.3, "phase": "waiting_powered", "sampleMs": 615066, "v": [65.18, 0.97, 5.61, 60.26, 34.0, 61.73, 72.84, 47.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 96.9, "phase": "waiting_powered", "sampleMs": 615569, "v": [65.42, 1.02, 5.38, 61.04, 33.06, 60.58, 71.7, 47.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 96.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 96.9, "phase": "waiting_powered", "sampleMs": 616099, "v": [65.93, 1.02, 5.36, 61.58, 33.44, 62.09, 71.54, 47.99], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 96.9, "phase": "waiting_powered", "sampleMs": 616601, "v": [66.17, 1.04, 5.29, 61.93, 33.54, 62.13, 71.96, 48.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 96.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 98.4, "phase": "waiting_powered", "sampleMs": 617129, "v": [66.17, 1.09, 6.32, 61.96, 33.88, 62.7, 72.89, 48.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 98.4, "phase": "waiting_powered", "sampleMs": 617633, "v": [67.16, 1.21, 7.46, 62.51, 33.39, 63.85, 73.69, 48.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 98.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 98.4, "phase": "waiting_powered", "sampleMs": 618161, "v": [68.32, 1.48, 8.78, 63.35, 33.08, 65.63, 74.13, 48.7], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 99.9, "phase": "waiting_powered", "sampleMs": 618661, "v": [69.3, 1.49, 10.21, 64.2, 33.8, 64.53, 74.55, 49.4], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 99.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 99.9, "phase": "waiting_powered", "sampleMs": 619188, "v": [69.61, 1.5, 9.04, 64.77, 34.72, 66.28, 74.43, 49.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 99.9, "phase": "waiting_powered", "sampleMs": 619688, "v": [69.8, 1.45, 8.2, 65.02, 34.62, 65.78, 74.83, 50.26], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 99.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 101.4, "phase": "waiting_powered", "sampleMs": 620200, "v": [69.94, 1.48, 8.67, 65.09, 34.91, 66.07, 75.42, 50.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 101.4, "phase": "waiting_powered", "sampleMs": 620700, "v": [70.09, 1.6, 9.49, 65.23, 35.31, 67.16, 76.95, 50.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 101.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 101.4, "phase": "waiting_powered", "sampleMs": 621234, "v": [70.02, 1.66, 10.3, 65.44, 34.05, 65.47, 77.99, 50.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 102.9, "phase": "waiting_powered", "sampleMs": 621734, "v": [70.2, 1.63, 10.28, 65.74, 33.04, 65.35, 76.67, 51.04], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 102.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 102.9, "phase": "waiting_powered", "sampleMs": 622257, "v": [70.43, 1.58, 10.29, 66.12, 32.27, 63.82, 75.41, 51.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 104.4, "phase": "waiting_powered", "sampleMs": 622757, "v": [70.53, 1.5, 9.77, 66.26, 31.94, 61.72, 75.82, 51.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 104.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 104.4, "phase": "waiting_powered", "sampleMs": 623282, "v": [69.63, 1.28, 8.96, 65.92, 32.12, 60.28, 75.28, 51.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 104.4, "phase": "waiting_powered", "sampleMs": 623784, "v": [68.95, 1.26, 8.36, 65.61, 33.19, 59.5, 75.89, 51.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 104.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 106.0, "phase": "waiting_powered", "sampleMs": 624309, "v": [68.87, 1.26, 9.74, 65.54, 33.74, 57.51, 76.22, 51.05], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 106.0, "phase": "waiting_powered", "sampleMs": 624810, "v": [68.89, 1.34, 11.46, 65.6, 33.87, 58.48, 76.46, 50.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 106.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 106.0, "phase": "waiting_powered", "sampleMs": 625320, "v": [68.91, 1.33, 9.87, 65.53, 32.49, 57.41, 76.81, 50.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 107.5, "phase": "waiting_powered", "sampleMs": 625823, "v": [68.9, 1.22, 10.02, 65.17, 32.61, 56.88, 76.51, 50.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 107.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 107.5, "phase": "waiting_powered", "sampleMs": 626338, "v": [68.89, 1.03, 9.24, 64.68, 33.31, 58.24, 76.01, 50.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 107.5, "phase": "waiting_powered", "sampleMs": 626841, "v": [68.82, 1.03, 9.27, 64.41, 33.08, 56.86, 76.55, 49.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 107.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 109.0, "phase": "waiting_powered", "sampleMs": 627382, "v": [68.7, 1.03, 9.42, 63.96, 33.57, 58.51, 77.52, 48.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 109.0, "phase": "waiting_powered", "sampleMs": 627885, "v": [67.84, 1.03, 8.1, 63.05, 34.62, 60.54, 75.86, 48.63], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 109.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 109.0, "phase": "waiting_powered", "sampleMs": 628414, "v": [67.67, 1.17, 9.03, 62.52, 35.59, 61.2, 76.36, 48.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 110.5, "phase": "waiting_powered", "sampleMs": 628917, "v": [67.32, 1.25, 8.29, 62.02, 34.86, 62.35, 75.69, 47.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 110.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 110.5, "phase": "waiting_powered", "sampleMs": 629432, "v": [67.13, 1.24, 8.49, 61.23, 33.73, 62.67, 76.06, 47.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 110.5, "phase": "waiting_powered", "sampleMs": 629933, "v": [66.93, 1.18, 9.17, 59.95, 33.16, 62.82, 75.51, 46.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 110.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 112.0, "phase": "waiting_powered", "sampleMs": 630446, "v": [66.65, 1.34, 11.13, 59.22, 33.41, 61.99, 74.57, 46.11], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 112.0, "phase": "waiting_powered", "sampleMs": 630949, "v": [65.48, 1.28, 11.07, 58.53, 32.86, 61.49, 73.68, 45.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 112.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 112.0, "phase": "waiting_powered", "sampleMs": 631478, "v": [65.14, 1.44, 11.18, 58.06, 31.48, 61.65, 73.28, 45.04], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 113.5, "phase": "waiting_powered", "sampleMs": 631979, "v": [64.89, 1.43, 12.23, 57.44, 31.79, 61.04, 72.42, 44.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 113.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 113.5, "phase": "waiting_powered", "sampleMs": 632506, "v": [64.73, 1.41, 12.69, 57.16, 30.45, 59.42, 72.41, 44.83], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 113.5, "phase": "waiting_powered", "sampleMs": 633009, "v": [64.48, 1.41, 12.37, 57.11, 30.31, 57.58, 72.56, 44.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 113.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 115.0, "phase": "waiting_powered", "sampleMs": 633523, "v": [64.35, 1.26, 11.52, 56.86, 29.15, 58.35, 71.68, 44.48], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 115.0, "phase": "waiting_powered", "sampleMs": 634025, "v": [64.37, 1.22, 11.47, 56.57, 29.53, 58.69, 70.85, 44.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 115.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 115.0, "phase": "waiting_powered", "sampleMs": 634549, "v": [64.28, 1.26, 11.42, 56.48, 29.72, 58.83, 70.95, 44.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 116.6, "phase": "waiting_powered", "sampleMs": 635050, "v": [64.1, 1.32, 11.26, 56.96, 30.59, 57.04, 71.55, 43.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 116.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 116.6, "phase": "waiting_powered", "sampleMs": 635577, "v": [64.04, 1.17, 8.85, 57.1, 29.85, 58.85, 71.75, 44.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 116.6, "phase": "waiting_powered", "sampleMs": 636080, "v": [64.86, 1.2, 8.45, 57.34, 30.66, 58.87, 72.74, 43.99], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 116.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 118.1, "phase": "waiting_powered", "sampleMs": 636606, "v": [64.9, 1.2, 8.38, 57.41, 31.79, 58.8, 72.39, 44.23], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 118.1, "phase": "waiting_powered", "sampleMs": 637109, "v": [64.85, 1.21, 7.99, 57.42, 31.15, 60.43, 72.83, 44.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 118.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 118.1, "phase": "waiting_powered", "sampleMs": 637633, "v": [64.86, 1.21, 8.38, 57.72, 31.94, 60.27, 73.28, 44.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 119.6, "phase": "waiting_powered", "sampleMs": 638136, "v": [64.91, 1.26, 8.04, 57.65, 31.58, 61.75, 73.77, 44.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 119.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 119.6, "phase": "waiting_powered", "sampleMs": 638665, "v": [64.9, 1.25, 8.03, 57.65, 31.58, 60.98, 73.35, 44.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 119.6, "phase": "waiting_powered", "sampleMs": 639167, "v": [64.92, 1.25, 9.37, 57.81, 31.35, 59.2, 73.51, 44.48], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 119.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 121.1, "phase": "waiting_powered", "sampleMs": 639694, "v": [64.85, 1.19, 9.05, 57.79, 30.87, 58.67, 72.66, 44.88], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 121.1, "phase": "waiting_powered", "sampleMs": 640194, "v": [64.82, 1.15, 6.91, 57.74, 30.49, 58.85, 72.04, 45.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 121.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 121.1, "phase": "waiting_powered", "sampleMs": 640722, "v": [64.95, 1.15, 8.36, 57.42, 31.97, 58.94, 73.04, 45.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 122.6, "phase": "waiting_powered", "sampleMs": 641225, "v": [64.89, 1.17, 8.04, 57.29, 31.71, 58.74, 72.72, 45.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 122.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 122.6, "phase": "waiting_powered", "sampleMs": 641735, "v": [64.81, 1.16, 10.35, 57.23, 31.93, 57.02, 73.5, 44.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 122.6, "phase": "waiting_powered", "sampleMs": 642235, "v": [64.67, 1.16, 11.92, 57.36, 32.37, 57.11, 74.54, 44.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 122.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 124.1, "phase": "waiting_powered", "sampleMs": 642759, "v": [63.92, 1.27, 9.42, 57.16, 33.06, 57.33, 73.32, 44.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 124.1, "phase": "waiting_powered", "sampleMs": 643260, "v": [63.85, 1.17, 9.68, 57.02, 33.39, 56.15, 73.74, 44.61], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 124.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 124.1, "phase": "waiting_powered", "sampleMs": 643789, "v": [63.87, 1.19, 9.91, 57.12, 34.33, 55.87, 75.09, 44.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 125.6, "phase": "waiting_powered", "sampleMs": 644290, "v": [63.83, 1.24, 10.67, 56.98, 34.34, 56.09, 76.27, 44.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 125.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 125.6, "phase": "waiting_powered", "sampleMs": 644822, "v": [63.82, 1.27, 8.61, 57.02, 35.84, 58.08, 76.87, 43.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 125.6, "phase": "waiting_powered", "sampleMs": 645325, "v": [63.85, 1.28, 8.77, 56.99, 36.36, 58.2, 76.9, 43.89], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 125.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 127.2, "phase": "waiting_powered", "sampleMs": 645833, "v": [63.04, 1.28, 8.03, 57.39, 35.89, 56.51, 77.23, 44.18], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 127.2, "phase": "waiting_powered", "sampleMs": 646334, "v": [63.1, 1.15, 8.6, 57.25, 35.68, 56.87, 76.42, 44.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 127.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 127.2, "phase": "waiting_powered", "sampleMs": 646837, "v": [63.06, 1.14, 8.3, 57.37, 34.35, 58.82, 75.77, 44.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 128.7, "phase": "waiting_powered", "sampleMs": 647341, "v": [63.11, 1.09, 6.01, 57.01, 33.94, 57.78, 75.15, 43.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 128.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 128.7, "phase": "waiting_powered", "sampleMs": 647867, "v": [63.81, 0.94, 5.97, 56.99, 33.51, 57.57, 74.8, 43.85], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 128.7, "phase": "waiting_powered", "sampleMs": 648367, "v": [63.79, 1.24, 6.99, 57.13, 33.58, 59.03, 73.61, 43.76], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 128.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 130.2, "phase": "waiting_powered", "sampleMs": 648883, "v": [63.67, 1.22, 5.74, 57.01, 32.2, 58.42, 73.12, 43.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 130.2, "phase": "waiting_powered", "sampleMs": 649383, "v": [64.31, 1.17, 4.86, 57.13, 30.94, 58.54, 72.23, 43.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 130.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 130.2, "phase": "waiting_powered", "sampleMs": 649912, "v": [64.31, 1.15, 4.87, 57.2, 29.85, 56.69, 72.22, 43.9], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 131.7, "phase": "waiting_powered", "sampleMs": 650414, "v": [64.79, 1.2, 4.75, 57.24, 29.77, 56.74, 72.67, 43.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 131.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 131.7, "phase": "waiting_powered", "sampleMs": 650942, "v": [65.44, 1.15, 4.09, 57.03, 29.05, 56.9, 72.17, 43.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 131.7, "phase": "waiting_powered", "sampleMs": 651442, "v": [64.6, 1.23, 5.56, 57.15, 29.43, 57.69, 73.09, 43.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 131.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 133.2, "phase": "waiting_powered", "sampleMs": 651972, "v": [64.67, 1.22, 3.68, 57.65, 30.62, 56.09, 72.83, 43.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 133.2, "phase": "waiting_powered", "sampleMs": 652473, "v": [64.75, 1.08, 4.18, 58.33, 32.23, 57.5, 72.31, 44.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 133.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 133.2, "phase": "waiting_powered", "sampleMs": 652991, "v": [64.88, 1.14, 6.35, 58.79, 32.15, 58.7, 73.81, 44.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 134.7, "phase": "waiting_powered", "sampleMs": 653494, "v": [65.09, 0.89, 4.83, 59.61, 32.01, 56.74, 73.98, 45.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 134.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 134.7, "phase": "waiting_powered", "sampleMs": 654014, "v": [66.16, 0.93, 4.48, 60.31, 32.83, 58.39, 74.29, 46.12], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 134.7, "phase": "waiting_powered", "sampleMs": 654515, "v": [65.76, 0.98, 3.24, 61.04, 33.62, 58.84, 74.74, 46.67], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 134.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 136.3, "phase": "waiting_powered", "sampleMs": 655058, "v": [66.55, 0.98, 4.9, 61.95, 33.42, 58.81, 74.85, 47.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 136.3, "phase": "waiting_powered", "sampleMs": 655560, "v": [66.34, 0.93, 7.28, 62.78, 32.09, 58.2, 74.9, 48.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 136.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 136.3, "phase": "waiting_powered", "sampleMs": 656094, "v": [66.62, 0.97, 7.6, 63.59, 33.08, 58.22, 74.06, 48.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 137.8, "phase": "waiting_powered", "sampleMs": 656595, "v": [67.73, 0.97, 7.96, 64.31, 32.22, 58.53, 73.18, 49.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 137.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 137.8, "phase": "waiting_powered", "sampleMs": 657108, "v": [67.89, 0.99, 9.91, 64.54, 31.49, 58.47, 74.67, 49.77], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 139.3, "phase": "waiting_powered", "sampleMs": 657611, "v": [68.17, 1.17, 11.37, 65.21, 30.34, 57.14, 75.93, 50.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 139.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 139.3, "phase": "waiting_powered", "sampleMs": 658128, "v": [68.3, 1.18, 11.83, 65.74, 30.06, 56.49, 74.39, 50.15], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 139.3, "phase": "waiting_powered", "sampleMs": 658632, "v": [68.45, 1.16, 11.97, 65.7, 30.03, 57.69, 74.48, 50.34], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 139.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 140.8, "phase": "waiting_powered", "sampleMs": 659165, "v": [67.7, 1.11, 14.44, 66.08, 30.88, 57.85, 73.52, 50.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 140.8, "phase": "waiting_powered", "sampleMs": 659668, "v": [67.94, 1.11, 14.99, 65.94, 30.94, 57.38, 73.61, 50.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 140.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 140.8, "phase": "waiting_powered", "sampleMs": 660195, "v": [67.72, 1.06, 13.36, 65.8, 32.1, 58.92, 72.47, 50.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 142.3, "phase": "waiting_powered", "sampleMs": 660699, "v": [67.8, 1.06, 11.32, 65.79, 33.24, 60.67, 71.88, 50.55], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 142.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 142.3, "phase": "waiting_powered", "sampleMs": 661226, "v": [67.8, 0.94, 13.11, 65.58, 32.6, 61.89, 71.57, 50.48], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 142.3, "phase": "waiting_powered", "sampleMs": 661726, "v": [67.85, 0.93, 11.19, 65.31, 32.91, 62.1, 71.98, 50.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 142.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 143.8, "phase": "waiting_powered", "sampleMs": 662238, "v": [67.95, 0.75, 9.21, 65.18, 33.31, 63.34, 72.35, 50.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 143.8, "phase": "waiting_powered", "sampleMs": 662741, "v": [67.9, 0.73, 9.38, 64.53, 33.32, 64.74, 72.26, 50.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 143.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 143.8, "phase": "waiting_powered", "sampleMs": 663270, "v": [67.87, 0.74, 8.94, 63.98, 32.76, 64.35, 73.53, 50.26], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 145.3, "phase": "waiting_powered", "sampleMs": 663771, "v": [67.78, 0.76, 9.61, 63.77, 32.65, 64.64, 73.91, 50.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 145.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 145.3, "phase": "waiting_powered", "sampleMs": 664298, "v": [67.73, 0.72, 7.08, 63.29, 32.19, 62.91, 74.09, 49.77], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 145.3, "phase": "waiting_powered", "sampleMs": 664798, "v": [67.5, 0.67, 6.56, 63.35, 33.24, 63.07, 74.1, 49.77], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 145.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 146.9, "phase": "waiting_powered", "sampleMs": 665334, "v": [67.04, 0.61, 7.68, 63.24, 33.26, 61.78, 74.75, 49.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 146.9, "phase": "waiting_powered", "sampleMs": 665834, "v": [66.95, 0.61, 7.3, 63.05, 33.41, 60.94, 73.89, 49.26], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 146.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 146.9, "phase": "waiting_powered", "sampleMs": 666365, "v": [66.75, 0.74, 5.15, 62.94, 33.72, 59.53, 74.03, 49.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 148.4, "phase": "waiting_powered", "sampleMs": 666865, "v": [66.69, 0.69, 6.57, 62.98, 33.38, 58.28, 73.09, 49.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 148.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 148.4, "phase": "waiting_powered", "sampleMs": 667392, "v": [66.61, 0.85, 8.3, 62.62, 34.0, 57.62, 71.46, 49.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 148.4, "phase": "waiting_powered", "sampleMs": 667892, "v": [66.57, 0.84, 7.68, 62.52, 33.93, 57.34, 71.0, 49.13], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 148.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 149.9, "phase": "waiting_powered", "sampleMs": 668432, "v": [66.55, 0.82, 7.57, 62.5, 33.94, 57.15, 70.95, 49.48], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 149.9, "phase": "waiting_powered", "sampleMs": 668935, "v": [66.49, 0.82, 8.9, 62.33, 34.41, 57.78, 71.51, 49.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 149.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 149.9, "phase": "waiting_powered", "sampleMs": 669447, "v": [66.5, 0.83, 9.36, 62.09, 33.57, 57.77, 72.27, 49.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 151.4, "phase": "waiting_powered", "sampleMs": 669950, "v": [66.42, 0.87, 10.79, 61.61, 32.01, 59.37, 72.67, 48.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 151.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 151.4, "phase": "waiting_powered", "sampleMs": 670477, "v": [66.5, 1.04, 9.71, 60.91, 30.74, 60.81, 73.85, 48.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 151.4, "phase": "waiting_powered", "sampleMs": 670981, "v": [66.36, 1.05, 11.73, 60.23, 30.61, 61.9, 74.61, 48.07], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 151.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 152.9, "phase": "waiting_powered", "sampleMs": 671497, "v": [66.18, 1.05, 14.28, 59.9, 31.24, 62.89, 74.73, 47.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 152.9, "phase": "waiting_powered", "sampleMs": 672001, "v": [66.08, 1.1, 12.57, 59.61, 31.67, 63.35, 74.74, 47.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 152.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 152.9, "phase": "waiting_powered", "sampleMs": 672532, "v": [65.98, 1.08, 13.0, 59.52, 30.71, 63.87, 75.04, 46.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 154.4, "phase": "waiting_powered", "sampleMs": 673036, "v": [65.92, 1.18, 13.46, 59.37, 30.58, 63.17, 73.87, 46.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 154.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 154.4, "phase": "waiting_powered", "sampleMs": 673548, "v": [65.83, 1.13, 12.64, 59.2, 31.09, 63.0, 72.74, 45.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 154.4, "phase": "waiting_powered", "sampleMs": 674051, "v": [65.77, 1.13, 10.73, 59.23, 29.72, 60.91, 72.96, 45.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 154.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 155.9, "phase": "waiting_powered", "sampleMs": 674564, "v": [65.67, 1.11, 10.64, 59.15, 30.41, 62.51, 71.8, 45.37], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 155.9, "phase": "waiting_powered", "sampleMs": 675068, "v": [65.63, 1.07, 11.35, 59.02, 30.25, 60.92, 71.82, 45.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 155.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 155.9, "phase": "waiting_powered", "sampleMs": 675583, "v": [65.54, 1.01, 12.95, 59.15, 31.19, 59.29, 71.7, 45.26], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 157.4, "phase": "waiting_powered", "sampleMs": 676085, "v": [65.55, 0.95, 12.56, 59.64, 31.43, 58.82, 71.61, 45.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 157.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 157.4, "phase": "waiting_powered", "sampleMs": 676598, "v": [65.84, 0.95, 10.03, 60.0, 31.27, 57.72, 71.38, 45.27], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 157.4, "phase": "waiting_powered", "sampleMs": 677100, "v": [65.84, 0.94, 10.41, 60.25, 31.32, 57.12, 72.41, 45.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 157.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 159.0, "phase": "waiting_powered", "sampleMs": 677627, "v": [65.9, 0.95, 10.45, 60.31, 31.38, 56.15, 73.0, 45.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 159.0, "phase": "waiting_powered", "sampleMs": 678130, "v": [65.88, 0.89, 10.82, 60.2, 31.17, 56.98, 73.66, 45.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 159.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 159.0, "phase": "waiting_powered", "sampleMs": 678665, "v": [65.95, 0.84, 11.55, 60.41, 30.78, 57.6, 73.68, 45.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 160.5, "phase": "waiting_powered", "sampleMs": 679166, "v": [66.1, 0.88, 11.5, 60.75, 31.62, 58.33, 73.85, 46.18], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 160.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 160.5, "phase": "waiting_powered", "sampleMs": 679694, "v": [66.32, 0.93, 12.25, 61.22, 31.86, 58.74, 74.21, 47.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 160.5, "phase": "waiting_powered", "sampleMs": 680198, "v": [66.49, 0.97, 12.02, 61.78, 33.33, 60.09, 72.67, 47.41], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 160.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 162.0, "phase": "waiting_powered", "sampleMs": 680727, "v": [67.29, 0.97, 12.9, 62.03, 33.4, 61.5, 71.53, 47.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 162.0, "phase": "waiting_powered", "sampleMs": 681228, "v": [68.16, 1.03, 12.52, 62.01, 32.61, 60.54, 72.33, 47.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 162.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 162.0, "phase": "waiting_powered", "sampleMs": 681760, "v": [68.57, 1.03, 13.22, 61.99, 32.85, 60.47, 72.8, 47.99], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 163.5, "phase": "waiting_powered", "sampleMs": 682264, "v": [68.67, 1.04, 12.59, 62.35, 32.72, 61.31, 71.92, 48.13], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 163.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 163.5, "phase": "waiting_powered", "sampleMs": 682776, "v": [68.74, 1.09, 10.54, 62.59, 33.74, 61.49, 70.89, 48.37], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 163.5, "phase": "waiting_powered", "sampleMs": 683276, "v": [68.83, 1.14, 8.92, 63.07, 33.97, 59.57, 70.9, 48.6], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 163.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 165.1, "phase": "waiting_powered", "sampleMs": 683804, "v": [68.95, 1.23, 7.3, 63.61, 34.25, 59.21, 70.62, 48.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 165.1, "phase": "waiting_powered", "sampleMs": 684307, "v": [69.44, 1.09, 7.61, 63.67, 33.64, 60.36, 69.88, 48.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 165.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 165.1, "phase": "waiting_powered", "sampleMs": 684819, "v": [69.39, 1.1, 6.48, 63.62, 33.09, 58.6, 71.23, 47.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 166.6, "phase": "waiting_powered", "sampleMs": 685321, "v": [69.47, 1.06, 4.66, 63.77, 31.74, 57.46, 71.51, 47.59], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 166.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 166.6, "phase": "waiting_powered", "sampleMs": 685835, "v": [69.26, 1.07, 2.02, 64.16, 31.57, 57.48, 71.35, 47.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 166.6, "phase": "waiting_powered", "sampleMs": 686335, "v": [68.54, 1.08, 1.91, 64.23, 32.42, 58.32, 69.97, 47.52], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 166.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 168.1, "phase": "waiting_powered", "sampleMs": 686881, "v": [68.19, 1.11, 1.4, 64.09, 32.35, 58.72, 70.51, 47.07], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 168.1, "phase": "waiting_powered", "sampleMs": 687385, "v": [68.09, 1.17, 1.59, 63.55, 32.2, 58.64, 70.71, 46.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 168.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 168.1, "phase": "waiting_powered", "sampleMs": 687914, "v": [67.18, 1.16, 1.31, 63.14, 31.51, 59.54, 70.59, 46.16], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 169.6, "phase": "waiting_powered", "sampleMs": 688417, "v": [67.11, 1.2, 1.1, 62.8, 31.62, 60.83, 70.52, 45.88], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 169.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 169.6, "phase": "waiting_powered", "sampleMs": 688944, "v": [67.0, 1.21, 0.82, 62.16, 32.38, 60.68, 71.49, 45.88], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 171.1, "phase": "waiting_powered", "sampleMs": 689447, "v": [66.46, 1.41, 0.64, 61.92, 32.35, 60.67, 71.99, 45.87], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 171.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 171.1, "phase": "waiting_powered", "sampleMs": 689974, "v": [66.22, 1.41, 0.67, 61.78, 32.7, 60.38, 70.79, 45.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 171.1, "phase": "waiting_powered", "sampleMs": 690474, "v": [66.12, 1.37, 0.31, 61.47, 32.68, 60.42, 71.35, 45.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 171.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 171.1, "phase": "waiting_powered", "sampleMs": 690987, "v": [65.75, 1.39, 2.45, 61.27, 32.23, 59.73, 72.89, 45.66], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 172.7, "phase": "waiting_powered", "sampleMs": 691491, "v": [65.65, 1.31, 1.39, 61.38, 31.37, 60.03, 72.16, 45.52], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 172.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 172.7, "phase": "waiting_powered", "sampleMs": 692000, "v": [65.71, 1.32, 1.19, 61.93, 30.18, 61.66, 71.36, 45.79], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 174.2, "phase": "waiting_powered", "sampleMs": 692504, "v": [65.88, 1.23, 1.77, 62.43, 30.42, 61.53, 71.54, 46.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 174.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 174.2, "phase": "waiting_powered", "sampleMs": 693030, "v": [66.82, 1.23, 2.1, 63.02, 31.0, 62.13, 72.51, 46.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 174.2, "phase": "waiting_powered", "sampleMs": 693533, "v": [66.93, 1.01, 1.7, 63.39, 31.35, 60.84, 71.79, 47.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 174.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 175.7, "phase": "waiting_powered", "sampleMs": 694054, "v": [67.01, 0.96, 1.64, 63.59, 29.97, 60.96, 70.59, 47.24], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 175.7, "phase": "waiting_powered", "sampleMs": 694558, "v": [67.12, 0.89, 1.55, 63.21, 30.38, 60.91, 70.57, 47.36], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 175.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 175.7, "phase": "waiting_powered", "sampleMs": 695087, "v": [67.34, 0.98, 1.52, 63.39, 31.04, 62.5, 71.67, 47.62], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 177.2, "phase": "waiting_powered", "sampleMs": 695588, "v": [67.47, 0.92, 1.63, 63.63, 32.51, 62.95, 72.07, 48.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 177.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 177.2, "phase": "waiting_powered", "sampleMs": 696102, "v": [67.58, 0.9, 1.49, 63.74, 32.6, 62.82, 72.07, 48.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 177.2, "phase": "waiting_powered", "sampleMs": 696604, "v": [67.81, 0.95, 1.44, 63.75, 33.71, 61.63, 73.82, 49.15], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 177.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 178.7, "phase": "waiting_powered", "sampleMs": 697124, "v": [67.9, 0.9, 1.46, 63.24, 33.81, 61.27, 74.5, 49.49], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 178.7, "phase": "waiting_powered", "sampleMs": 697626, "v": [68.14, 0.86, 0.8, 63.26, 33.52, 60.71, 75.47, 49.51], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 178.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 178.7, "phase": "waiting_powered", "sampleMs": 698148, "v": [68.18, 0.9, 0.6, 63.03, 33.79, 59.72, 75.51, 49.56], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 180.2, "phase": "waiting_powered", "sampleMs": 698648, "v": [68.25, 1.02, 0.56, 63.08, 34.03, 61.61, 75.83, 49.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 180.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 180.2, "phase": "waiting_powered", "sampleMs": 699169, "v": [68.31, 1.07, 0.55, 63.1, 35.62, 62.22, 76.2, 49.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 180.2, "phase": "waiting_powered", "sampleMs": 699671, "v": [68.29, 1.05, 1.04, 63.4, 35.42, 60.74, 75.13, 49.51], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 180.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 181.7, "phase": "waiting_powered", "sampleMs": 700188, "v": [68.33, 0.99, 1.1, 63.04, 34.42, 60.83, 73.47, 49.18], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 181.7, "phase": "waiting_powered", "sampleMs": 700691, "v": [68.24, 1.14, 1.2, 62.54, 34.38, 61.79, 72.37, 48.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 181.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 181.7, "phase": "waiting_powered", "sampleMs": 701221, "v": [68.06, 1.14, 0.66, 62.07, 34.84, 62.55, 71.25, 47.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 183.2, "phase": "waiting_powered", "sampleMs": 701724, "v": [67.82, 1.1, 0.59, 61.71, 34.45, 62.99, 70.34, 47.05], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 183.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 183.2, "phase": "waiting_powered", "sampleMs": 702243, "v": [67.89, 1.14, 0.71, 61.74, 35.09, 61.34, 69.87, 47.1], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 183.2, "phase": "waiting_powered", "sampleMs": 702745, "v": [67.5, 1.21, 0.66, 61.2, 34.72, 62.26, 69.39, 46.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 183.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 184.7, "phase": "waiting_powered", "sampleMs": 703273, "v": [67.17, 1.16, 0.54, 61.0, 33.85, 61.97, 68.53, 46.27], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 184.7, "phase": "waiting_powered", "sampleMs": 703774, "v": [67.05, 1.1, 0.57, 60.78, 33.1, 61.11, 69.8, 46.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 184.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 184.7, "phase": "waiting_powered", "sampleMs": 704290, "v": [66.71, 1.1, 0.64, 60.76, 32.45, 62.03, 70.02, 46.07], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 186.3, "phase": "waiting_powered", "sampleMs": 704790, "v": [66.76, 1.07, 0.22, 60.85, 32.84, 61.88, 71.28, 46.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 186.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 186.3, "phase": "waiting_powered", "sampleMs": 705291, "v": [66.76, 1.04, 2.42, 61.31, 32.92, 62.07, 71.17, 46.22], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 186.3, "phase": "waiting_powered", "sampleMs": 705792, "v": [66.76, 0.98, 3.99, 61.69, 32.91, 61.77, 72.39, 46.35], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 186.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 187.8, "phase": "waiting_powered", "sampleMs": 706309, "v": [66.83, 0.99, 2.69, 61.78, 32.1, 60.45, 72.55, 46.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 187.8, "phase": "waiting_powered", "sampleMs": 706809, "v": [66.96, 1.03, 4.99, 62.06, 31.19, 61.51, 72.26, 47.22], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 187.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 187.8, "phase": "waiting_powered", "sampleMs": 707329, "v": [67.09, 1.0, 6.96, 62.46, 31.79, 63.09, 73.31, 47.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 189.3, "phase": "waiting_powered", "sampleMs": 707829, "v": [67.37, 1.0, 8.88, 63.51, 33.38, 63.56, 72.82, 47.75], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 189.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 189.3, "phase": "waiting_powered", "sampleMs": 708354, "v": [67.88, 1.01, 11.03, 64.21, 33.83, 63.95, 73.88, 48.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 189.3, "phase": "waiting_powered", "sampleMs": 708858, "v": [68.78, 1.09, 10.97, 64.48, 34.83, 64.65, 74.05, 49.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 189.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 190.8, "phase": "waiting_powered", "sampleMs": 709393, "v": [69.21, 1.06, 11.39, 64.6, 35.6, 64.6, 74.95, 49.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 190.8, "phase": "waiting_powered", "sampleMs": 709893, "v": [69.27, 1.07, 11.33, 64.8, 35.79, 64.11, 74.34, 49.88], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 190.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 190.8, "phase": "waiting_powered", "sampleMs": 710418, "v": [69.38, 1.07, 11.34, 64.54, 35.73, 62.61, 76.06, 50.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 192.4, "phase": "waiting_powered", "sampleMs": 710918, "v": [68.92, 1.1, 12.01, 64.48, 34.74, 61.1, 74.04, 50.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 192.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 192.4, "phase": "waiting_powered", "sampleMs": 711451, "v": [69.06, 1.11, 12.17, 64.6, 35.67, 60.96, 74.77, 50.66], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 192.4, "phase": "waiting_powered", "sampleMs": 711954, "v": [69.09, 1.1, 11.57, 64.38, 36.63, 60.59, 76.4, 50.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 192.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 193.9, "phase": "waiting_powered", "sampleMs": 712472, "v": [68.76, 1.1, 9.51, 63.74, 35.71, 60.51, 76.28, 50.16], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 193.9, "phase": "waiting_powered", "sampleMs": 712973, "v": [68.62, 1.05, 8.89, 62.73, 34.28, 59.1, 76.27, 49.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 193.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 193.9, "phase": "waiting_powered", "sampleMs": 713500, "v": [68.38, 0.97, 6.68, 61.83, 34.26, 59.32, 76.03, 48.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 195.4, "phase": "waiting_powered", "sampleMs": 714003, "v": [67.46, 0.97, 6.71, 61.22, 34.12, 57.86, 76.12, 48.2], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 195.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 195.4, "phase": "waiting_powered", "sampleMs": 714527, "v": [67.25, 0.97, 6.38, 60.84, 32.66, 57.4, 75.94, 47.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 195.4, "phase": "waiting_powered", "sampleMs": 715028, "v": [67.08, 0.98, 6.65, 60.51, 32.49, 59.62, 75.07, 47.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 195.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 196.9, "phase": "waiting_powered", "sampleMs": 715563, "v": [66.92, 0.99, 4.38, 60.32, 33.47, 60.0, 73.77, 47.04], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 196.9, "phase": "waiting_powered", "sampleMs": 716063, "v": [67.37, 0.95, 3.78, 60.09, 33.21, 61.45, 75.97, 46.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 196.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 196.9, "phase": "waiting_powered", "sampleMs": 716591, "v": [67.13, 0.94, 4.03, 59.93, 33.3, 62.59, 76.36, 46.07], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 198.4, "phase": "waiting_powered", "sampleMs": 717091, "v": [66.99, 0.94, 3.71, 59.89, 32.99, 61.34, 75.11, 46.15], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 198.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 198.4, "phase": "waiting_powered", "sampleMs": 717622, "v": [66.76, 0.92, 3.65, 59.77, 33.31, 60.08, 75.29, 46.07], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 198.4, "phase": "waiting_powered", "sampleMs": 718123, "v": [66.62, 0.99, 2.6, 59.66, 34.09, 61.19, 75.73, 45.9], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 198.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 199.9, "phase": "waiting_powered", "sampleMs": 718636, "v": [66.48, 0.85, 3.59, 59.73, 34.32, 60.2, 74.72, 45.62], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 199.9, "phase": "waiting_powered", "sampleMs": 719139, "v": [66.45, 0.82, 5.06, 59.66, 33.81, 60.46, 73.88, 45.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 199.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 199.9, "phase": "waiting_powered", "sampleMs": 719670, "v": [66.04, 0.84, 7.5, 59.55, 34.95, 60.0, 73.9, 45.56], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 201.5, "phase": "waiting_powered", "sampleMs": 720173, "v": [65.97, 0.82, 7.44, 59.3, 34.59, 58.13, 73.88, 45.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 201.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 201.5, "phase": "waiting_powered", "sampleMs": 720701, "v": [65.89, 0.89, 7.51, 59.03, 34.53, 57.3, 74.35, 45.29], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 201.5, "phase": "waiting_powered", "sampleMs": 721205, "v": [65.94, 0.89, 6.22, 58.87, 35.15, 57.56, 74.37, 45.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 201.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 203.0, "phase": "waiting_powered", "sampleMs": 721717, "v": [65.94, 0.91, 5.69, 58.62, 34.23, 56.43, 72.63, 45.11], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 203.0, "phase": "waiting_powered", "sampleMs": 722220, "v": [65.82, 0.9, 4.3, 58.15, 33.77, 56.45, 73.64, 44.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 203.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 203.0, "phase": "waiting_powered", "sampleMs": 722732, "v": [65.95, 0.76, 4.27, 58.09, 33.64, 58.11, 72.62, 44.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 204.5, "phase": "waiting_powered", "sampleMs": 723234, "v": [65.83, 0.54, 4.04, 58.05, 34.16, 58.67, 71.96, 45.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 204.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 204.5, "phase": "waiting_powered", "sampleMs": 723747, "v": [65.8, 0.76, 3.08, 57.73, 33.36, 58.73, 72.89, 45.04], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 204.5, "phase": "waiting_powered", "sampleMs": 724249, "v": [65.63, 0.77, 1.6, 57.52, 33.68, 60.06, 72.86, 44.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 204.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 206.0, "phase": "waiting_powered", "sampleMs": 724759, "v": [65.89, 0.77, -0.93, 57.24, 33.79, 59.31, 73.32, 44.48], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 206.0, "phase": "waiting_powered", "sampleMs": 725263, "v": [65.74, 0.79, 0.18, 57.09, 34.04, 59.3, 74.37, 44.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 206.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 206.0, "phase": "waiting_powered", "sampleMs": 725784, "v": [65.72, 0.75, 0.09, 57.14, 33.45, 61.11, 73.74, 44.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 207.5, "phase": "waiting_powered", "sampleMs": 726287, "v": [65.32, 0.75, 0.96, 56.83, 32.71, 61.22, 72.13, 44.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 207.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 207.5, "phase": "waiting_powered", "sampleMs": 726813, "v": [65.12, 0.74, 1.58, 56.66, 32.4, 63.06, 72.64, 44.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 207.5, "phase": "waiting_powered", "sampleMs": 727313, "v": [65.14, 0.7, 3.58, 56.79, 31.54, 64.28, 72.61, 43.92], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 207.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 209.0, "phase": "waiting_powered", "sampleMs": 727839, "v": [65.06, 0.8, 6.03, 56.74, 30.52, 63.2, 72.9, 43.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 209.0, "phase": "waiting_powered", "sampleMs": 728341, "v": [65.09, 1.07, 6.11, 56.73, 29.45, 61.81, 72.85, 43.87], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 209.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 210.5, "phase": "waiting_powered", "sampleMs": 728881, "v": [65.13, 1.06, 7.73, 56.88, 29.19, 61.63, 71.88, 43.56], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 210.5, "phase": "waiting_powered", "sampleMs": 729384, "v": [65.48, 1.04, 9.07, 57.1, 29.24, 59.86, 72.0, 43.77], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 210.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 210.5, "phase": "waiting_powered", "sampleMs": 729914, "v": [65.53, 1.04, 10.51, 57.11, 28.57, 60.75, 72.03, 43.65], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 212.1, "phase": "waiting_powered", "sampleMs": 730417, "v": [65.62, 1.03, 9.24, 57.09, 29.01, 60.88, 72.65, 43.6], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 212.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 212.1, "phase": "waiting_powered", "sampleMs": 730945, "v": [65.61, 1.03, 9.24, 56.69, 28.8, 59.09, 73.37, 43.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 212.1, "phase": "waiting_powered", "sampleMs": 731447, "v": [65.46, 1.05, 10.07, 57.04, 28.7, 57.49, 74.41, 43.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 212.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 213.6, "phase": "waiting_powered", "sampleMs": 731976, "v": [65.52, 1.06, 11.62, 56.86, 29.02, 57.49, 75.62, 43.24], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 213.6, "phase": "waiting_powered", "sampleMs": 732478, "v": [65.49, 1.12, 9.61, 56.54, 30.11, 57.77, 75.36, 42.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 213.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 213.6, "phase": "waiting_powered", "sampleMs": 733010, "v": [65.38, 1.21, 7.21, 55.86, 31.73, 58.9, 74.51, 42.4], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 215.1, "phase": "waiting_powered", "sampleMs": 733513, "v": [65.14, 0.93, 9.28, 55.26, 32.33, 59.44, 75.19, 41.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 215.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 215.1, "phase": "waiting_powered", "sampleMs": 734040, "v": [65.0, 1.03, 7.92, 54.82, 33.05, 60.31, 75.27, 41.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 215.1, "phase": "waiting_powered", "sampleMs": 734544, "v": [64.56, 1.19, 6.9, 54.09, 32.25, 62.37, 74.21, 40.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 215.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 216.6, "phase": "waiting_powered", "sampleMs": 735055, "v": [64.39, 1.15, 6.61, 54.25, 32.73, 63.28, 72.86, 40.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 216.6, "phase": "waiting_powered", "sampleMs": 735558, "v": [64.33, 1.15, 6.61, 54.61, 31.68, 63.26, 71.19, 40.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 216.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 216.6, "phase": "waiting_powered", "sampleMs": 736090, "v": [64.31, 1.18, 6.75, 55.17, 32.23, 64.45, 71.34, 40.86], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 218.1, "phase": "waiting_powered", "sampleMs": 736592, "v": [65.14, 1.1, 4.7, 55.05, 33.74, 64.05, 71.94, 41.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 218.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 218.1, "phase": "waiting_powered", "sampleMs": 737119, "v": [65.18, 0.98, 3.38, 55.36, 34.71, 62.28, 71.88, 41.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 218.1, "phase": "waiting_powered", "sampleMs": 737620, "v": [65.24, 1.02, 3.72, 56.19, 35.07, 62.21, 71.16, 41.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 218.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 219.6, "phase": "waiting_powered", "sampleMs": 738149, "v": [65.61, 0.97, 3.67, 57.88, 35.1, 62.1, 72.69, 42.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 219.6, "phase": "waiting_powered", "sampleMs": 738651, "v": [66.17, 1.19, 1.71, 59.14, 35.46, 62.21, 73.11, 43.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 219.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 219.6, "phase": "waiting_powered", "sampleMs": 739179, "v": [66.45, 1.1, 1.46, 60.13, 35.01, 62.98, 73.49, 44.83], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 221.2, "phase": "waiting_powered", "sampleMs": 739682, "v": [66.86, 0.95, 1.38, 61.45, 36.26, 62.56, 73.7, 46.13], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 221.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 221.2, "phase": "waiting_powered", "sampleMs": 740209, "v": [67.38, 0.89, 0.2, 61.99, 35.58, 62.79, 75.25, 47.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 221.2, "phase": "checking_powered", "batches": 0, "fan": false}
+{"k": "cyc", "t": 221.2, "phase": "fan_on", "batches": 0, "fan": false}
+{"k": "cyc", "t": 221.2, "phase": "sampling", "batches": 0, "fan": true}
+{"k": "tel", "t": 221.2, "phase": "sampling", "sampleMs": 740722, "v": [74.24, 1.15, 11.43, 63.38, 29.93, 57.95, 79.06, 50.41], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 222.7, "phase": "sampling", "sampleMs": 741225, "v": [71.66, 1.11, 4.88, 63.02, 33.14, 56.01, 72.13, 50.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 222.7, "phase": "sampling", "batches": 2, "fan": true}
+{"k": "tel", "t": 222.7, "phase": "sampling", "sampleMs": 741728, "v": [70.49, 1.01, 3.22, 62.97, 31.74, 60.3, 75.26, 50.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 222.7, "phase": "sampling", "sampleMs": 742253, "v": [69.9, 1.03, 3.01, 62.58, 32.84, 60.94, 74.7, 48.83], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 222.7, "phase": "sampling", "batches": 4, "fan": true}
+{"k": "tel", "t": 224.2, "phase": "sampling", "sampleMs": 742757, "v": [69.56, 1.16, 4.6, 62.24, 34.46, 59.21, 74.73, 48.63], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 224.2, "phase": "sampling", "sampleMs": 743282, "v": [69.42, 1.16, 6.04, 62.82, 34.69, 61.06, 75.84, 48.69], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 224.2, "phase": "sampling", "batches": 6, "fan": true}
+{"k": "tel", "t": 224.2, "phase": "sampling", "sampleMs": 743783, "v": [69.39, 1.15, 6.65, 63.47, 35.43, 59.66, 74.83, 48.7], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 225.7, "phase": "sampling", "sampleMs": 744312, "v": [69.36, 1.15, 5.99, 63.92, 35.03, 59.21, 75.51, 48.85], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 225.7, "phase": "sampling", "batches": 8, "fan": true}
+{"k": "tel", "t": 225.7, "phase": "sampling", "sampleMs": 744814, "v": [69.32, 1.14, 5.57, 63.86, 35.14, 60.03, 75.06, 48.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 225.7, "phase": "sampling", "sampleMs": 745343, "v": [68.98, 1.14, 7.23, 63.52, 35.91, 59.14, 75.65, 48.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 225.7, "phase": "fan_off", "batches": 10, "fan": true}
+{"k": "cyc", "t": 225.7, "phase": "inference", "batches": 10, "fan": false}
+{"k": "ml", "t": 225.7, "line": "GLD_ML_RESULT predictedClass=1 gasClass=1(LPG) confidence=99"}
+{"k": "ml", "t": 225.7, "line": "GLD_SENSOR_SCAN seq=4 allValid=1 primed=1 inferenceValid=1 sensorFault=0 gasClass=1(LPG) confidence=99 alarm=1"}
+{"k": "cyc", "t": 225.7, "phase": "transmit", "batches": 10, "fan": false}
+{"k": "tel", "t": 227.2, "phase": "transmit", "sampleMs": 745343, "v": [68.98, 1.14, 7.23, 63.52, 35.91, 59.14, 75.65, 48.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 227.2, "phase": "transmit", "sampleMs": 745343, "v": [68.98, 1.14, 7.23, 63.52, 35.91, 59.14, 75.65, 48.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 227.2, "phase": "transmit", "sampleMs": 745343, "v": [68.98, 1.14, 7.23, 63.52, 35.91, 59.14, 75.65, 48.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 228.7, "phase": "transmit", "sampleMs": 745343, "v": [68.98, 1.14, 7.23, 63.52, 35.91, 59.14, 75.65, 48.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "cyc", "t": 228.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 228.7, "phase": "waiting_powered", "sampleMs": 748028, "v": [68.46, 1.12, 7.84, 63.96, 35.7, 60.39, 74.59, 48.86], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 230.2, "phase": "waiting_powered", "sampleMs": 748532, "v": [68.44, 1.15, 8.56, 63.96, 35.78, 61.05, 76.02, 48.76], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 230.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 230.2, "phase": "waiting_powered", "sampleMs": 749040, "v": [68.46, 1.18, 8.4, 63.73, 35.81, 60.28, 76.17, 48.34], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 230.2, "phase": "waiting_powered", "sampleMs": 749540, "v": [68.43, 1.18, 10.42, 63.66, 36.13, 59.29, 76.95, 48.48], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 230.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 230.2, "phase": "waiting_powered", "sampleMs": 750052, "v": [67.75, 1.15, 10.26, 63.46, 35.87, 59.45, 77.61, 48.17], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 231.7, "phase": "waiting_powered", "sampleMs": 750554, "v": [67.54, 1.14, 11.06, 62.57, 36.05, 58.31, 77.58, 47.55], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 231.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 231.7, "phase": "waiting_powered", "sampleMs": 751060, "v": [67.27, 1.14, 10.96, 61.41, 35.9, 59.24, 77.32, 46.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 233.2, "phase": "waiting_powered", "sampleMs": 751560, "v": [66.94, 1.14, 12.33, 60.07, 36.22, 58.72, 75.88, 46.04], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 233.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 233.2, "phase": "waiting_powered", "sampleMs": 752075, "v": [66.58, 1.14, 12.63, 59.29, 35.31, 58.89, 76.98, 45.12], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 233.2, "phase": "waiting_powered", "sampleMs": 752575, "v": [66.52, 1.15, 12.62, 58.85, 34.59, 59.35, 77.04, 44.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 233.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 234.7, "phase": "waiting_powered", "sampleMs": 753104, "v": [66.18, 1.09, 12.93, 57.69, 35.62, 58.6, 78.23, 43.7], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 234.7, "phase": "waiting_powered", "sampleMs": 753604, "v": [65.85, 1.07, 14.24, 57.07, 34.31, 59.03, 77.09, 43.02], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 234.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 234.7, "phase": "waiting_powered", "sampleMs": 754121, "v": [65.64, 1.07, 15.23, 56.76, 35.13, 59.66, 75.82, 43.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 236.2, "phase": "waiting_powered", "sampleMs": 754623, "v": [65.52, 1.04, 13.99, 56.53, 33.8, 59.4, 75.78, 42.85], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 236.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 236.2, "phase": "waiting_powered", "sampleMs": 755141, "v": [66.06, 1.11, 13.46, 56.09, 32.81, 61.23, 74.3, 42.99], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 236.2, "phase": "waiting_powered", "sampleMs": 755641, "v": [65.95, 1.12, 12.86, 56.38, 32.82, 62.35, 73.01, 43.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 236.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 237.7, "phase": "waiting_powered", "sampleMs": 756172, "v": [65.99, 1.12, 11.98, 56.73, 31.43, 61.98, 73.05, 43.65], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 237.7, "phase": "waiting_powered", "sampleMs": 756672, "v": [66.12, 1.13, 12.78, 57.25, 30.75, 63.61, 72.25, 44.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 237.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 237.7, "phase": "waiting_powered", "sampleMs": 757200, "v": [66.56, 1.11, 14.34, 57.61, 30.95, 61.88, 72.07, 44.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 239.2, "phase": "waiting_powered", "sampleMs": 757702, "v": [66.58, 1.13, 13.98, 58.19, 29.99, 61.95, 70.66, 44.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 239.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 239.2, "phase": "waiting_powered", "sampleMs": 758212, "v": [66.78, 1.15, 11.75, 58.9, 29.4, 61.46, 69.32, 45.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 239.2, "phase": "waiting_powered", "sampleMs": 758715, "v": [66.97, 1.12, 9.92, 59.72, 30.08, 61.39, 70.36, 45.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 239.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 240.8, "phase": "waiting_powered", "sampleMs": 759241, "v": [67.24, 1.14, 8.94, 60.5, 29.69, 59.69, 70.6, 46.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 240.8, "phase": "waiting_powered", "sampleMs": 759745, "v": [67.37, 1.16, 7.75, 60.91, 31.27, 60.32, 69.16, 46.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 240.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 240.8, "phase": "waiting_powered", "sampleMs": 760277, "v": [67.28, 1.06, 8.8, 61.48, 30.88, 59.17, 70.64, 47.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 242.3, "phase": "waiting_powered", "sampleMs": 760780, "v": [67.43, 1.05, 7.03, 61.48, 31.08, 59.15, 71.25, 47.11], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 242.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 242.3, "phase": "waiting_powered", "sampleMs": 761302, "v": [67.48, 1.05, 6.82, 61.41, 32.5, 59.09, 71.06, 47.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 242.3, "phase": "waiting_powered", "sampleMs": 761805, "v": [67.44, 1.05, 5.91, 61.34, 33.46, 59.11, 72.97, 47.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 242.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 243.8, "phase": "waiting_powered", "sampleMs": 762333, "v": [67.17, 1.06, 3.68, 61.25, 34.24, 59.03, 72.74, 47.02], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 243.8, "phase": "waiting_powered", "sampleMs": 762836, "v": [67.29, 1.04, 2.67, 60.86, 34.93, 59.15, 73.96, 46.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 243.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 243.8, "phase": "waiting_powered", "sampleMs": 763362, "v": [67.18, 1.08, 2.69, 60.49, 34.26, 58.29, 75.25, 46.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 245.3, "phase": "waiting_powered", "sampleMs": 763866, "v": [67.08, 1.16, 4.9, 59.85, 35.08, 57.84, 74.26, 46.49], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 245.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 245.3, "phase": "waiting_powered", "sampleMs": 764400, "v": [66.82, 1.24, 5.06, 59.11, 35.27, 59.47, 74.65, 46.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 245.3, "phase": "waiting_powered", "sampleMs": 764903, "v": [66.64, 1.24, 5.18, 58.73, 33.4, 59.69, 74.94, 45.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 245.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 246.8, "phase": "waiting_powered", "sampleMs": 765414, "v": [67.23, 1.24, 4.23, 58.75, 33.59, 58.89, 73.27, 45.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 246.8, "phase": "waiting_powered", "sampleMs": 765918, "v": [67.29, 1.23, 6.6, 59.1, 33.37, 58.54, 73.92, 45.69], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 246.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 246.8, "phase": "waiting_powered", "sampleMs": 766443, "v": [67.26, 1.21, 6.57, 59.34, 32.0, 57.84, 75.48, 45.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 248.3, "phase": "waiting_powered", "sampleMs": 766943, "v": [67.29, 1.08, 5.22, 59.56, 32.14, 57.25, 74.42, 46.23], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 248.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 248.3, "phase": "waiting_powered", "sampleMs": 767471, "v": [67.28, 1.09, 5.25, 59.81, 32.54, 59.25, 73.92, 46.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 248.3, "phase": "waiting_powered", "sampleMs": 767973, "v": [67.28, 1.08, 6.13, 59.77, 32.66, 58.71, 73.44, 46.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 248.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 249.8, "phase": "waiting_powered", "sampleMs": 768490, "v": [67.29, 1.1, 7.12, 59.71, 33.64, 58.98, 72.76, 46.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 249.8, "phase": "waiting_powered", "sampleMs": 768991, "v": [67.34, 1.01, 4.69, 59.63, 33.21, 59.98, 73.47, 46.38], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 249.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 249.8, "phase": "waiting_powered", "sampleMs": 769510, "v": [67.87, 0.92, 5.43, 59.67, 32.26, 59.16, 74.5, 46.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 251.4, "phase": "waiting_powered", "sampleMs": 770014, "v": [68.3, 0.96, 8.01, 59.95, 33.45, 59.48, 74.55, 46.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 251.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 251.4, "phase": "waiting_powered", "sampleMs": 770551, "v": [67.98, 0.95, 7.36, 60.64, 33.33, 60.46, 75.24, 46.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 251.4, "phase": "waiting_powered", "sampleMs": 771052, "v": [68.52, 0.96, 5.06, 61.19, 33.09, 59.38, 73.88, 47.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 251.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 252.9, "phase": "waiting_powered", "sampleMs": 771588, "v": [68.54, 1.02, 7.33, 61.96, 34.41, 61.18, 73.55, 47.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 252.9, "phase": "waiting_powered", "sampleMs": 772089, "v": [68.76, 1.21, 8.66, 62.67, 34.05, 60.2, 73.29, 48.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 252.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 252.9, "phase": "waiting_powered", "sampleMs": 772619, "v": [69.05, 1.21, 10.12, 63.2, 33.32, 58.97, 74.18, 48.83], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 254.4, "phase": "waiting_powered", "sampleMs": 773119, "v": [69.25, 1.21, 10.26, 63.77, 33.62, 59.01, 74.29, 49.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 254.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 254.4, "phase": "waiting_powered", "sampleMs": 773660, "v": [69.4, 1.38, 11.51, 64.14, 34.03, 59.01, 73.68, 49.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 254.4, "phase": "waiting_powered", "sampleMs": 774160, "v": [69.51, 1.41, 11.57, 64.42, 32.97, 57.44, 73.36, 49.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 254.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 255.9, "phase": "waiting_powered", "sampleMs": 774675, "v": [69.12, 1.36, 12.02, 64.85, 34.03, 56.52, 72.09, 50.29], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 255.9, "phase": "waiting_powered", "sampleMs": 775178, "v": [68.85, 1.36, 10.04, 64.88, 34.47, 56.52, 71.92, 50.29], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 255.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 255.9, "phase": "waiting_powered", "sampleMs": 775688, "v": [68.76, 1.37, 11.64, 64.23, 35.83, 57.28, 71.34, 50.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 257.4, "phase": "waiting_powered", "sampleMs": 776192, "v": [68.2, 1.32, 13.83, 63.57, 35.35, 56.97, 71.04, 49.63], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 257.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 257.4, "phase": "waiting_powered", "sampleMs": 776705, "v": [67.97, 1.27, 11.67, 62.34, 34.89, 55.71, 70.15, 48.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 257.4, "phase": "waiting_powered", "sampleMs": 777207, "v": [67.71, 1.21, 12.62, 61.56, 33.92, 56.17, 70.99, 47.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 257.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 258.9, "phase": "waiting_powered", "sampleMs": 777710, "v": [67.71, 1.21, 13.28, 60.85, 33.01, 55.62, 69.58, 47.22], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 258.9, "phase": "waiting_powered", "sampleMs": 778212, "v": [67.47, 1.22, 11.14, 60.46, 33.18, 55.47, 69.06, 46.7], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 258.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 258.9, "phase": "waiting_powered", "sampleMs": 778736, "v": [67.83, 0.99, 8.89, 60.01, 33.07, 55.53, 70.51, 46.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 260.5, "phase": "waiting_powered", "sampleMs": 779238, "v": [67.62, 0.99, 8.87, 59.73, 33.03, 55.46, 71.33, 45.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 260.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 260.5, "phase": "waiting_powered", "sampleMs": 779769, "v": [67.45, 1.04, 9.59, 59.42, 31.82, 56.25, 71.63, 45.36], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 260.5, "phase": "waiting_powered", "sampleMs": 780270, "v": [67.3, 0.82, 10.82, 59.36, 31.4, 56.97, 71.56, 44.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 260.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 262.0, "phase": "waiting_powered", "sampleMs": 780781, "v": [67.16, 0.91, 9.4, 58.75, 31.18, 57.09, 72.98, 44.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 262.0, "phase": "waiting_powered", "sampleMs": 781285, "v": [66.96, 1.02, 7.61, 58.46, 31.72, 57.36, 74.3, 44.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 262.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 262.0, "phase": "waiting_powered", "sampleMs": 781815, "v": [67.15, 1.02, 9.88, 59.56, 31.6, 58.33, 74.0, 44.59], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 263.5, "phase": "waiting_powered", "sampleMs": 782319, "v": [67.32, 1.02, 7.63, 60.27, 31.81, 59.59, 73.96, 45.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 263.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 263.5, "phase": "waiting_powered", "sampleMs": 782849, "v": [67.17, 1.05, 5.5, 60.55, 32.61, 61.14, 73.86, 45.77], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 265.0, "phase": "waiting_powered", "sampleMs": 783350, "v": [67.34, 1.09, 7.65, 60.8, 31.59, 62.27, 73.38, 46.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 265.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 265.0, "phase": "waiting_powered", "sampleMs": 783863, "v": [66.94, 1.13, 9.19, 61.11, 31.95, 63.57, 72.3, 46.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 265.0, "phase": "waiting_powered", "sampleMs": 784367, "v": [67.15, 1.13, 9.62, 61.46, 32.2, 63.94, 70.79, 46.85], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 265.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 266.5, "phase": "waiting_powered", "sampleMs": 784883, "v": [67.32, 1.13, 7.52, 61.57, 32.97, 63.28, 71.31, 47.26], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 266.5, "phase": "waiting_powered", "sampleMs": 785386, "v": [67.48, 1.53, 6.97, 61.43, 33.5, 61.56, 72.16, 47.52], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 266.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 266.5, "phase": "waiting_powered", "sampleMs": 785908, "v": [67.6, 1.46, 8.56, 61.88, 32.85, 59.73, 72.22, 47.69], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 268.0, "phase": "waiting_powered", "sampleMs": 786409, "v": [67.8, 1.36, 8.68, 61.73, 32.98, 60.44, 70.92, 47.62], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 268.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 268.0, "phase": "waiting_powered", "sampleMs": 786937, "v": [67.75, 1.21, 6.21, 60.76, 32.29, 58.98, 71.68, 47.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 268.0, "phase": "waiting_powered", "sampleMs": 787439, "v": [67.68, 1.21, 5.97, 59.86, 32.86, 57.3, 72.21, 46.55], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 268.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 269.6, "phase": "waiting_powered", "sampleMs": 787956, "v": [67.57, 1.18, 7.66, 59.93, 32.82, 55.51, 72.66, 46.21], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 269.6, "phase": "waiting_powered", "sampleMs": 788456, "v": [67.48, 1.17, 6.1, 59.75, 33.11, 54.35, 74.29, 46.15], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 269.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 269.6, "phase": "waiting_powered", "sampleMs": 788978, "v": [67.47, 1.18, 7.08, 59.93, 31.65, 54.65, 74.14, 46.2], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 271.1, "phase": "waiting_powered", "sampleMs": 789478, "v": [67.56, 1.15, 7.83, 59.86, 32.92, 55.29, 75.64, 46.37], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 271.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 271.1, "phase": "waiting_powered", "sampleMs": 790019, "v": [67.66, 0.98, 9.87, 60.15, 33.52, 56.27, 75.72, 46.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 271.1, "phase": "waiting_powered", "sampleMs": 790523, "v": [67.74, 0.77, 10.44, 60.25, 32.26, 56.56, 75.34, 46.83], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 271.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 272.6, "phase": "waiting_powered", "sampleMs": 791047, "v": [68.0, 0.75, 10.47, 60.37, 32.82, 57.41, 74.83, 47.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 272.6, "phase": "waiting_powered", "sampleMs": 791551, "v": [67.48, 0.78, 12.17, 60.65, 32.16, 56.28, 76.2, 47.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 272.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 272.6, "phase": "waiting_powered", "sampleMs": 792068, "v": [67.61, 0.98, 12.34, 61.23, 32.99, 56.39, 75.47, 48.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 274.1, "phase": "waiting_powered", "sampleMs": 792568, "v": [67.71, 1.02, 12.35, 61.93, 32.45, 58.28, 75.75, 48.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 274.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 274.1, "phase": "waiting_powered", "sampleMs": 793086, "v": [68.06, 1.02, 11.13, 62.04, 33.27, 58.33, 75.66, 49.13], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 274.1, "phase": "waiting_powered", "sampleMs": 793587, "v": [68.35, 0.98, 13.21, 62.35, 33.83, 60.17, 75.64, 49.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 274.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 275.6, "phase": "waiting_powered", "sampleMs": 794126, "v": [68.22, 0.97, 10.78, 62.33, 33.97, 60.31, 75.42, 49.41], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 275.6, "phase": "waiting_powered", "sampleMs": 794630, "v": [68.13, 1.01, 10.56, 62.63, 33.63, 59.33, 75.22, 49.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 275.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 275.6, "phase": "waiting_powered", "sampleMs": 795162, "v": [68.06, 1.18, 10.43, 62.4, 32.89, 59.26, 74.21, 49.14], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 277.1, "phase": "waiting_powered", "sampleMs": 795662, "v": [68.06, 1.16, 10.69, 62.21, 32.82, 59.66, 74.43, 48.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 277.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 277.1, "phase": "waiting_powered", "sampleMs": 796164, "v": [67.75, 1.12, 8.95, 61.97, 33.13, 60.57, 74.61, 48.99], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 277.1, "phase": "waiting_powered", "sampleMs": 796667, "v": [68.36, 1.13, 8.18, 62.0, 33.35, 60.71, 73.77, 48.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 277.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 278.6, "phase": "waiting_powered", "sampleMs": 797183, "v": [68.35, 1.11, 8.91, 61.88, 32.78, 62.59, 75.23, 48.66], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 278.6, "phase": "waiting_powered", "sampleMs": 797685, "v": [68.24, 1.1, 10.81, 61.36, 32.41, 60.94, 74.65, 48.26], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 278.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 278.6, "phase": "waiting_powered", "sampleMs": 798186, "v": [67.86, 1.1, 10.77, 60.96, 32.05, 62.8, 74.34, 47.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 280.2, "phase": "waiting_powered", "sampleMs": 798686, "v": [67.66, 1.11, 8.29, 61.07, 32.38, 61.58, 74.01, 47.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 280.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 280.2, "phase": "waiting_powered", "sampleMs": 799199, "v": [67.98, 1.11, 9.95, 61.55, 33.51, 59.59, 75.46, 47.56], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 280.2, "phase": "waiting_powered", "sampleMs": 799702, "v": [68.06, 1.13, 9.23, 61.21, 33.84, 59.38, 76.34, 47.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 280.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 281.7, "phase": "waiting_powered", "sampleMs": 800217, "v": [68.19, 1.13, 8.97, 61.5, 34.24, 59.89, 76.8, 47.27], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 281.7, "phase": "waiting_powered", "sampleMs": 800721, "v": [68.18, 1.14, 8.43, 61.69, 35.11, 59.92, 76.95, 47.29], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 281.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 281.7, "phase": "waiting_powered", "sampleMs": 801255, "v": [68.31, 1.23, 9.64, 62.0, 34.12, 59.67, 77.07, 47.18], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 283.2, "phase": "waiting_powered", "sampleMs": 801759, "v": [68.34, 1.17, 9.1, 62.27, 33.57, 60.11, 77.05, 47.15], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 283.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 283.2, "phase": "waiting_powered", "sampleMs": 802263, "v": [68.37, 1.0, 8.31, 62.33, 34.32, 58.79, 75.81, 47.11], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 283.2, "phase": "waiting_powered", "sampleMs": 802765, "v": [67.84, 0.97, 6.44, 62.7, 35.73, 60.17, 75.68, 47.12], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 283.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 284.7, "phase": "waiting_powered", "sampleMs": 803309, "v": [68.19, 0.91, 8.48, 63.02, 34.52, 60.02, 77.07, 47.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 284.7, "phase": "waiting_powered", "sampleMs": 803813, "v": [68.17, 0.91, 8.5, 62.6, 34.09, 61.26, 76.0, 46.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 284.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 284.7, "phase": "waiting_powered", "sampleMs": 804344, "v": [67.97, 0.9, 6.88, 61.81, 32.77, 63.25, 74.79, 46.66], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 286.2, "phase": "waiting_powered", "sampleMs": 804846, "v": [67.83, 0.82, 6.58, 61.78, 31.98, 63.26, 73.45, 46.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 286.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 286.2, "phase": "waiting_powered", "sampleMs": 805373, "v": [67.58, 0.82, 5.58, 61.41, 32.22, 63.47, 72.19, 46.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 286.2, "phase": "waiting_powered", "sampleMs": 805875, "v": [67.43, 0.82, 5.76, 61.23, 31.25, 62.98, 71.15, 46.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 286.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 287.7, "phase": "waiting_powered", "sampleMs": 806406, "v": [67.54, 0.78, 6.66, 61.14, 31.75, 62.76, 70.34, 46.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 287.7, "phase": "waiting_powered", "sampleMs": 806909, "v": [67.39, 0.87, 5.78, 60.8, 31.74, 62.59, 70.18, 45.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 287.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 287.7, "phase": "waiting_powered", "sampleMs": 807419, "v": [67.31, 1.03, 5.77, 60.57, 32.23, 63.22, 71.07, 45.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 289.2, "phase": "waiting_powered", "sampleMs": 807920, "v": [66.69, 1.01, 5.84, 60.3, 31.38, 61.42, 70.28, 45.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 289.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 289.2, "phase": "waiting_powered", "sampleMs": 808431, "v": [66.34, 1.07, 4.17, 59.84, 32.15, 61.25, 68.58, 45.49], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 289.2, "phase": "waiting_powered", "sampleMs": 808935, "v": [66.29, 1.06, 4.13, 59.79, 31.67, 59.65, 69.66, 45.23], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 289.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 290.7, "phase": "waiting_powered", "sampleMs": 809463, "v": [66.24, 1.03, 5.58, 60.16, 32.03, 58.56, 70.81, 45.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 290.7, "phase": "waiting_powered", "sampleMs": 809963, "v": [66.37, 1.1, 5.65, 60.55, 33.01, 58.69, 70.51, 45.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 290.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 290.7, "phase": "waiting_powered", "sampleMs": 810495, "v": [66.57, 1.12, 5.14, 61.26, 33.14, 57.58, 70.84, 45.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 292.2, "phase": "waiting_powered", "sampleMs": 810995, "v": [66.76, 0.99, 4.16, 62.25, 34.42, 59.2, 71.12, 46.17], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 292.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 292.2, "phase": "waiting_powered", "sampleMs": 811531, "v": [66.76, 1.01, 3.01, 62.91, 34.17, 59.53, 70.69, 46.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 293.7, "phase": "waiting_powered", "sampleMs": 812032, "v": [67.01, 0.94, 4.2, 63.6, 35.32, 60.69, 71.17, 47.12], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 293.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 293.7, "phase": "waiting_powered", "sampleMs": 812562, "v": [67.2, 0.94, 6.69, 64.08, 34.85, 61.08, 70.18, 47.6], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 293.7, "phase": "waiting_powered", "sampleMs": 813066, "v": [68.51, 0.71, 6.63, 64.29, 34.36, 62.89, 69.94, 48.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 293.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 295.2, "phase": "waiting_powered", "sampleMs": 813594, "v": [68.71, 0.7, 7.87, 64.59, 33.61, 62.67, 70.31, 48.24], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 295.2, "phase": "waiting_powered", "sampleMs": 814095, "v": [69.73, 0.69, 7.78, 64.61, 33.25, 63.59, 69.53, 48.44], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 295.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 295.2, "phase": "waiting_powered", "sampleMs": 814607, "v": [69.81, 0.81, 7.9, 64.63, 32.73, 63.72, 69.42, 48.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 296.8, "phase": "waiting_powered", "sampleMs": 815111, "v": [69.72, 0.83, 8.71, 64.43, 31.83, 65.38, 68.98, 48.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 296.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 296.8, "phase": "waiting_powered", "sampleMs": 815639, "v": [69.61, 0.76, 9.98, 63.99, 30.72, 65.4, 69.78, 48.65], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 296.8, "phase": "waiting_powered", "sampleMs": 816140, "v": [69.53, 0.88, 9.67, 63.29, 29.64, 65.52, 70.04, 48.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 296.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 298.3, "phase": "waiting_powered", "sampleMs": 816655, "v": [69.44, 0.83, 10.55, 63.01, 29.22, 65.63, 70.37, 48.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 298.3, "phase": "waiting_powered", "sampleMs": 817157, "v": [69.26, 0.86, 11.39, 62.6, 29.15, 65.99, 71.09, 48.23], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 298.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 298.3, "phase": "waiting_powered", "sampleMs": 817686, "v": [69.18, 0.87, 11.06, 62.17, 29.34, 65.57, 71.07, 47.79], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 299.8, "phase": "waiting_powered", "sampleMs": 818187, "v": [69.12, 1.03, 10.94, 62.18, 29.81, 63.98, 71.62, 47.67], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 299.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 299.8, "phase": "waiting_powered", "sampleMs": 818689, "v": [69.13, 1.04, 11.2, 62.38, 31.2, 62.87, 71.58, 47.6], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 299.8, "phase": "waiting_powered", "sampleMs": 819190, "v": [68.41, 0.97, 12.78, 62.74, 32.16, 63.61, 72.13, 47.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 299.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 301.3, "phase": "waiting_powered", "sampleMs": 819708, "v": [68.56, 0.91, 11.2, 62.62, 32.99, 64.67, 72.31, 47.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 301.3, "phase": "waiting_powered", "sampleMs": 820211, "v": [68.74, 0.87, 10.63, 63.26, 33.06, 63.07, 72.58, 48.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 301.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 301.3, "phase": "waiting_powered", "sampleMs": 820727, "v": [69.36, 0.91, 9.27, 63.55, 34.59, 62.85, 72.44, 48.38], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 302.8, "phase": "waiting_powered", "sampleMs": 821228, "v": [69.23, 1.09, 10.98, 63.78, 35.7, 60.71, 72.17, 48.61], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 302.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 302.8, "phase": "waiting_powered", "sampleMs": 821764, "v": [69.11, 1.16, 9.19, 63.48, 35.96, 59.0, 72.84, 48.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 302.8, "phase": "waiting_powered", "sampleMs": 822266, "v": [69.17, 1.14, 8.08, 63.26, 36.32, 58.3, 72.63, 48.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 302.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 304.4, "phase": "waiting_powered", "sampleMs": 822788, "v": [68.93, 1.19, 6.9, 63.51, 35.38, 57.45, 72.85, 48.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 304.4, "phase": "waiting_powered", "sampleMs": 823289, "v": [69.01, 1.28, 6.98, 63.8, 36.69, 58.47, 72.59, 48.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 304.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 304.4, "phase": "waiting_powered", "sampleMs": 823816, "v": [69.14, 1.27, 4.69, 64.18, 36.82, 58.22, 73.93, 48.87], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 305.9, "phase": "waiting_powered", "sampleMs": 824317, "v": [69.05, 0.9, 3.41, 64.45, 36.92, 57.09, 73.71, 49.6], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 305.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 305.9, "phase": "waiting_powered", "sampleMs": 824846, "v": [69.06, 0.87, 4.24, 64.65, 36.52, 56.59, 73.43, 49.73], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 305.9, "phase": "waiting_powered", "sampleMs": 825348, "v": [68.93, 0.93, 4.59, 64.4, 36.8, 57.51, 74.5, 49.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 305.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 307.4, "phase": "waiting_powered", "sampleMs": 825885, "v": [68.56, 0.94, 6.85, 64.74, 36.28, 57.18, 73.72, 49.8], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 307.4, "phase": "waiting_powered", "sampleMs": 826389, "v": [68.92, 0.74, 5.42, 64.99, 35.48, 58.76, 74.02, 49.91], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 307.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 307.4, "phase": "waiting_powered", "sampleMs": 826911, "v": [69.24, 0.76, 5.37, 65.64, 36.01, 60.07, 74.14, 50.65], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 308.9, "phase": "waiting_powered", "sampleMs": 827412, "v": [69.5, 0.74, 5.87, 66.41, 35.43, 60.13, 74.07, 51.6], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 308.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 308.9, "phase": "waiting_powered", "sampleMs": 827945, "v": [70.11, 0.67, 4.91, 66.93, 36.26, 60.39, 73.72, 52.34], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 308.9, "phase": "waiting_powered", "sampleMs": 828446, "v": [70.28, 0.79, 5.76, 67.17, 35.89, 59.16, 73.85, 53.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 308.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 310.4, "phase": "waiting_powered", "sampleMs": 828973, "v": [70.43, 0.9, 6.98, 67.19, 35.9, 59.56, 73.9, 53.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 310.4, "phase": "waiting_powered", "sampleMs": 829474, "v": [70.64, 1.35, 7.69, 67.13, 36.3, 60.22, 73.33, 53.67], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 310.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 310.4, "phase": "waiting_powered", "sampleMs": 830010, "v": [70.77, 1.12, 7.26, 67.18, 36.77, 58.71, 73.43, 54.0], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 311.9, "phase": "waiting_powered", "sampleMs": 830511, "v": [71.05, 1.05, 7.23, 67.18, 36.93, 59.13, 73.56, 54.07], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 311.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 311.9, "phase": "waiting_powered", "sampleMs": 831039, "v": [71.07, 1.15, 5.18, 66.65, 36.88, 59.38, 73.72, 53.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 311.9, "phase": "waiting_powered", "sampleMs": 831539, "v": [71.03, 1.18, 4.28, 66.4, 37.5, 58.21, 74.58, 53.76], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 311.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 313.5, "phase": "waiting_powered", "sampleMs": 832049, "v": [70.95, 1.16, 4.27, 65.65, 37.49, 57.65, 73.42, 53.41], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 313.5, "phase": "waiting_powered", "sampleMs": 832552, "v": [70.87, 1.19, 3.7, 65.03, 37.06, 56.72, 73.2, 52.85], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 313.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 313.5, "phase": "waiting_powered", "sampleMs": 833063, "v": [70.62, 1.19, 3.85, 64.34, 37.45, 56.72, 73.39, 52.17], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 315.0, "phase": "waiting_powered", "sampleMs": 833565, "v": [69.79, 1.06, 4.04, 63.5, 36.68, 58.74, 74.67, 51.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 315.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 315.0, "phase": "waiting_powered", "sampleMs": 834097, "v": [69.51, 1.12, 2.91, 62.77, 35.8, 59.83, 74.34, 50.51], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 315.0, "phase": "waiting_powered", "sampleMs": 834597, "v": [69.93, 1.13, 3.67, 62.01, 35.33, 59.98, 75.54, 49.69], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 315.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 316.5, "phase": "waiting_powered", "sampleMs": 835125, "v": [69.58, 1.33, 3.23, 61.35, 35.01, 59.86, 74.54, 48.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 316.5, "phase": "waiting_powered", "sampleMs": 835626, "v": [69.21, 1.35, 2.71, 60.54, 35.16, 58.81, 72.87, 48.49], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 316.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 316.5, "phase": "waiting_powered", "sampleMs": 836158, "v": [68.87, 1.16, 2.45, 60.04, 35.29, 60.76, 72.26, 47.63], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 318.0, "phase": "waiting_powered", "sampleMs": 836660, "v": [68.52, 1.16, 4.33, 59.27, 34.02, 61.38, 71.74, 46.83], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 318.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 318.0, "phase": "waiting_powered", "sampleMs": 837188, "v": [68.23, 1.14, 4.31, 58.98, 34.48, 62.25, 71.91, 46.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 318.0, "phase": "waiting_powered", "sampleMs": 837689, "v": [67.88, 1.18, 5.41, 58.43, 34.41, 63.69, 71.38, 45.76], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 318.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 319.5, "phase": "waiting_powered", "sampleMs": 838213, "v": [67.57, 1.23, 5.29, 57.98, 34.36, 63.11, 71.69, 45.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 319.5, "phase": "waiting_powered", "sampleMs": 838716, "v": [67.26, 1.19, 4.23, 57.73, 34.06, 62.49, 71.91, 44.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 319.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 319.5, "phase": "waiting_powered", "sampleMs": 839228, "v": [67.0, 1.02, 5.2, 57.5, 33.91, 61.1, 70.45, 44.41], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 321.0, "phase": "waiting_powered", "sampleMs": 839728, "v": [65.99, 1.02, 5.78, 57.53, 33.78, 59.64, 68.77, 44.27], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 321.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 321.0, "phase": "waiting_powered", "sampleMs": 840262, "v": [65.89, 1.16, 5.68, 57.44, 34.53, 61.6, 69.83, 44.13], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 321.0, "phase": "waiting_powered", "sampleMs": 840765, "v": [65.87, 1.18, 7.29, 57.46, 33.22, 62.9, 71.23, 43.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 321.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 322.6, "phase": "waiting_powered", "sampleMs": 841300, "v": [65.86, 1.26, 7.33, 57.37, 32.21, 60.72, 73.23, 44.1], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 322.6, "phase": "waiting_powered", "sampleMs": 841800, "v": [65.85, 1.3, 7.59, 57.5, 32.38, 59.83, 72.42, 44.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 322.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 322.6, "phase": "waiting_powered", "sampleMs": 842332, "v": [65.83, 1.3, 7.46, 57.66, 31.87, 58.95, 72.6, 44.27], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 324.1, "phase": "waiting_powered", "sampleMs": 842834, "v": [65.75, 1.24, 7.84, 57.73, 32.69, 57.11, 72.55, 44.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 324.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 324.1, "phase": "waiting_powered", "sampleMs": 843348, "v": [66.04, 1.15, 7.71, 58.22, 31.78, 58.95, 72.29, 44.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 324.1, "phase": "waiting_powered", "sampleMs": 843850, "v": [66.82, 1.16, 9.98, 58.86, 32.58, 58.13, 72.36, 44.59], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 324.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 325.6, "phase": "waiting_powered", "sampleMs": 844383, "v": [67.27, 1.16, 8.88, 59.5, 32.52, 58.01, 73.72, 44.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 325.6, "phase": "waiting_powered", "sampleMs": 844887, "v": [67.43, 1.16, 6.89, 59.67, 32.94, 58.99, 73.92, 45.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 325.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 325.6, "phase": "waiting_powered", "sampleMs": 845427, "v": [67.6, 0.95, 6.89, 60.33, 32.12, 59.11, 73.89, 45.88], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 327.1, "phase": "waiting_powered", "sampleMs": 845931, "v": [67.62, 0.91, 6.58, 61.45, 33.26, 57.34, 74.05, 46.35], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 327.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 327.1, "phase": "waiting_powered", "sampleMs": 846457, "v": [67.35, 0.92, 9.15, 63.0, 34.64, 57.69, 72.34, 47.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 328.6, "phase": "waiting_powered", "sampleMs": 846961, "v": [67.8, 0.88, 9.48, 64.45, 35.43, 59.15, 73.76, 48.21], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 328.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 328.6, "phase": "waiting_powered", "sampleMs": 847490, "v": [68.35, 0.88, 11.12, 65.66, 35.01, 59.64, 73.61, 49.11], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 328.6, "phase": "waiting_powered", "sampleMs": 847991, "v": [68.85, 0.89, 8.82, 66.82, 34.97, 60.36, 73.3, 49.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 328.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 330.1, "phase": "waiting_powered", "sampleMs": 848505, "v": [68.99, 0.94, 9.14, 67.92, 35.91, 60.34, 73.9, 50.7], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 330.1, "phase": "waiting_powered", "sampleMs": 849009, "v": [69.35, 0.97, 8.29, 68.66, 36.1, 60.88, 72.27, 51.49], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 330.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 330.1, "phase": "waiting_powered", "sampleMs": 849537, "v": [69.41, 0.97, 10.51, 69.26, 37.22, 62.65, 71.51, 52.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 331.6, "phase": "waiting_powered", "sampleMs": 850037, "v": [69.19, 0.95, 11.58, 70.07, 37.26, 62.01, 72.35, 52.41], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 331.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 331.6, "phase": "waiting_powered", "sampleMs": 850566, "v": [69.67, 1.07, 13.89, 70.23, 37.27, 61.34, 72.51, 52.65], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 331.6, "phase": "waiting_powered", "sampleMs": 851068, "v": [69.96, 0.91, 12.8, 70.14, 37.73, 61.04, 71.69, 52.67], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 331.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 333.1, "phase": "waiting_powered", "sampleMs": 851593, "v": [70.6, 0.9, 12.54, 70.39, 37.62, 60.59, 72.37, 52.35], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 333.1, "phase": "waiting_powered", "sampleMs": 852097, "v": [70.75, 0.91, 10.6, 70.9, 37.58, 59.56, 72.45, 52.41], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 333.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 333.1, "phase": "waiting_powered", "sampleMs": 852621, "v": [71.01, 0.91, 9.05, 71.05, 38.2, 60.04, 72.45, 52.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 334.6, "phase": "waiting_powered", "sampleMs": 853122, "v": [71.12, 1.01, 9.77, 71.03, 37.66, 61.4, 73.9, 52.4], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 334.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 334.6, "phase": "waiting_powered", "sampleMs": 853658, "v": [71.19, 1.0, 9.67, 70.49, 37.62, 61.01, 73.46, 52.27], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 334.6, "phase": "waiting_powered", "sampleMs": 854159, "v": [71.22, 1.02, 8.26, 70.13, 37.21, 61.28, 73.55, 51.88], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 334.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 336.2, "phase": "waiting_powered", "sampleMs": 854690, "v": [71.27, 0.95, 7.76, 70.49, 36.59, 59.84, 73.73, 51.59], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 336.2, "phase": "waiting_powered", "sampleMs": 855191, "v": [71.9, 1.01, 7.28, 70.7, 36.64, 59.65, 73.68, 51.41], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 336.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 336.2, "phase": "waiting_powered", "sampleMs": 855720, "v": [71.73, 1.01, 5.41, 70.55, 37.44, 60.3, 73.58, 51.3], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 337.7, "phase": "waiting_powered", "sampleMs": 856223, "v": [71.83, 1.19, 6.68, 70.27, 36.68, 60.95, 73.3, 51.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 337.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 337.7, "phase": "waiting_powered", "sampleMs": 856751, "v": [71.77, 1.25, 5.45, 68.76, 36.65, 61.77, 74.27, 50.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 337.7, "phase": "waiting_powered", "sampleMs": 857252, "v": [71.44, 1.22, 6.61, 66.97, 36.47, 61.25, 72.59, 49.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 337.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 339.2, "phase": "waiting_powered", "sampleMs": 857777, "v": [70.57, 1.22, 6.8, 65.4, 35.67, 59.11, 72.41, 48.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 339.2, "phase": "waiting_powered", "sampleMs": 858278, "v": [70.12, 1.13, 8.35, 64.19, 34.9, 57.26, 71.14, 47.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 339.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 339.2, "phase": "waiting_powered", "sampleMs": 858808, "v": [69.69, 0.96, 9.77, 63.07, 33.65, 56.09, 71.55, 46.99], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 340.7, "phase": "waiting_powered", "sampleMs": 859308, "v": [69.07, 0.94, 10.54, 62.07, 32.59, 55.72, 72.3, 46.38], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 340.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 340.7, "phase": "waiting_powered", "sampleMs": 859816, "v": [68.65, 1.17, 10.83, 60.5, 33.03, 55.44, 72.56, 45.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 340.7, "phase": "waiting_powered", "sampleMs": 860319, "v": [68.72, 1.32, 10.31, 59.27, 32.7, 56.36, 72.28, 44.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 340.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 342.2, "phase": "waiting_powered", "sampleMs": 860847, "v": [68.25, 1.34, 11.94, 58.65, 32.6, 54.77, 72.19, 44.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 342.2, "phase": "waiting_powered", "sampleMs": 861347, "v": [67.75, 1.36, 10.41, 57.63, 32.56, 55.36, 73.09, 43.34], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 342.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 342.2, "phase": "waiting_powered", "sampleMs": 861877, "v": [67.39, 1.29, 11.54, 56.7, 31.31, 55.09, 71.53, 42.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 343.7, "phase": "waiting_powered", "sampleMs": 862381, "v": [67.09, 1.35, 10.07, 56.45, 30.36, 56.38, 72.68, 42.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 343.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 343.7, "phase": "waiting_powered", "sampleMs": 862906, "v": [67.1, 1.33, 9.84, 56.63, 29.86, 56.76, 72.89, 42.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 343.7, "phase": "waiting_powered", "sampleMs": 863410, "v": [66.59, 1.32, 7.59, 57.27, 30.61, 58.37, 73.17, 42.15], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 343.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 345.2, "phase": "waiting_powered", "sampleMs": 863918, "v": [66.6, 1.33, 7.05, 58.06, 30.3, 58.59, 73.95, 42.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 345.2, "phase": "waiting_powered", "sampleMs": 864418, "v": [66.9, 1.3, 6.79, 58.78, 31.19, 57.89, 74.61, 42.6], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 345.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 345.2, "phase": "waiting_powered", "sampleMs": 864945, "v": [66.93, 1.17, 7.08, 59.29, 30.58, 58.87, 73.78, 42.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 346.8, "phase": "waiting_powered", "sampleMs": 865449, "v": [66.51, 0.98, 6.84, 59.46, 30.7, 58.27, 73.86, 42.89], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 346.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 346.8, "phase": "waiting_powered", "sampleMs": 865962, "v": [66.46, 0.96, 5.55, 59.61, 30.53, 59.32, 73.99, 42.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 346.8, "phase": "waiting_powered", "sampleMs": 866466, "v": [66.55, 0.95, 7.13, 59.83, 30.86, 58.49, 72.86, 43.23], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 346.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 348.3, "phase": "waiting_powered", "sampleMs": 866995, "v": [66.58, 1.12, 4.89, 60.47, 30.92, 58.17, 73.83, 43.29], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 348.3, "phase": "waiting_powered", "sampleMs": 867498, "v": [66.67, 1.08, 6.18, 60.72, 32.66, 57.19, 74.18, 43.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 348.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 348.3, "phase": "waiting_powered", "sampleMs": 868019, "v": [66.76, 1.22, 6.43, 60.77, 32.76, 58.55, 76.0, 43.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 349.8, "phase": "waiting_powered", "sampleMs": 868522, "v": [66.99, 1.19, 6.34, 60.03, 32.42, 57.4, 76.8, 42.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 349.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 349.8, "phase": "waiting_powered", "sampleMs": 869054, "v": [66.21, 1.37, 5.37, 58.82, 33.63, 58.35, 75.39, 42.49], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 349.8, "phase": "waiting_powered", "sampleMs": 869557, "v": [66.0, 1.42, 4.96, 57.78, 33.15, 59.62, 75.15, 41.9], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 349.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 351.3, "phase": "waiting_powered", "sampleMs": 870060, "v": [65.81, 1.36, 2.63, 56.87, 32.47, 58.88, 76.41, 41.23], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 351.3, "phase": "waiting_powered", "sampleMs": 870561, "v": [65.56, 1.28, 2.41, 56.22, 31.23, 59.16, 76.93, 40.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 351.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 351.3, "phase": "waiting_powered", "sampleMs": 871086, "v": [65.43, 1.27, 1.61, 55.57, 31.19, 58.16, 75.5, 40.56], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 352.9, "phase": "waiting_powered", "sampleMs": 871588, "v": [65.2, 1.43, 1.52, 55.15, 30.32, 58.18, 76.56, 39.9], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 352.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 352.9, "phase": "waiting_powered", "sampleMs": 872115, "v": [64.97, 1.26, 1.55, 54.62, 29.49, 59.29, 75.6, 39.07], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 352.9, "phase": "waiting_powered", "sampleMs": 872619, "v": [64.81, 1.26, 0.09, 54.34, 27.91, 59.52, 74.59, 39.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 352.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 354.4, "phase": "waiting_powered", "sampleMs": 873156, "v": [64.76, 1.15, 0.03, 54.63, 27.87, 58.16, 72.73, 39.87], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 354.4, "phase": "waiting_powered", "sampleMs": 873658, "v": [65.47, 1.18, 0.02, 55.35, 27.87, 57.47, 72.97, 39.79], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 354.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 354.4, "phase": "waiting_powered", "sampleMs": 874184, "v": [65.76, 1.23, 1.12, 56.11, 28.05, 57.86, 74.16, 39.98], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 355.9, "phase": "waiting_powered", "sampleMs": 874685, "v": [65.83, 1.22, 1.05, 56.54, 27.69, 56.4, 73.2, 40.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 355.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 355.9, "phase": "waiting_powered", "sampleMs": 875215, "v": [65.83, 1.28, 1.13, 56.65, 28.64, 56.46, 72.13, 40.87], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 357.4, "phase": "waiting_powered", "sampleMs": 875719, "v": [65.85, 1.35, 3.34, 57.08, 29.61, 57.45, 70.84, 41.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 357.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 357.4, "phase": "waiting_powered", "sampleMs": 876234, "v": [66.41, 1.37, 3.55, 57.5, 28.34, 58.78, 71.52, 41.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 357.4, "phase": "waiting_powered", "sampleMs": 876738, "v": [66.98, 1.2, 2.21, 57.92, 28.87, 58.79, 70.45, 41.69], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 357.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 358.9, "phase": "waiting_powered", "sampleMs": 877279, "v": [67.1, 1.2, 2.53, 58.22, 29.23, 58.07, 70.18, 42.22], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 358.9, "phase": "waiting_powered", "sampleMs": 877780, "v": [67.18, 1.21, 2.64, 58.26, 30.49, 57.55, 71.07, 42.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 358.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 358.9, "phase": "waiting_powered", "sampleMs": 878311, "v": [67.37, 1.2, 3.01, 58.1, 30.43, 58.23, 71.24, 42.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 360.5, "phase": "waiting_powered", "sampleMs": 878814, "v": [66.77, 1.13, 5.42, 57.68, 29.51, 59.83, 71.23, 42.1], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 360.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 360.5, "phase": "waiting_powered", "sampleMs": 879329, "v": [67.36, 1.06, 4.78, 57.35, 29.13, 58.89, 71.43, 41.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 360.5, "phase": "waiting_powered", "sampleMs": 879830, "v": [67.27, 1.06, 7.01, 57.16, 29.84, 60.17, 72.61, 41.73], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 360.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 362.0, "phase": "waiting_powered", "sampleMs": 880357, "v": [67.24, 1.05, 6.98, 57.36, 29.86, 60.25, 72.53, 41.59], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 362.0, "phase": "waiting_powered", "sampleMs": 880858, "v": [67.19, 0.83, 4.85, 57.37, 29.13, 59.61, 73.8, 41.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 362.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 362.0, "phase": "waiting_powered", "sampleMs": 881389, "v": [66.71, 0.8, 6.3, 57.29, 30.01, 59.79, 74.63, 41.39], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 363.5, "phase": "waiting_powered", "sampleMs": 881892, "v": [66.19, 0.74, 8.22, 57.25, 29.38, 60.6, 74.54, 41.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 363.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 363.5, "phase": "waiting_powered", "sampleMs": 882402, "v": [66.1, 0.64, 9.15, 57.4, 29.22, 61.18, 75.3, 41.7], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 363.5, "phase": "waiting_powered", "sampleMs": 882904, "v": [66.05, 0.63, 9.11, 57.46, 28.61, 62.25, 75.67, 41.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 363.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 365.0, "phase": "waiting_powered", "sampleMs": 883433, "v": [65.55, 0.63, 9.37, 57.17, 28.29, 62.92, 76.67, 41.53], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 365.0, "phase": "waiting_powered", "sampleMs": 883935, "v": [65.57, 0.74, 7.38, 57.35, 30.12, 61.71, 75.15, 41.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 365.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 365.0, "phase": "waiting_powered", "sampleMs": 884469, "v": [65.43, 0.75, 8.35, 57.8, 29.11, 61.77, 73.85, 42.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 366.5, "phase": "waiting_powered", "sampleMs": 884973, "v": [65.42, 0.78, 7.82, 58.29, 28.31, 61.17, 73.47, 42.33], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 366.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 366.5, "phase": "waiting_powered", "sampleMs": 885499, "v": [65.57, 0.75, 8.11, 58.98, 28.31, 62.85, 74.92, 42.65], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 366.5, "phase": "waiting_powered", "sampleMs": 886003, "v": [65.83, 1.03, 8.73, 59.62, 27.83, 61.93, 74.94, 43.15], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 366.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 368.0, "phase": "waiting_powered", "sampleMs": 886531, "v": [66.1, 1.01, 8.25, 60.44, 27.55, 60.63, 74.54, 43.52], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 368.0, "phase": "waiting_powered", "sampleMs": 887033, "v": [66.37, 1.09, 6.4, 61.58, 27.29, 59.95, 75.38, 43.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 368.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 368.0, "phase": "waiting_powered", "sampleMs": 887548, "v": [66.7, 1.13, 5.51, 62.41, 28.79, 59.55, 74.67, 44.29], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 369.5, "phase": "waiting_powered", "sampleMs": 888051, "v": [66.9, 1.18, 7.39, 62.68, 28.2, 60.47, 73.96, 44.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 369.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 369.5, "phase": "waiting_powered", "sampleMs": 888578, "v": [67.22, 1.17, 7.03, 62.85, 30.08, 59.61, 74.13, 44.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 369.5, "phase": "waiting_powered", "sampleMs": 889082, "v": [67.29, 1.11, 6.79, 62.58, 29.53, 61.07, 74.41, 45.11], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 369.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 371.0, "phase": "waiting_powered", "sampleMs": 889609, "v": [67.38, 1.12, 5.28, 62.5, 30.8, 60.04, 75.16, 44.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 371.0, "phase": "waiting_powered", "sampleMs": 890113, "v": [67.42, 1.13, 3.6, 62.14, 31.36, 59.38, 74.92, 44.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 371.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 371.0, "phase": "waiting_powered", "sampleMs": 890626, "v": [67.3, 1.28, 4.0, 62.11, 31.4, 58.37, 73.86, 44.62], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 372.5, "phase": "waiting_powered", "sampleMs": 891129, "v": [67.27, 1.28, 3.41, 62.63, 32.46, 58.04, 73.32, 44.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 372.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 372.5, "phase": "waiting_powered", "sampleMs": 891656, "v": [67.23, 1.33, 3.14, 62.79, 33.3, 57.4, 72.38, 45.07], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 372.5, "phase": "waiting_powered", "sampleMs": 892158, "v": [67.28, 1.3, 3.1, 62.44, 33.79, 59.18, 72.99, 45.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 372.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 374.0, "phase": "waiting_powered", "sampleMs": 892682, "v": [67.04, 1.36, 4.89, 62.07, 32.69, 60.46, 73.55, 45.09], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 374.0, "phase": "waiting_powered", "sampleMs": 893183, "v": [67.04, 1.32, 3.35, 61.96, 33.85, 59.84, 73.51, 44.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 374.0, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 374.0, "phase": "waiting_powered", "sampleMs": 893714, "v": [67.06, 1.33, 2.98, 62.37, 33.63, 59.55, 71.82, 44.88], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 375.5, "phase": "waiting_powered", "sampleMs": 894216, "v": [67.17, 1.34, 3.51, 62.85, 33.4, 59.79, 72.86, 45.05], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 375.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 375.5, "phase": "waiting_powered", "sampleMs": 894725, "v": [67.16, 1.33, 4.54, 62.96, 33.29, 60.11, 72.72, 45.27], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 375.5, "phase": "waiting_powered", "sampleMs": 895227, "v": [67.32, 1.08, 6.38, 63.4, 33.36, 60.34, 73.32, 45.62], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 375.5, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 377.1, "phase": "waiting_powered", "sampleMs": 895743, "v": [67.77, 0.94, 5.84, 63.59, 33.96, 60.47, 73.57, 45.86], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 377.1, "phase": "waiting_powered", "sampleMs": 896244, "v": [68.54, 0.92, 7.86, 63.2, 34.01, 61.46, 72.85, 46.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 377.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 377.1, "phase": "waiting_powered", "sampleMs": 896771, "v": [68.74, 0.92, 8.96, 63.04, 33.42, 62.43, 72.48, 45.97], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 378.6, "phase": "waiting_powered", "sampleMs": 897271, "v": [68.75, 0.92, 10.26, 62.77, 34.08, 61.64, 70.89, 45.94], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 378.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 378.6, "phase": "waiting_powered", "sampleMs": 897795, "v": [68.93, 0.97, 9.96, 62.53, 33.94, 61.43, 72.1, 45.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 378.6, "phase": "waiting_powered", "sampleMs": 898295, "v": [68.93, 0.96, 9.92, 62.65, 33.35, 60.56, 71.9, 45.7], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 378.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 380.1, "phase": "waiting_powered", "sampleMs": 898820, "v": [69.03, 0.96, 11.22, 62.57, 32.58, 61.95, 72.58, 45.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 380.1, "phase": "waiting_powered", "sampleMs": 899321, "v": [68.44, 0.95, 10.92, 62.65, 33.52, 59.96, 71.71, 45.87], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 380.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 380.1, "phase": "waiting_powered", "sampleMs": 899825, "v": [68.58, 0.98, 12.24, 62.81, 33.91, 61.17, 72.12, 46.11], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 381.6, "phase": "waiting_powered", "sampleMs": 900329, "v": [68.12, 1.15, 10.56, 63.09, 33.76, 61.05, 70.76, 46.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 381.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 381.6, "phase": "waiting_powered", "sampleMs": 900857, "v": [67.98, 1.16, 12.04, 62.82, 33.37, 61.69, 70.0, 46.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 383.1, "phase": "waiting_powered", "sampleMs": 901361, "v": [67.45, 1.11, 9.98, 62.5, 32.59, 62.11, 71.39, 46.73], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 383.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 383.1, "phase": "waiting_powered", "sampleMs": 901889, "v": [67.27, 1.12, 8.02, 62.0, 33.22, 62.6, 72.55, 46.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 383.1, "phase": "waiting_powered", "sampleMs": 902391, "v": [67.21, 1.15, 6.54, 61.64, 32.59, 61.65, 73.09, 46.55], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 383.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 383.1, "phase": "waiting_powered", "sampleMs": 902901, "v": [67.13, 1.2, 6.15, 61.53, 32.48, 60.71, 71.56, 46.32], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 384.6, "phase": "waiting_powered", "sampleMs": 903404, "v": [67.13, 1.21, 5.79, 61.62, 33.13, 60.59, 70.92, 46.2], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 384.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 384.6, "phase": "waiting_powered", "sampleMs": 903936, "v": [66.41, 1.21, 4.43, 61.41, 33.91, 59.92, 71.07, 45.82], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 386.1, "phase": "waiting_powered", "sampleMs": 904437, "v": [67.0, 1.22, 6.38, 61.3, 33.23, 60.03, 72.13, 45.1], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 386.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 386.1, "phase": "waiting_powered", "sampleMs": 904956, "v": [66.95, 1.17, 5.62, 61.94, 31.75, 59.94, 71.76, 45.04], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 386.1, "phase": "waiting_powered", "sampleMs": 905459, "v": [67.44, 1.19, 6.39, 61.92, 31.72, 60.63, 72.85, 44.71], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 386.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 387.6, "phase": "waiting_powered", "sampleMs": 905990, "v": [67.35, 1.19, 6.87, 62.05, 31.41, 59.36, 72.88, 44.59], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 387.6, "phase": "waiting_powered", "sampleMs": 906490, "v": [67.14, 1.2, 8.59, 61.76, 31.06, 57.99, 73.01, 44.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 387.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 387.6, "phase": "waiting_powered", "sampleMs": 907031, "v": [67.16, 1.19, 8.77, 61.8, 29.89, 56.61, 71.86, 43.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 389.1, "phase": "waiting_powered", "sampleMs": 907531, "v": [67.08, 1.16, 8.81, 62.09, 30.85, 56.15, 71.68, 43.63], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 389.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 389.1, "phase": "waiting_powered", "sampleMs": 908042, "v": [67.06, 1.07, 8.15, 62.2, 32.24, 55.56, 73.16, 43.63], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 389.1, "phase": "waiting_powered", "sampleMs": 908545, "v": [67.0, 1.01, 8.56, 61.91, 31.21, 56.9, 73.07, 43.58], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 389.1, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 390.6, "phase": "waiting_powered", "sampleMs": 909055, "v": [67.65, 1.02, 8.6, 61.96, 30.64, 56.94, 72.41, 43.6], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 390.6, "phase": "waiting_powered", "sampleMs": 909558, "v": [67.57, 1.01, 6.39, 61.5, 30.56, 58.2, 72.31, 44.01], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 390.6, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 390.6, "phase": "waiting_powered", "sampleMs": 910090, "v": [67.35, 1.03, 6.73, 60.51, 30.37, 58.36, 71.54, 43.61], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 392.2, "phase": "waiting_powered", "sampleMs": 910593, "v": [67.41, 1.05, 6.44, 59.68, 30.6, 58.09, 71.97, 43.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 392.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 392.2, "phase": "waiting_powered", "sampleMs": 911119, "v": [67.18, 1.04, 5.5, 59.14, 30.77, 57.62, 72.14, 42.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 392.2, "phase": "waiting_powered", "sampleMs": 911622, "v": [67.0, 1.05, 3.74, 58.98, 30.49, 59.32, 72.21, 42.63], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 392.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 393.7, "phase": "waiting_powered", "sampleMs": 912152, "v": [66.7, 1.05, 5.43, 58.54, 30.99, 60.61, 72.31, 42.5], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 393.7, "phase": "waiting_powered", "sampleMs": 912653, "v": [66.78, 1.05, 5.41, 58.0, 29.66, 60.85, 73.43, 42.34], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 393.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 393.7, "phase": "waiting_powered", "sampleMs": 913180, "v": [66.9, 1.06, 4.57, 57.65, 28.27, 60.51, 72.24, 42.25], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 395.2, "phase": "waiting_powered", "sampleMs": 913683, "v": [66.75, 1.12, 4.79, 57.58, 27.95, 60.11, 73.66, 42.26], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 395.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 395.2, "phase": "waiting_powered", "sampleMs": 914187, "v": [66.69, 1.12, 4.73, 57.67, 27.12, 59.71, 75.17, 42.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 395.2, "phase": "waiting_powered", "sampleMs": 914690, "v": [66.68, 1.13, 4.74, 57.83, 25.88, 59.95, 75.57, 42.06], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 395.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 396.7, "phase": "waiting_powered", "sampleMs": 915225, "v": [66.71, 1.14, 2.96, 57.65, 25.68, 59.94, 76.93, 41.86], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 396.7, "phase": "waiting_powered", "sampleMs": 915729, "v": [66.41, 1.34, 2.75, 58.11, 25.28, 60.45, 76.94, 41.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 396.7, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 396.7, "phase": "waiting_powered", "sampleMs": 916262, "v": [66.48, 1.33, 1.57, 58.22, 25.14, 62.12, 78.27, 42.08], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 398.2, "phase": "waiting_powered", "sampleMs": 916764, "v": [66.53, 1.26, 1.57, 58.38, 26.17, 61.97, 77.41, 42.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 398.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 398.2, "phase": "waiting_powered", "sampleMs": 917289, "v": [66.54, 1.21, -0.38, 58.47, 25.99, 62.19, 79.0, 42.4], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 398.2, "phase": "waiting_powered", "sampleMs": 917793, "v": [66.13, 1.43, -0.19, 58.58, 26.93, 62.74, 78.12, 42.31], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 398.2, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 399.8, "phase": "waiting_powered", "sampleMs": 918327, "v": [65.96, 1.4, -0.23, 58.87, 27.94, 63.02, 78.1, 42.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 399.8, "phase": "waiting_powered", "sampleMs": 918829, "v": [66.29, 1.39, -0.14, 59.0, 29.17, 62.67, 77.28, 42.57], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 399.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 399.8, "phase": "waiting_powered", "sampleMs": 919354, "v": [66.21, 1.35, -0.34, 58.58, 30.23, 62.61, 76.59, 42.68], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 401.3, "phase": "waiting_powered", "sampleMs": 919857, "v": [65.89, 1.39, 1.32, 58.4, 31.71, 62.1, 76.32, 42.92], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 401.3, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 401.3, "phase": "waiting_powered", "sampleMs": 920371, "v": [65.8, 1.18, 1.29, 58.31, 33.38, 60.42, 74.81, 42.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 401.3, "phase": "checking_powered", "batches": 0, "fan": false}
+{"k": "cyc", "t": 401.3, "phase": "fan_on", "batches": 0, "fan": false}
+{"k": "cyc", "t": 401.3, "phase": "sampling", "batches": 0, "fan": true}
+{"k": "tel", "t": 401.3, "phase": "sampling", "sampleMs": 920884, "v": [65.5, 1.16, 15.8, 56.21, 28.22, 52.84, 82.4, 41.61], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 402.8, "phase": "sampling", "sampleMs": 921384, "v": [65.35, 1.11, 7.43, 56.61, 31.43, 61.28, 81.12, 43.73], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 402.8, "phase": "sampling", "batches": 2, "fan": true}
+{"k": "tel", "t": 402.8, "phase": "sampling", "sampleMs": 921886, "v": [65.47, 1.14, 4.51, 56.28, 28.91, 62.91, 81.89, 42.61], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 402.8, "phase": "sampling", "sampleMs": 922414, "v": [65.49, 1.63, 3.03, 56.43, 31.36, 62.46, 81.83, 41.96], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 402.8, "phase": "sampling", "batches": 4, "fan": true}
+{"k": "tel", "t": 404.3, "phase": "sampling", "sampleMs": 922917, "v": [65.26, 1.55, 5.08, 56.42, 30.43, 64.16, 79.63, 41.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 404.3, "phase": "sampling", "sampleMs": 923450, "v": [65.27, 1.57, 3.94, 56.51, 29.35, 65.23, 77.56, 41.7], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 404.3, "phase": "sampling", "batches": 6, "fan": true}
+{"k": "tel", "t": 404.3, "phase": "sampling", "sampleMs": 923950, "v": [65.53, 1.57, 5.5, 56.65, 29.81, 63.3, 75.86, 41.72], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 405.8, "phase": "sampling", "sampleMs": 924473, "v": [65.82, 1.49, 4.58, 56.8, 29.66, 63.89, 74.65, 41.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 405.8, "phase": "sampling", "batches": 8, "fan": true}
+{"k": "tel", "t": 405.8, "phase": "sampling", "sampleMs": 924976, "v": [65.82, 1.39, 3.82, 56.89, 30.62, 62.9, 75.34, 42.19], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 405.8, "phase": "fan_off", "batches": 10, "fan": true}
+{"k": "cyc", "t": 405.8, "phase": "inference", "batches": 10, "fan": false}
+{"k": "ml", "t": 405.8, "line": "GLD_ML_RESULT predictedClass=1 gasClass=1(LPG) confidence=99"}
+{"k": "ml", "t": 405.8, "line": "GLD_SENSOR_SCAN seq=5 allValid=1 primed=1 inferenceValid=1 sensorFault=0 gasClass=1(LPG) confidence=99 alarm=1"}
+{"k": "tel", "t": 407.3, "phase": "inference", "sampleMs": 925487, "v": [65.41, 1.37, 3.97, 57.13, 31.46, 62.66, 74.45, 42.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "cyc", "t": 407.3, "phase": "transmit", "batches": 10, "fan": false}
+{"k": "tel", "t": 407.3, "phase": "transmit", "sampleMs": 925487, "v": [65.41, 1.37, 3.97, 57.13, 31.46, 62.66, 74.45, 42.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 407.3, "phase": "transmit", "sampleMs": 925487, "v": [65.41, 1.37, 3.97, 57.13, 31.46, 62.66, 74.45, 42.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 407.3, "phase": "transmit", "sampleMs": 925487, "v": [65.41, 1.37, 3.97, 57.13, 31.46, 62.66, 74.45, 42.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "tel", "t": 408.8, "phase": "transmit", "sampleMs": 925487, "v": [65.41, 1.37, 3.97, 57.13, 31.46, 62.66, 74.45, 42.42], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": false}
+{"k": "cyc", "t": 408.8, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 408.8, "phase": "waiting_powered", "sampleMs": 928181, "v": [65.38, 1.36, 4.16, 57.41, 32.15, 62.87, 73.62, 42.85], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 410.4, "phase": "waiting_powered", "sampleMs": 928684, "v": [65.42, 1.37, 4.08, 57.6, 32.46, 61.02, 72.23, 42.85], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 410.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 410.4, "phase": "waiting_powered", "sampleMs": 929192, "v": [65.38, 1.33, 6.17, 57.8, 32.57, 60.92, 72.01, 43.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 410.4, "phase": "waiting_powered", "sampleMs": 929695, "v": [65.64, 1.14, 6.21, 57.92, 32.36, 61.72, 71.93, 44.03], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 410.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 411.9, "phase": "waiting_powered", "sampleMs": 930210, "v": [65.8, 1.12, 6.92, 58.36, 33.52, 61.93, 72.96, 44.45], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 411.9, "phase": "waiting_powered", "sampleMs": 930710, "v": [65.83, 1.07, 6.96, 58.66, 33.5, 59.96, 72.72, 44.81], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 411.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 411.9, "phase": "waiting_powered", "sampleMs": 931226, "v": [65.62, 1.02, 7.43, 58.92, 33.7, 60.18, 74.31, 45.18], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 413.4, "phase": "waiting_powered", "sampleMs": 931730, "v": [65.38, 1.05, 7.58, 59.01, 33.97, 60.41, 75.56, 45.36], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 413.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 413.4, "phase": "waiting_powered", "sampleMs": 932246, "v": [65.31, 1.09, 8.51, 59.05, 33.28, 59.71, 75.55, 45.64], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 413.4, "phase": "waiting_powered", "sampleMs": 932746, "v": [65.7, 1.09, 8.76, 58.91, 32.26, 60.77, 75.33, 45.73], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 413.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 414.9, "phase": "waiting_powered", "sampleMs": 933271, "v": [65.75, 1.05, 8.5, 58.94, 32.58, 60.47, 76.1, 45.54], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 414.9, "phase": "waiting_powered", "sampleMs": 933772, "v": [65.7, 0.95, 10.65, 58.9, 32.08, 61.78, 76.59, 45.28], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 414.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 414.9, "phase": "waiting_powered", "sampleMs": 934275, "v": [65.76, 1.02, 8.54, 58.95, 32.04, 62.07, 75.9, 44.95], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 416.4, "phase": "waiting_powered", "sampleMs": 934775, "v": [65.46, 1.04, 8.9, 59.04, 32.04, 60.45, 74.68, 44.84], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 416.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 416.4, "phase": "waiting_powered", "sampleMs": 935292, "v": [65.45, 1.04, 6.67, 58.76, 31.56, 59.07, 73.63, 44.78], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 416.4, "phase": "waiting_powered", "sampleMs": 935795, "v": [65.46, 1.01, 6.82, 58.58, 32.93, 60.29, 73.74, 44.47], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 416.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 417.9, "phase": "waiting_powered", "sampleMs": 936326, "v": [65.24, 1.01, 4.73, 58.15, 32.73, 59.93, 72.19, 44.11], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 417.9, "phase": "waiting_powered", "sampleMs": 936828, "v": [65.21, 1.0, 4.65, 58.02, 31.78, 58.67, 72.12, 43.93], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 417.9, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 417.9, "phase": "waiting_powered", "sampleMs": 937354, "v": [65.15, 0.95, 3.8, 58.01, 32.07, 60.73, 70.69, 43.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 419.4, "phase": "waiting_powered", "sampleMs": 937855, "v": [65.08, 0.87, 4.79, 58.01, 32.82, 60.52, 71.23, 43.66], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 419.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k": "tel", "t": 419.4, "phase": "waiting_powered", "sampleMs": 938386, "v": [65.04, 0.91, 5.23, 57.92, 32.62, 60.55, 69.76, 43.74], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "tel", "t": 419.4, "phase": "waiting_powered", "sampleMs": 938889, "v": [65.09, 0.96, 5.43, 57.87, 33.12, 59.66, 70.7, 43.46], "g": [16, 64, 64, 32, 64, 32, 16, 32], "obs": true}
+{"k": "cyc", "t": 419.4, "phase": "waiting_powered", "batches": 10, "fan": false}
+{"k":"end"}

@@ -46,6 +46,7 @@ enum class GldSerialCommandType : uint8_t {
     ResetQcAll,
     RunFullScaleSweepJson,
     CancelFullScaleSweep,
+    RunI2cStressJson,
     InjectTplDone,
     InjectTplClr,
 #if defined(PGL_GLD_BOARD_PROFILE_GLD_ATEX) && PGL_GLD_BOARD_PROFILE_GLD_ATEX && ((defined(PGL_GLD_DATASET_WORKFLOW) && PGL_GLD_DATASET_WORKFLOW) || (defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE))
@@ -99,6 +100,8 @@ struct GldSerialCommand {
 // - RESET_QC_ALL
 // - RUN_FULLSCALE_SWEEP_JSON {"channel":0}
 // - CANCEL_FULLSCALE_SWEEP
+// - RUN_I2C_STRESS_JSON {"channels":255,"iterations":100,"adc":1,"clockHz":100000}
+//   (GLD4 diagnostic build only; never writes NVS or a nulling profile)
 // - INJECT_TPL_DONE  (QC bench: pulse the TPL5010 DONE pin once, same pulse
 //   as the automatic keepalive)
 // - INJECT_TPL_CLR   (QC bench: pulse the power-latch CLR pin once, same

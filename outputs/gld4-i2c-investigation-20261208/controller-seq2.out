@@ -1,0 +1,126 @@
+STATUS {"mode":"inference","uptime":11674,"stable":0,"ready":false,"tca":true,"power":4,"valid":false,"reason":"no_fresh_sample","states":["menunggu","menunggu","menunggu","menunggu","menunggu","menunggu","menunggu","menunggu"]}
+STATUS {"mode":"inference","uptime":26572,"stable":1,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["menunggu","menunggu","menunggu","menunggu","menunggu","menunggu","stabil","menunggu"]}
+STATUS {"mode":"inference","uptime":41795,"stable":4,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["stabil","bergerak","stabil","menunggu","stabil","stabil","menunggu","menunggu"]}
+STATUS {"mode":"inference","uptime":57044,"stable":5,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["bergerak","menunggu","stabil","stabil","stabil","stabil","stabil","bergerak"]}
+STATUS {"mode":"inference","uptime":72320,"stable":4,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["bergerak","bergerak","stabil","stabil","stabil","stabil","menunggu","menunggu"]}
+STATUS {"mode":"inference","uptime":87564,"stable":4,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["menunggu","bergerak","stabil","menunggu","stabil","stabil","stabil","menunggu"]}
+STATUS {"mode":"inference","uptime":102866,"stable":4,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["bergerak","bergerak","stabil","menunggu","stabil","stabil","stabil","menunggu"]}
+STATUS {"mode":"inference","uptime":118095,"stable":3,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["stabil","bergerak","menunggu","stabil","stabil","menunggu","menunggu","bergerak"]}
+STATUS {"mode":"inference","uptime":133358,"stable":5,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["bergerak","bergerak","stabil","stabil","menunggu","stabil","stabil","stabil"]}
+STATUS {"mode":"inference","uptime":148580,"stable":7,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["stabil","bergerak","stabil","stabil","stabil","stabil","stabil","stabil"]}
+STATUS {"mode":"inference","uptime":163846,"stable":5,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["bergerak","bergerak","stabil","stabil","stabil","stabil","stabil","bergerak"]}
+STATUS {"mode":"inference","uptime":179098,"stable":5,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["bergerak","stabil","stabil","menunggu","stabil","stabil","stabil","menunggu"]}
+STATUS {"mode":"inference","uptime":194324,"stable":4,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["bergerak","bergerak","menunggu","stabil","stabil","stabil","stabil","menunggu"]}
+STATUS {"mode":"inference","uptime":209569,"stable":7,"ready":false,"tca":true,"power":255,"valid":true,"reason":"unstable","states":["stabil","bergerak","stabil","stabil","stabil","stabil","stabil","stabil"]}
+STABLE_8_OF_8_TCA_OK
+NULLING_MODE_ACCEPTED
+NULLING_SENSOR_POWER_READY=PASS source=manual_retry outputs=0xFF policy=all_on
+NULLING_SENSOR_POWER_READY=PASS source=manual_retry outputs=0xFF policy=all_on
+NULLING_SENSOR_POWER_READY=PASS source=nulling_start outputs=0xFF policy=all_on
+NULLING_SERVICE_START algorithm=gld1_legacy_deterministic channels=8 channelMask=0xFF baselineSamples=8 searchSamples=8 confirmSamples=10 confirmPositive=10 confirmNegative=20 settleMs=10 expMaxStep=2048 thresholdV=0.000010 minFinalV=0.000000
+NULLING_SEQUENTIAL mode=one_sensor_at_a_time channels=8
+NULLING_SEQ_PREPARE ch=0 sensor=MQ8 railMask=0x01 minWarmupMs=60000 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x01 live=0x01 ok=1
+NULLING_SEQ_WAIT ch=0 sensor=MQ8 waitedMs=30113 valid=1
+NULLING_SEQ_STABLE ch=0 sensor=MQ8 waitedMs=60221 dir=1 dirMs=1004
+NULLING_SEQ_MCP_PREFLIGHT ch=0 write=1 read=1 value=0
+NULLING_CH_START ch=0 sensor=MQ8 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=0 sensor=MQ8 stage=binary reason=ambiguous_crossing code=918
+NULLING_ATTEMPT_DONE ch=0 sensor=MQ8 attempt=1 max=2 success=0 error=3 code=0
+NULLING_CHANNEL_RETRY ch=0 sensor=MQ8 attempt=2 max=2 previousError=3
+NULLING_CH_START ch=0 sensor=MQ8 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=0 sensor=MQ8 code=916 voltage=0.002637096 target=0.002394635 overshoot=0.000242462 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=0 sensor=MQ8 attempt=2 max=2 success=1 error=0 code=916
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=0 sensor=MQ8 expected=916 readback=916 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=1 sensor=MQ135 railMask=0x40 minWarmupMs=60000 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x40 live=0x40 ok=1
+NULLING_SEQ_WAIT ch=1 sensor=MQ135 waitedMs=30139 valid=1
+NULLING_SEQ_WAIT ch=1 sensor=MQ135 waitedMs=60243 valid=1
+NULLING_SEQ_WAIT ch=1 sensor=MQ135 waitedMs=90344 valid=1
+NULLING_SEQ_STABLE ch=1 sensor=MQ135 waitedMs=115429 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=1 write=1 read=1 value=0
+NULLING_CH_START ch=1 sensor=MQ135 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=1 sensor=MQ135 code=695 voltage=0.001909390 target=0.001890717 overshoot=0.000018673 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=1 sensor=MQ135 attempt=1 max=2 success=1 error=0 code=695
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=1 sensor=MQ135 expected=695 readback=695 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=2 sensor=MQ3 railMask=0x80 minWarmupMs=60000 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x80 live=0x80 ok=1
+NULLING_SEQ_WAIT ch=2 sensor=MQ3 waitedMs=30109 valid=1
+NULLING_SEQ_STABLE ch=2 sensor=MQ3 waitedMs=60221 dir=1 dirMs=5020
+NULLING_SEQ_MCP_PREFLIGHT ch=2 write=1 read=1 value=0
+NULLING_CH_START ch=2 sensor=MQ3 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=2 sensor=MQ3 code=898 voltage=0.000526062 target=0.000336411 overshoot=0.000189651 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=2 sensor=MQ3 attempt=1 max=2 success=1 error=0 code=898
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=2 sensor=MQ3 expected=898 readback=898 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=3 sensor=MQ5 railMask=0x08 minWarmupMs=60000 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x08 live=0x08 ok=1
+NULLING_SEQ_WAIT ch=3 sensor=MQ5 waitedMs=30152 valid=1
+NULLING_SEQ_STABLE ch=3 sensor=MQ5 waitedMs=60242 dir=-1 dirMs=2005
+NULLING_SEQ_MCP_PREFLIGHT ch=3 write=1 read=1 value=0
+NULLING_CH_START ch=3 sensor=MQ5 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=3 sensor=MQ5 stage=binary reason=ambiguous_crossing code=746
+NULLING_ATTEMPT_DONE ch=3 sensor=MQ5 attempt=1 max=2 success=0 error=3 code=0
+NULLING_CHANNEL_RETRY ch=3 sensor=MQ5 attempt=2 max=2 previousError=3
+NULLING_CH_START ch=3 sensor=MQ5 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=3 sensor=MQ5 stage=binary reason=ambiguous_crossing code=745
+NULLING_ATTEMPT_DONE ch=3 sensor=MQ5 attempt=2 max=2 success=0 error=3 code=0
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=4 sensor=MQ4 railMask=0x10 minWarmupMs=60000 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x10 live=0x10 ok=1
+NULLING_SEQ_WAIT ch=4 sensor=MQ4 waitedMs=30137 valid=1
+NULLING_SEQ_STABLE ch=4 sensor=MQ4 waitedMs=60239 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=4 write=1 read=1 value=0
+NULLING_CH_START ch=4 sensor=MQ4 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=4 sensor=MQ4 stage=binary reason=ambiguous_crossing code=961
+NULLING_ATTEMPT_DONE ch=4 sensor=MQ4 attempt=1 max=2 success=0 error=3 code=0
+NULLING_CHANNEL_RETRY ch=4 sensor=MQ4 attempt=2 max=2 previousError=3
+NULLING_CH_START ch=4 sensor=MQ4 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=4 sensor=MQ4 code=963 voltage=0.006990659 target=0.003192169 overshoot=0.003798489 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=4 sensor=MQ4 attempt=2 max=2 success=1 error=0 code=963
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=4 sensor=MQ4 expected=963 readback=963 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=5 sensor=MQ7 railMask=0x20 minWarmupMs=60000 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x20 live=0x20 ok=1
+NULLING_SEQ_WAIT ch=5 sensor=MQ7 waitedMs=30116 valid=1
+NULLING_SEQ_STABLE ch=5 sensor=MQ7 waitedMs=60214 dir=1 dirMs=3008
+NULLING_SEQ_MCP_PREFLIGHT ch=5 write=1 read=1 value=0
+NULLING_CH_START ch=5 sensor=MQ7 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=5 sensor=MQ7 stage=binary reason=ambiguous_crossing code=1046
+NULLING_ATTEMPT_DONE ch=5 sensor=MQ7 attempt=1 max=2 success=0 error=3 code=0
+NULLING_CHANNEL_RETRY ch=5 sensor=MQ7 attempt=2 max=2 previousError=3
+NULLING_CH_START ch=5 sensor=MQ7 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=5 sensor=MQ7 stage=binary reason=ambiguous_crossing code=1046
+NULLING_ATTEMPT_DONE ch=5 sensor=MQ7 attempt=2 max=2 success=0 error=3 code=0
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=6 sensor=MQ6 railMask=0x04 minWarmupMs=60000 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x04 live=0x04 ok=1
+NULLING_SEQ_WAIT ch=6 sensor=MQ6 waitedMs=30141 valid=1
+NULLING_SEQ_STABLE ch=6 sensor=MQ6 waitedMs=60252 dir=-1 dirMs=0
+NULLING_SEQ_MCP_PREFLIGHT ch=6 write=1 read=1 value=0
+NULLING_CH_START ch=6 sensor=MQ6 algorithm=gld1_legacy_deterministic
+NULLING_CONFIRM_OK ch=6 sensor=MQ6 code=1043 voltage=0.001719176 target=0.001315307 overshoot=0.000403870 candidates=11 mode=confirm_initial_only
+NULLING_ATTEMPT_DONE ch=6 sensor=MQ6 attempt=1 max=2 success=1 error=0 code=1043
+RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=6 sensor=MQ6 expected=1043 readback=1043 read=1 match=1
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SEQ_PREPARE ch=7 sensor=MQ2 railMask=0x02 minWarmupMs=60000 timeoutMs=600000
+NULLING_SEQ_RAIL why=prepare mask=0x02 live=0x02 ok=1
+NULLING_SEQ_WAIT ch=7 sensor=MQ2 waitedMs=30126 valid=1
+NULLING_SEQ_STABLE ch=7 sensor=MQ2 waitedMs=60225 dir=1 dirMs=5019
+NULLING_SEQ_MCP_PREFLIGHT ch=7 write=1 read=1 value=0
+NULLING_CH_START ch=7 sensor=MQ2 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=7 sensor=MQ2 stage=binary reason=ambiguous_crossing code=764
+NULLING_ATTEMPT_DONE ch=7 sensor=MQ2 attempt=1 max=2 success=0 error=3 code=0
+NULLING_CHANNEL_RETRY ch=7 sensor=MQ2 attempt=2 max=2 previousError=3
+NULLING_CH_START ch=7 sensor=MQ2 algorithm=gld1_legacy_deterministic
+NULLING_CH_FAIL ch=7 sensor=MQ2 stage=binary reason=ambiguous_crossing code=762
+NULLING_ATTEMPT_DONE ch=7 sensor=MQ2 attempt=2 max=2 success=0 error=3 code=0
+NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+NULLING_SERVICE_DONE status=PartialSuccess successCount=5/8
+NULLING_SEQ_RAIL why=restore_all_on mask=0xFF live=0xFF ok=1
+NULLING_SEQ_FAILSAFE=restore_saved_profile
+NULLING_RUNTIME_RESULT=PARTIAL_RETRY
+NULLING_RETRY_REQUIRED reason=partial_success action=operator_retry
+RUN_COMPLETE

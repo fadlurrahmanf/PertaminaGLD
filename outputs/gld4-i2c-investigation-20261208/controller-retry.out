@@ -1,0 +1,84 @@
+2026-12-09T04:54:43.231Z HOST RETRY_NULLING
+2026-12-09T04:54:44.266Z NULLING_RETRY_ACCEPTED attempt=2 policy=all channelMask=0xFF
+2026-12-09T04:54:44.266Z GLD_CMD_ACK_JSON {"deviceId":"1001","nodeId":4097,"chId":"0010","cmd":"RETRY_NULLING","status":"ok","message":"full nulling retry queued","rebootExpected":false,"mode":"nulling","uptimeMs":957621}
+2026-12-09T04:54:58.426Z NULLING_RETRY_START attempt=2 policy=all channelMask=0xFF
+2026-12-09T04:54:58.426Z NULLING_SERVICE_START algorithm=gld1_legacy_deterministic channels=8 channelMask=0xFF baselineSamples=8 searchSamples=8 confirmSamples=10 confirmPositive=10 confirmNegative=20 settleMs=10 expMaxStep=2
+2026-12-09T04:54:58.427Z NULLING_SEQUENTIAL mode=one_sensor_at_a_time channels=8
+2026-12-09T04:54:58.427Z NULLING_SEQ_PREPARE ch=0 sensor=MQ8 railMask=0x01 timeoutMs=600000
+2026-12-09T04:54:59.443Z NULLING_SEQ_RAIL why=prepare mask=0x01 live=0x01 ok=1
+2026-12-09T04:55:10.590Z NULLING_SEQ_STABLE ch=0 sensor=MQ8 waitedMs=11062 dir=1 dirMs=0
+2026-12-09T04:55:10.590Z NULLING_SEQ_MCP_PREFLIGHT ch=0 write=1 read=1 value=0
+2026-12-09T04:55:16.668Z NULLING_CH_FAIL ch=0 sensor=MQ8 stage=binary reason=ambiguous_crossing code=883
+2026-12-09T04:55:16.668Z NULLING_ATTEMPT_DONE ch=0 sensor=MQ8 attempt=1 max=2 success=0 error=3 code=0
+2026-12-09T04:55:17.684Z NULLING_CHANNEL_RETRY ch=0 sensor=MQ8 attempt=2 max=2 previousError=3
+2026-12-09T04:55:26.805Z NULLING_ATTEMPT_DONE ch=0 sensor=MQ8 attempt=2 max=2 success=1 error=0 code=883
+2026-12-09T04:55:26.805Z RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=0 sensor=MQ8 expected=883 readback=883 read=1 match=1
+2026-12-09T04:55:26.805Z NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+2026-12-09T04:55:26.805Z NULLING_SEQ_PREPARE ch=1 sensor=MQ135 railMask=0x40 timeoutMs=600000
+2026-12-09T04:55:27.818Z NULLING_SEQ_RAIL why=prepare mask=0x40 live=0x40 ok=1
+2026-12-09T04:55:34.899Z NULLING_SEQ_STABLE ch=1 sensor=MQ135 waitedMs=7038 dir=1 dirMs=0
+2026-12-09T04:55:34.899Z NULLING_SEQ_MCP_PREFLIGHT ch=1 write=1 read=1 value=0
+2026-12-09T04:55:43.020Z NULLING_ATTEMPT_DONE ch=1 sensor=MQ135 attempt=1 max=2 success=1 error=0 code=636
+2026-12-09T04:55:43.021Z RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=1 sensor=MQ135 expected=636 readback=636 read=1 match=1
+2026-12-09T04:55:44.035Z NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+2026-12-09T04:55:44.036Z NULLING_SEQ_PREPARE ch=2 sensor=MQ3 railMask=0x80 timeoutMs=600000
+2026-12-09T04:55:44.036Z NULLING_SEQ_RAIL why=prepare mask=0x80 live=0x80 ok=1
+2026-12-09T04:55:53.169Z NULLING_SEQ_STABLE ch=2 sensor=MQ3 waitedMs=8044 dir=-1 dirMs=0
+2026-12-09T04:55:53.169Z NULLING_SEQ_MCP_PREFLIGHT ch=2 write=1 read=1 value=0
+2026-12-09T04:56:01.290Z NULLING_ATTEMPT_DONE ch=2 sensor=MQ3 attempt=1 max=2 success=1 error=0 code=882
+2026-12-09T04:56:01.290Z RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=2 sensor=MQ3 expected=882 readback=882 read=1 match=1
+2026-12-09T04:56:02.306Z NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+2026-12-09T04:56:02.306Z NULLING_SEQ_PREPARE ch=3 sensor=MQ5 railMask=0x08 timeoutMs=600000
+2026-12-09T04:56:02.306Z NULLING_SEQ_RAIL why=prepare mask=0x08 live=0x08 ok=1
+2026-12-09T04:56:22.549Z NULLING_SEQ_STABLE ch=3 sensor=MQ5 waitedMs=20112 dir=1 dirMs=0
+2026-12-09T04:56:22.549Z NULLING_SEQ_MCP_PREFLIGHT ch=3 write=1 read=1 value=0
+2026-12-09T04:56:31.651Z NULLING_CH_FAIL ch=3 sensor=MQ5 stage=confirm reason=no_valid_candidate count=11
+2026-12-09T04:56:31.651Z NULLING_ATTEMPT_DONE ch=3 sensor=MQ5 attempt=1 max=2 success=0 error=4 code=0
+2026-12-09T04:56:31.651Z NULLING_CHANNEL_RETRY ch=3 sensor=MQ5 attempt=2 max=2 previousError=4
+2026-12-09T04:56:40.778Z NULLING_ATTEMPT_DONE ch=3 sensor=MQ5 attempt=2 max=2 success=1 error=0 code=741
+2026-12-09T04:56:40.778Z RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=3 sensor=MQ5 expected=741 readback=741 read=1 match=1
+2026-12-09T04:56:40.778Z NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+2026-12-09T04:56:40.778Z NULLING_SEQ_PREPARE ch=4 sensor=MQ4 railMask=0x10 timeoutMs=600000
+2026-12-09T04:56:41.789Z NULLING_SEQ_RAIL why=prepare mask=0x10 live=0x10 ok=1
+2026-12-09T04:56:51.933Z NULLING_SEQ_STABLE ch=4 sensor=MQ4 waitedMs=10421 dir=-1 dirMs=0
+2026-12-09T04:56:51.933Z NULLING_SEQ_MCP_PREFLIGHT ch=4 write=1 read=1 value=0
+2026-12-09T04:57:01.055Z NULLING_CH_FAIL ch=4 sensor=MQ4 stage=confirm reason=no_valid_candidate count=11
+2026-12-09T04:57:01.055Z NULLING_ATTEMPT_DONE ch=4 sensor=MQ4 attempt=1 max=2 success=0 error=4 code=0
+2026-12-09T04:57:01.055Z NULLING_CHANNEL_RETRY ch=4 sensor=MQ4 attempt=2 max=2 previousError=4
+2026-12-09T04:57:10.156Z NULLING_ATTEMPT_DONE ch=4 sensor=MQ4 attempt=2 max=2 success=1 error=0 code=943
+2026-12-09T04:57:10.156Z RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=4 sensor=MQ4 expected=943 readback=943 read=1 match=1
+2026-12-09T04:57:10.156Z NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+2026-12-09T04:57:10.156Z NULLING_SEQ_PREPARE ch=5 sensor=MQ7 railMask=0x20 timeoutMs=600000
+2026-12-09T04:57:11.172Z NULLING_SEQ_RAIL why=prepare mask=0x20 live=0x20 ok=1
+2026-12-09T04:57:21.301Z NULLING_SEQ_STABLE ch=5 sensor=MQ7 waitedMs=10029 dir=-1 dirMs=0
+2026-12-09T04:57:21.301Z NULLING_SEQ_MCP_PREFLIGHT ch=5 write=1 read=1 value=0
+2026-12-09T04:57:28.372Z NULLING_CH_FAIL ch=5 sensor=MQ7 stage=binary reason=ambiguous_crossing code=1046
+2026-12-09T04:57:29.382Z NULLING_ATTEMPT_DONE ch=5 sensor=MQ7 attempt=1 max=2 success=0 error=3 code=0
+2026-12-09T04:57:29.383Z NULLING_CHANNEL_RETRY ch=5 sensor=MQ7 attempt=2 max=2 previousError=3
+2026-12-09T04:57:36.474Z NULLING_CH_FAIL ch=5 sensor=MQ7 stage=binary reason=ambiguous_crossing code=1046
+2026-12-09T04:57:36.474Z NULLING_ATTEMPT_DONE ch=5 sensor=MQ7 attempt=2 max=2 success=0 error=3 code=0
+2026-12-09T04:57:37.479Z NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+2026-12-09T04:57:37.479Z NULLING_SEQ_PREPARE ch=6 sensor=MQ6 railMask=0x04 timeoutMs=600000
+2026-12-09T04:57:37.479Z NULLING_SEQ_RAIL why=prepare mask=0x04 live=0x04 ok=1
+2026-12-09T04:57:44.575Z NULLING_SEQ_STABLE ch=6 sensor=MQ6 waitedMs=7024 dir=1 dirMs=0
+2026-12-09T04:57:44.575Z NULLING_SEQ_MCP_PREFLIGHT ch=6 write=1 read=1 value=0
+2026-12-09T04:57:54.715Z NULLING_ATTEMPT_DONE ch=6 sensor=MQ6 attempt=1 max=2 success=1 error=0 code=1046
+2026-12-09T04:57:54.716Z RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=6 sensor=MQ6 expected=1046 readback=1046 read=1 match=1
+2026-12-09T04:57:54.716Z NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+2026-12-09T04:57:54.716Z NULLING_SEQ_PREPARE ch=7 sensor=MQ2 railMask=0x02 timeoutMs=600000
+2026-12-09T04:57:55.732Z NULLING_SEQ_RAIL why=prepare mask=0x02 live=0x02 ok=1
+2026-12-09T04:58:09.930Z NULLING_SEQ_STABLE ch=7 sensor=MQ2 waitedMs=14475 dir=-1 dirMs=0
+2026-12-09T04:58:09.930Z NULLING_SEQ_MCP_PREFLIGHT ch=7 write=1 read=1 value=0
+2026-12-09T04:58:19.058Z NULLING_CH_FAIL ch=7 sensor=MQ2 stage=confirm reason=no_valid_candidate count=11
+2026-12-09T04:58:19.058Z NULLING_ATTEMPT_DONE ch=7 sensor=MQ2 attempt=1 max=2 success=0 error=4 code=0
+2026-12-09T04:58:19.058Z NULLING_CHANNEL_RETRY ch=7 sensor=MQ2 attempt=2 max=2 previousError=4
+2026-12-09T04:58:28.175Z NULLING_ATTEMPT_DONE ch=7 sensor=MQ2 attempt=2 max=2 success=1 error=0 code=747
+2026-12-09T04:58:28.175Z RUNTIME_DAC_VERIFY source=nulling_seq_commit ch=7 sensor=MQ2 expected=747 readback=747 read=1 match=1
+2026-12-09T04:58:28.175Z NULLING_SEQ_RAIL why=finish mask=0x00 live=0x00 ok=1
+2026-12-09T04:58:28.175Z NULLING_SERVICE_DONE status=PartialSuccess successCount=7/8
+2026-12-09T04:58:29.187Z NULLING_SEQ_RAIL why=restore_all_on mask=0xFF live=0xFF ok=1
+2026-12-09T04:58:29.187Z NULLING_SEQ_FAILSAFE=restore_saved_profile
+2026-12-09T04:58:29.187Z NULLING_RETRY_DONE status=PartialSuccess successCount=7
+2026-12-09T04:58:29.187Z NULLING_RUNTIME_RESULT=PARTIAL_RETRY
+2026-12-09T04:58:29.188Z NULLING_RETRY_REQUIRED reason=partial_success action=operator_retry
+RUN_COMPLETE

@@ -1125,6 +1125,46 @@ bool gld1LegacyConfirm(GldAds1256Reader& ads, GldDacMux& dac,
             bestVoltage = sample.voltage;
         }
     }
+#if PGL_GLD4_GLD1_NULLING_TRIAL && defined(PGL_GLD_BOARD_PROFILE_GLD_ATEX) && PGL_GLD_BOARD_PROFILE_GLD_ATEX
+    // MQ5 and MQ2 can move their crossing beyond the initial confirm window.
+    // Track the measured crossing instead of hard-coding a sweep DAC value.
+    // Stop on any invalid measurement or I2C failure; never accept saturation.
+    if (!found && (ch == 3u || ch == 7u)) {
+        constexpr int kMaxExtraCodes = 60;
+        emitLog(logFn, "NULLING_KNEE_TRACK ch=%u sensor=%s dir=up from=%d limit=%d target=%.9f",
+                static_cast<unsigned>(ch), sensorName(ch), end + 1, kMaxExtraCodes, target);
+        for (int step = 1; step <= kMaxExtraCodes &&
+                           end + step <= static_cast<int>(board::GLD_DAC_CODE_MAX); ++step) {
+            const int code = end + step;
+            if (!writeGld1LegacyCode(dac, ch, static_cast<uint16_t>(code), tickFn)) {
+                emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=confirm reason=dac_write_failed code=%d",
+                        static_cast<unsigned>(ch), sensorName(ch), code);
+                return false;
+            }
+            bool saturationFailure = false;
+            const Snapshot sample = readGld1LegacyExactAverage(
+                ads, ch, GLD1_LEGACY_CONFIRM_COUNT, "confirm",
+                static_cast<uint16_t>(code), logFn, tickFn, false, nullptr,
+                &saturationFailure);
+            emitLog(logFn, "NULLING_KNEE_STEP ch=%u sensor=%s code=%d voltage=%.9f target=%.9f valid=%u saturated=%u",
+                    static_cast<unsigned>(ch), sensorName(ch), code, sample.voltage, target,
+                    sample.valid ? 1u : 0u, saturationFailure ? 1u : 0u);
+            if (!sample.valid) {
+                emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=confirm reason=adc_invalid code=%d",
+                        static_cast<unsigned>(ch), sensorName(ch), code);
+                return false;
+            }
+            if (sample.voltage >= target && sample.voltage >= config.minFinalV) {
+                found = true;
+                bestCode = static_cast<uint16_t>(code);
+                bestVoltage = sample.voltage;
+                emitLog(logFn, "NULLING_KNEE_FOUND ch=%u sensor=%s code=%d steps=%d",
+                        static_cast<unsigned>(ch), sensorName(ch), code, step);
+                break;
+            }
+        }
+    }
+#endif
     if (!found) {
         emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=confirm reason=no_valid_candidate count=%u",
                 static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(candidateCount));

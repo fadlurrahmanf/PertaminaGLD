@@ -1,0 +1,251 @@
+﻿Mulai: 2026-12-14T21:24:36
+Ruang kosong sandbox: 77 GB
+python di PATH: False  node di PATH: False
+--- git clone ---
+Cloning into 'C:\GLD\PertaminaGLD'...
+Updating files:   2% (203/9266)
+Updating files:   3% (278/9266)
+Updating files:   4% (371/9266)
+Updating files:   5% (464/9266)
+Updating files:   6% (556/9266)
+Updating files:   7% (649/9266)
+Updating files:   8% (742/9266)
+Updating files:   9% (834/9266)
+Updating files:  10% (927/9266)
+Updating files:  10% (990/9266)
+Updating files:  11% (1020/9266)
+Updating files:  12% (1112/9266)
+Updating files:  13% (1205/9266)
+Updating files:  14% (1298/9266)
+Updating files:  15% (1390/9266)
+Updating files:  16% (1483/9266)
+Updating files:  17% (1576/9266)
+Updating files:  18% (1668/9266)
+Updating files:  19% (1761/9266)
+Updating files:  20% (1854/9266)
+Updating files:  20% (1931/9266)
+Updating files:  21% (1946/9266)
+Updating files:  22% (2039/9266)
+Updating files:  23% (2132/9266)
+Updating files:  24% (2224/9266)
+Updating files:  25% (2317/9266)
+Updating files:  26% (2410/9266)
+Updating files:  26% (2446/9266)
+Updating files:  27% (2502/9266)
+Updating files:  28% (2595/9266)
+Updating files:  29% (2688/9266)
+Updating files:  30% (2780/9266)
+Updating files:  31% (2873/9266)
+Updating files:  31% (2942/9266)
+Updating files:  32% (2966/9266)
+Updating files:  33% (3058/9266)
+Updating files:  34% (3151/9266)
+Updating files:  35% (3244/9266)
+Updating files:  35% (3327/9266)
+Updating files:  36% (3336/9266)
+Updating files:  36% (3375/9266)
+Updating files:  37% (3429/9266)
+Updating files:  37% (3492/9266)
+Updating files:  38% (3522/9266)
+Updating files:  39% (3614/9266)
+Updating files:  40% (3707/9266)
+Updating files:  40% (3731/9266)
+Updating files:  41% (3800/9266)
+Updating files:  41% (3812/9266)
+Updating files:  41% (3863/9266)
+Updating files:  41% (3880/9266)
+Updating files:  42% (3892/9266)
+Updating files:  42% (3929/9266)
+Updating files:  43% (3985/9266)
+Updating files:  43% (4049/9266)
+Updating files:  44% (4078/9266)
+Updating files:  44% (4155/9266)
+Updating files:  45% (4170/9266)
+Updating files:  46% (4263/9266)
+Updating files:  47% (4356/9266)
+Updating files:  47% (4381/9266)
+Updating files:  48% (4448/9266)
+Updating files:  49% (4541/9266)
+Updating files:  50% (4633/9266)
+Updating files:  51% (4726/9266)
+Updating files:  52% (4819/9266)
+Updating files:  53% (4911/9266)
+Updating files:  54% (5004/9266)
+Updating files:  55% (5097/9266)
+Updating files:  56% (5189/9266)
+Updating files:  56% (5190/9266)
+Updating files:  57% (5282/9266)
+Updating files:  58% (5375/9266)
+Updating files:  58% (5420/9266)
+Updating files:  58% (5421/9266)
+Updating files:  59% (5467/9266)
+Updating files:  59% (5470/9266)
+Updating files:  59% (5506/9266)
+Updating files:  59% (5530/9266)
+Updating files:  59% (5548/9266)
+Updating files:  60% (5560/9266)
+Updating files:  60% (5598/9266)
+Updating files:  61% (5653/9266)
+Updating files:  61% (5654/9266)
+Updating files:  62% (5745/9266)
+Updating files:  62% (5763/9266)
+Updating files:  62% (5816/9266)
+Updating files:  62% (5830/9266)
+Updating files:  63% (5838/9266)
+Updating files:  63% (5851/9266)
+Updating files:  63% (5860/9266)
+Updating files:  63% (5873/9266)
+Updating files:  64% (5931/9266)
+Updating files:  64% (5944/9266)
+Updating files:  65% (6023/9266)
+Updating files:  65% (6048/9266)
+Updating files:  66% (6116/9266)
+Updating files:  66% (6174/9266)
+Updating files:  67% (6209/9266)
+Updating files:  67% (6274/9266)
+Updating files:  68% (6301/9266)
+Updating files:  69% (6394/9266)
+Updating files:  70% (6487/9266)
+Updating files:  71% (6579/9266)
+Updating files:  72% (6672/9266)
+Updating files:  73% (6765/9266)
+Updating files:  74% (6857/9266)
+Updating files:  75% (6950/9266)
+Updating files:  76% (7043/9266)
+Updating files:  77% (7135/9266)
+Updating files:  77% (7139/9266)
+Updating files:  78% (7228/9266)
+Updating files:  79% (7321/9266)
+Updating files:  80% (7413/9266)
+Updating files:  81% (7506/9266)
+Updating files:  82% (7599/9266)
+Updating files:  82% (7624/9266)
+Updating files:  83% (7691/9266)
+Updating files:  84% (7784/9266)
+Updating files:  85% (7877/9266)
+Updating files:  86% (7969/9266)
+Updating files:  87% (8062/9266)
+Updating files:  88% (8155/9266)
+Updating files:  89% (8247/9266)
+Updating files:  90% (8340/9266)
+Updating files:  91% (8433/9266)
+Updating files:  92% (8525/9266)
+Updating files:  93% (8618/9266)
+Updating files:  94% (8711/9266)
+Updating files:  95% (8803/9266)
+Updating files:  96% (8896/9266)
+Updating files:  96% (8923/9266)
+Updating files:  97% (8989/9266)
+Updating files:  98% (9081/9266)
+Updating files:  98% (9094/9266)
+Updating files:  98% (9122/9266)
+Updating files:  98% (9149/9266)
+Updating files:  99% (9174/9266)
+Updating files: 100% (9266/9266)
+Updating files: 100% (9266/9266), done.
+--- setup-pc-baru.bat ---
+==== 0/3 Prasyarat ====
+[OK] Ruang kosong 74 GB.
+==== 1/3 Penjaga push (hook Git) ====
+[OK] core.hooksPath = .githooks (hook pre-push aktif untuk clone ini).
+Menguji hook sekali (sekitar 10 detik)...
+[OK] Uji hook lulus: hash handover cocok.
+
+==== 2/3 Driver CH340 ====
+[OK] Isi paket cocok dengan manifest (6 file, versi 09/16/2024,3.9.2024.09).
+[OK] Tanda tangan katalog valid.
+[INFO] Memasang driver...
+Microsoft PnP Utility
+
+Adding driver package:  ch341ser.inf
+Driver package added successfully.
+Published Name:         oem0.inf
+
+Total driver packages:  1
+Added driver packages:  1
+
+[OK] Driver CH340 terpasang.
+[INFO] Belum ada papan CH340 terdeteksi. Colok USB papan (pakai kabel DATA, bukan kabel charge saja), lalu cek Device Manager > Ports (COM & LPT).
+
+==== 3/3 Verifikasi handover ====
+Memeriksa paket, konfigurasi, runtime dan profil ketiga model...
+[✓] 01/24  Snapshot konfigurasi, profil Node-RED dan history: hash cocok
+[✓] 02/24  Persetujuan dan hash konfigurasi plaintext
+[✓] 03/24  Paket runtime Node.js dan Node-RED: hash cocok
+[✓] 04/24  Paket runtime database: hash cocok
+[✓] 05/24  Paket driver CH340 dan tanda tangan katalog valid
+[✓] 06/24  Runtime Python dan serial GLD tersedia
+[✓] 07/24  Runtime Python dan serial CH tersedia
+[✓] 08/24  ESPTool untuk upload firmware tersedia
+[✓] 09/24  Library koneksi Dataset tersedia
+[✓] 10/24  Paket firmware Model 1 lengkap dan valid
+[✓] 11/24  Paket firmware Model 2 lengkap dan valid
+[✓] 12/24  Paket firmware Model 3 lengkap dan valid
+[✓] 13/24  Kredensial otomatis ketiga model cocok dengan paket
+[✓] 14/24  Konfigurasi AES dan MQTT tersedia serta valid
+[✓] 15/24  Konfigurasi deployment dan database valid
+[-] Info  Pemeriksaan runtime yang sudah diekstrak pada tahap statis
+[-] Info  Driver CH340 teramati pada Windows ini
+[-] Info  Tanda tangan driver perangkat yang teramati
+[-] Info  GLD/CH/Gateway fisik dan radio belum diuji oleh pemeriksaan ini
+[✓] Info  File yang diperlukan dapat dimasukkan ke commit Git
+[✓] Info  Perubahan handover sudah masuk commit lokal
+Membuat salinan bersih tanpa konfigurasi lokal tersembunyi...
+[✓] 16/24  Salinan bersih dibuat tanpa konfigurasi lokal tersembunyi
+Menguji stack salinan pada port terpisah; database sumber tidak dipakai...
+
+DAFTAR HASIL VERIFIKASI HANDOVER
+[✓] 01/24  Snapshot konfigurasi, profil Node-RED dan history: hash cocok
+[✓] 02/24  Persetujuan dan hash konfigurasi plaintext
+[✓] 03/24  Paket runtime Node.js dan Node-RED: hash cocok
+[✓] 04/24  Paket runtime database: hash cocok
+[✓] 05/24  Paket driver CH340 dan tanda tangan katalog valid
+[✓] 06/24  Runtime Python dan serial GLD tersedia
+[✓] 07/24  Runtime Python dan serial CH tersedia
+[✓] 08/24  ESPTool untuk upload firmware tersedia
+[✓] 09/24  Library koneksi Dataset tersedia
+[✓] 10/24  Paket firmware Model 1 lengkap dan valid
+[✓] 11/24  Paket firmware Model 2 lengkap dan valid
+[✓] 12/24  Paket firmware Model 3 lengkap dan valid
+[✓] 13/24  Kredensial otomatis ketiga model cocok dengan paket
+[✓] 14/24  Konfigurasi AES dan MQTT tersedia serta valid
+[✓] 15/24  Konfigurasi deployment dan database valid
+[✓] 16/24  Salinan bersih dibuat tanpa konfigurasi lokal tersembunyi
+[✗] 17/24  Hub, bridge dan layanan stack salinan berhasil dijalankan
+[✗] 18/24  Autentikasi MQTT berhasil
+[✗] 19/24  Enkripsi/dekripsi AES lokal berhasil
+[✗] 20/24  Paket AES melalui MQTT berhasil didekripsi Node-RED
+[✗] 21/24  Node-RED berhasil menulis dan membaca database
+[✗] 22/24  Node-RED berhasil menulis CSV
+[✗] 23/24  History CSV/ledger lengkap dan byte seluruh file cocok
+[✗] 24/24  Semua layanan yang dibuat pengujian sudah dihentikan
+
+INFORMASI TAMBAHAN (tidak menambah hitungan lulus)
+[-] Info  Pemeriksaan runtime yang sudah diekstrak pada tahap statis
+[-] Info  Driver CH340 teramati pada Windows ini
+[-] Info  Tanda tangan driver perangkat yang teramati
+[✓] Info  File yang diperlukan dapat dimasukkan ke commit Git
+[✓] Info  Perubahan handover sudah masuk commit lokal
+[-] Info  GLD/CH/Gateway fisik dan radio belum diuji oleh pemeriksaan ini
+
+RINGKASAN: 24/24 diuji | 16 lulus | 8 gagal | 0 dilewati
+Informasi: 4 dilewati, 0 perlu diperhatikan.
+KESIMPULAN: VERIFIKASI GAGAL / BELUM LENGKAP. Periksa tanda silang atau bagian yang dilewati.
+Perangkat fisik/radio dan operasi pada PC pengganti belum dibuktikan oleh laporan ini.
+GIT: status push ke GitHub tidak diperiksa oleh laporan ini.
+Laporan: C:\GLD\PertaminaGLD\output\handover-verification\20261214-212733-cee13b89\report.json
+
+Pemeriksaan selesai. Baca hasil dan lokasi laporan di atas.
+
+================ RINGKASAN ================
+[GAGAL] Langkah bermasalah: verifikasi
+Lihat pesan di atas dan tabel gejala di handover\README.md bagian "Jika ada yang tidak sesuai".
+Press any key to continue . . . 
+Kode keluar setup: 1
+--- driver CH340 terpasang? ---
+> Original Name:      ch341ser.inf
+  Provider Name:      wch.cn
+  Class Name:         Ports
+  Class GUID:         {4d36e978-e325-11ce-bfc1-08002be10318}
+  Driver Version:     09/16/2024 3.9.2024.9
+--- uji stack dengan traceback ---

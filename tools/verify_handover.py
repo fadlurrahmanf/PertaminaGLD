@@ -15,6 +15,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 import time
 import uuid
@@ -280,6 +281,25 @@ def copy_export(root, destination, files):
     return dict(files=len(files), bytes=bytes_copied)
 
 
+def short_work_root(clean, custom_output=False):
+    """Work root for the stack self-test, kept short on purpose.
+
+    Windows without LongPathsEnabled (the default on many PCs) fails with FileNotFoundError when
+    the extracted node_modules tree passes MAX_PATH (found by the blank-PC sandbox test). So the
+    real run uses a short folder at the drive root; tests with a custom output root stay local.
+    """
+    fallback = clean / "w"
+    if custom_output:
+        return fallback
+    for base in (Path(clean.anchor) / "gv", Path(tempfile.gettempdir()) / "gv"):
+        try:
+            base.mkdir(exist_ok=True)
+            return Path(tempfile.mkdtemp(prefix="v", dir=base))
+        except OSError:
+            continue
+    return fallback
+
+
 def run_child(command, *, cwd, log, timeout=600):
     """Never terminate unknown children; retain workspace on timeout/failure."""
     environment = dict(os.environ)
@@ -495,9 +515,7 @@ def verify(repo_root, *, static_only=False, output_root=None, git_executable=Non
             render_completed(report, printed)
             executable = clean / "apps/gld-operator/python-embed/python.exe"
             require(executable.is_file() and (clean / "tools/handover_stack.py").is_file(), "COPIED_STACK_RUNTIME_UNAVAILABLE")
-            # Short on purpose: Windows without LongPathsEnabled (default on many PCs) breaks the
-            # deep node_modules tree extracted under this folder (found by blank-PC sandbox test).
-            work = clean / "w"
+            work = short_work_root(clean, custom_output=output_root is not None)
             command = [str(executable), "-B", str(clean / "tools/handover_stack.py"), "--self-test", "--local-only",
                        "--port-offset", "10000", "--repo-root", str(clean), "--work-root", str(work), "--no-browser"]
             print("Menguji stack salinan pada port terpisah; database sumber tidak dipakai...", flush=True)

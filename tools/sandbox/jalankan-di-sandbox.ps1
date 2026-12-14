@@ -19,10 +19,14 @@ cmd.exe /c ".\setup-pc-baru.bat < nul" 2>&1 | ForEach-Object { L "$_" }
 L "Kode keluar setup: $LASTEXITCODE"
 L '--- driver CH340 terpasang? ---'
 pnputil /enum-drivers | Select-String -Context 0,4 'ch341ser' | ForEach-Object { L "$_" }
-L '--- uji stack dengan traceback ---'
-$py = "$dest\apps\gld-operator\python-embed\python.exe"
-& $py -B C:\Hasil\trace_wrapper.py $dest 2>&1 | Out-File -Encoding utf8 C:\Hasil\diag-trace.txt
-L "trace selesai, kode: $LASTEXITCODE"
+L '--- uji stack dengan traceback (jalur dalam, sama seperti verifikasi) ---'
+$ck = Get-ChildItem "$dest\output\handover-verification" -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'clean-checkout' } | Where-Object { Test-Path $_ } | Select-Object -Last 1
+if ($ck) {
+  $py = "$ck\apps\gld-operator\python-embed\python.exe"
+  L "clean-checkout: $ck (panjang jalur: $($ck.Length))"
+  & $py -B C:\Hasil\trace_wrapper.py $ck "$ck\w2" 2>&1 | Out-File -Encoding utf8 C:\Hasil\diag-trace.txt
+  L "trace selesai, kode: $LASTEXITCODE"
+} else { L 'clean-checkout tidak ditemukan' }
 L '--- salin laporan diagnostik ---'
 $rep = Get-ChildItem "$dest\output\handover-verification" -Recurse -Filter report.json -ErrorAction SilentlyContinue
 foreach ($r in $rep) { Copy-Item $r.FullName "C:\Hasil\report-$($r.Directory.Name).json" -Force; L "disalin: $($r.FullName)" }

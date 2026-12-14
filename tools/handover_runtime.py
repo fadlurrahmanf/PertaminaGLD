@@ -226,7 +226,7 @@ def extract_runtime(manifest_path, destination):
                  isinstance(item["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", item["sha256"]), "Invalid file checksum")
     _require(sum(item["size"] for item in files) <= MAX_TOTAL, "Runtime extraction too large")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="handover-extract-", dir=destination.parent) as staging:
+    with tempfile.TemporaryDirectory(prefix="x-", dir=destination.parent) as staging:
         stage = Path(staging); archive = stage / "payload.zip"; payload = stage / "runtime"; payload.mkdir()
         with archive.open("wb") as write:
             part_names = set(); part_total = 0

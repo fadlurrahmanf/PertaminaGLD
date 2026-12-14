@@ -128,7 +128,7 @@ For a descendant CH, the signed command published to
 {"cluster":"0x0065","hopList":["0x0064","0x0065"],"node":"0xF001","id":1,"ttl":600,"hex":"81010001AABBCCDD"}
 ```
 
-Without `hopList`, Gateway encodes the backward-compatible direct payload:
+Without `hopList`, Gateway encodes and CH parses the same wire payload as the backward-compatible direct form:
 
 ```text
 nodeId:uint16BE + commandId:uint16BE + ttlSec:uint16BE + commandLen:uint8 + commandBytes

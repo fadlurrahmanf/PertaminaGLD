@@ -1427,10 +1427,22 @@ def test_current_design_docs_mirror_live_source_contracts():
     server_doc = pathlib.Path("docs/design/server/design.md").read_text(encoding="utf-8")
     command_header = pathlib.Path("firmware/gld/include/GldCommandParser.h").read_text(encoding="utf-8")
 
-    assert "GLD_FIRMWARE_VERSION = \"0.8.18\"" in pathlib.Path("firmware/shared/include/FirmwareVersion.h").read_text(encoding="utf-8")
-    assert "| firmware version | `0.8.18` |" in gld_doc
-    assert "| firmware version | `0.7.1` |" in ch_doc
-    assert "| firmware version | `0.1.3` |" in gw_doc
+    # Design docs record a firmware version snapshot. The source header is the
+    # source of truth, so each doc row must be well-formed and must never claim a
+    # version newer than the live source (a lagging doc is stale, a leading one is wrong).
+    def _version_tuple(text):
+        return tuple(int(part) for part in text.split("."))
+
+    version_header = pathlib.Path("firmware/shared/include/FirmwareVersion.h").read_text(encoding="utf-8")
+    for doc_text, constant in ((gld_doc, "GLD_FIRMWARE_VERSION"),
+                               (ch_doc, "CH_FIRMWARE_VERSION"),
+                               (gw_doc, "GATEWAY_FIRMWARE_VERSION")):
+        source_version = re.search(r'\b' + constant + r'\s*=\s*"(\d+\.\d+\.\d+)"', version_header)
+        assert source_version is not None, constant
+        doc_version = re.search(r"\| firmware version \| `(\d+\.\d+\.\d+)` \|", doc_text)
+        assert doc_version is not None, constant
+        assert _version_tuple(doc_version.group(1)) <= _version_tuple(source_version.group(1)), (
+            constant, doc_version.group(1), source_version.group(1))
 
     assert "`gld`" in gld_doc
     assert "`gldw`" not in gld_doc

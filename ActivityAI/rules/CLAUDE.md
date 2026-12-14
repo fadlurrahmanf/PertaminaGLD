@@ -47,7 +47,7 @@ pio device monitor -p <COMx> -b 115200 --raw
 | `ch1` | CH1 - ID 0x0064 | COM39 |
 | `ch2` | CH2 - ID 0x0065 | COM38 |
 | `ch3` | CH3 - ID 0x0066, GLD parent in current bench | COM5 |
-| `gw` | Gateway MESH+MQTT bridge (ID 0x006F) | COM3 |
+| `gw` | Gateway MESH+MQTT bridge (ID 0x0001, GwConfig.h GATEWAY_ID; server accepts 0x0001-0x000F) | COM3 |
 
 `ch1` is the base/default CH env. For multi-hop topology use `ch1`, `ch2`, and `ch3`; active parent routing is discovered automatically through CH_CONFIG and is not flashed as a static parent.
 

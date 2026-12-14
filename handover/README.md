@@ -26,9 +26,10 @@ memerlukan operator menekan Start/Stop dan memeriksa CSV pada PC kedua.
 3. Untuk penggunaan sebenarnya, tutup Hub/stack lama melalui terminalnya
    setelah rekaman selesai, lalu jalankan `start-handover.bat`. Terminal tetap
    terlihat dan browser Hub dibuka. Jangan menjalankan dua launcher sekaligus.
-4. Jika Windows meminta izin pemasangan driver CH340 yang belum tersedia,
-   izinkan paket driver bertanda tangan yang disertakan. Verifier hanya
-   memeriksa paket driver; tidak memasangnya.
+4. Jika driver CH340 belum terpasang, jalankan `tools\install_ch340_driver.bat`
+   (setujui prompt UAC). Skrip memeriksa hash dan tanda tangan paket, memasang
+   dengan `pnputil`, lalu melaporkan hasilnya. `tools\install_ch340_driver.bat /check`
+   hanya memeriksa tanpa memasang. Verifier handover sendiri tidak memasang apa pun.
 5. Sambungkan perangkat, pilih COM yang benar pada PC tersebut, dan periksa
    status perangkat. Untuk Dataset Wi-Fi gunakan catu 24 V dan hotspot GLD.
    Koneksi hotspot lokal tidak menyediakan Internet.
@@ -47,6 +48,59 @@ Jika PC belum memiliki alamat LAN, launcher handover menjalankan broker MQTT
 di loopback agar Hub, Dataset lokal, Node-RED dan database tetap dapat dibuka.
 Dalam kondisi ini CH/Gateway atau perangkat jaringan lain belum dapat mengakses
 broker dari luar PC; sambungkan LAN yang sesuai untuk operasi jaringan penuh.
+
+## Checklist PC baru dari nol
+
+Jalankan berurutan. Setiap langkah punya tanda berhasil dan tindakan jika gagal.
+
+1. **Prasyarat PC**: Windows 10/11 64-bit, Git for Windows, ruang kosong minimal
+   12 GB (repo 3,3 GB + ekstraksi runtime), kabel USB data.
+2. **Clone**: `git clone https://github.com/fadlurrahmanf/PertaminaGLD C:\GLD\PertaminaGLD`
+   (jangan Download ZIP dan jangan path panjang).
+3. **Aktifkan penjaga push**: `tools\install_git_hooks.bat`. Tanda berhasil:
+   `[OK] Uji hook lulus`. (`verifikasi-handover.bat` dan `start-handover.bat`
+   juga mengaktifkannya otomatis.)
+4. **Driver CH340**: `tools\install_ch340_driver.bat`. Tanda berhasil:
+   `[OK] Driver CH340 terpasang` atau `sudah ada di Driver Store`.
+5. **Verifikasi**: `verifikasi-handover.bat`. Tanda berhasil: `24/24` dan
+   `SOFTWARE HANDOVER LULUS`.
+6. **Jalankan**: `start-handover.bat`, atau `apps\operator-hub\run-operator-hub.bat`
+   untuk Hub saja. Buka `http://127.0.0.1:5173/`, pilih COM, Connect.
+7. **Bukti perangkat**: colok satu CH dan satu GLD, Connect, lihat log serial.
+   Ini satu-satunya langkah yang tidak dibuktikan oleh verifikasi otomatis.
+
+### Jika ada yang tidak sesuai
+
+| Gejala | Penyebab umum | Tindakan |
+|---|---|---|
+| `clone` gagal: path too long / `Filename too long` | Path Windows 260 karakter | `git config --global core.longpaths true`, clone ke `C:\GLD` |
+| `No space left on device` saat clone/verifikasi | Disk penuh | Kosongkan minimal 12 GB; hapus folder `output\handover-verification\*` lama |
+| Verifikasi gagal di 01 atau 02 (hash) | `handover/state` diubah tanpa memperbarui hash, atau akhir baris diubah | Lihat "Jika hash tidak cocok" di bawah |
+| Verifikasi gagal di 17-24 dengan `OSError` | Disk penuh atau path terlalu panjang | Pindah ke `C:\GLD`, kosongkan disk |
+| `python.exe` / `node.exe` diblokir | Antivirus atau SmartScreen | Izinkan folder repo di antivirus; jangan pakai ZIP (tanda "Mark of the Web") |
+| `.bat` error `label` / `batch label not found` | File `.bat` berakhir baris LF | `git config core.autocrlf true`, lalu `git rm --cached -r . && git reset --hard`, atau clone ulang (`.gitattributes` sudah memaksa CRLF) |
+| Port 5173/5174/5273/5373/1884/1880 bentrok | Hub/stack lama masih jalan | Tutup terminal launcher lama (Ctrl+C); preflight Hub menampilkan port yang dipakai |
+| COM port tidak muncul | Driver belum ada, kabel hanya charge, board tidak boot | `tools\install_ch340_driver.bat /check`; ganti kabel data; cek Device Manager > Ports |
+| UAC ditolak saat pasang driver | Bukan admin | Klik kanan `install_ch340_driver.bat` > Run as administrator |
+| Windows meminta restart setelah driver | Kode 3010 dari pnputil | Restart, lalu `install_ch340_driver.bat /check` |
+| Git menolak push dengan `PUSH DIBATALKAN` | Hash handover tidak cocok (hook pre-push) | Lihat "Jika hash tidak cocok" |
+| `git hook run` tidak dikenal | Git lebih lama dari 2.36 | Update Git, atau jalankan `verify_handover.py --static-only` manual |
+
+### Jika hash tidak cocok
+
+Hash terkunci di `handover/state/snapshot-manifest.json` (sha256, size, totalBytes)
+dan `handover/plaintext-authorization.json`. Setelah mengubah file di
+`handover/state/`, hitung ulang sha256/size file itu di kedua berkas, lalu
+jalankan:
+
+```powershell
+apps\gld-operator\python-embed\python.exe -B tools\verify_handover.py --repo-root . --static-only
+```
+
+Jangan menimpa `plaintext-authorization.json` tanpa persetujuan pemilik, karena
+berkas itu adalah izin menyimpan kredensial plaintext. Jika hash berbeda hanya
+karena akhir baris, periksa `.gitattributes` (`handover/state/** -text`) dan
+`git config core.autocrlf`; jangan edit hash untuk menutupi perbedaan itu.
 
 ## Apa yang dibawa
 

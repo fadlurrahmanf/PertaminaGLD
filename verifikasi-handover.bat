@@ -3,6 +3,8 @@ chcp 65001 >nul
 setlocal
 title Verifikasi_Handover_GLD
 cd /d "%~dp0"
+rem Aktifkan hook pre-push otomatis (diam-diam, tidak pernah memblokir).
+call "%~dp0tools\install_git_hooks.bat" /quiet
 set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
 set "PGL_VERIFY_PYTHON=%~dp0apps\gld-operator\python-embed\python.exe"

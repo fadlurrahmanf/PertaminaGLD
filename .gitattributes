@@ -12,3 +12,7 @@ handover/plaintext-authorization.json -text
 
 # Git hooks harus LF agar dapat dijalankan sh di Windows.
 .githooks/* text eol=lf
+
+# .bat/.cmd wajib CRLF: cmd.exe gagal membaca label (goto/call :x) pada file LF.
+*.bat text eol=crlf
+*.cmd text eol=crlf

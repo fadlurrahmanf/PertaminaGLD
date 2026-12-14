@@ -1,0 +1,21 @@
+<Configuration>
+  <!-- Uji PC kosong: Windows Sandbox bersih, tanpa Python/Node/driver/Git milik PC ini. -->
+  <!-- Klik dua kali file ini. Hasil ada di folder hasil (log.txt) di sebelah file ini. -->
+  <VGpu>Disable</VGpu>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\Program Files\Git</HostFolder>
+      <SandboxFolder>C:\GitHost</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>D:\Github\PertaminaGLD\tools\sandbox</HostFolder>
+      <SandboxFolder>C:\Hasil</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Hasil\jalankan-di-sandbox.ps1</Command>
+  </LogonCommand>
+</Configuration>

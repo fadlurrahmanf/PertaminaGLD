@@ -104,6 +104,15 @@ berkas itu adalah izin menyimpan kredensial plaintext. Jika hash berbeda hanya
 karena akhir baris, periksa `.gitattributes` (`handover/state/** -text`) dan
 `git config core.autocrlf`; jangan edit hash untuk menutupi perbedaan itu.
 
+## Uji PC kosong dengan Windows Sandbox (opsional)
+
+Untuk meniru PC baru tanpa PC kedua: aktifkan Windows Sandbox sekali (PowerShell
+sebagai Administrator: `Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All`,
+lalu restart). Lalu klik dua kali `tools\sandbox\uji-pc-kosong.wsb`. Sandbox
+meng-clone dari GitHub, menjalankan `setup-pc-baru.bat`, dan menulis
+`tools\sandbox\log.txt`. Perlu sekitar 10 GB kosong di C:. Sandbox memakai
+Git milik PC ini (read-only); Python, Node, dan driver sengaja tidak ada.
+
 ## Apa yang dibawa
 
 - `runtime/windows-x64`: Node.js 26.5.0, Node-RED 5.0.1, Aedes, dan modul MySQL.

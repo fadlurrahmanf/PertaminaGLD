@@ -83,3 +83,5 @@ Desktop.ini
 
 # Spreadsheet inspection dumps are local generated artifacts
 *.xlsx.inspect.ndjson
+
+tools/sandbox/log.txt

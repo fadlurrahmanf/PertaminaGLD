@@ -42,7 +42,7 @@ jobs:
         run: |
           python -m unittest discover -s firmware/tools/tests -p 'test_*.py' -v
           python -m unittest discover -s tools/tests -p 'test_*.py' -v
-          for suite in server/nodered/tests apps/gld-operator/tests; do
+          for suite in server/nodered/tests; do
             if compgen -G "$suite/test_*.py" > /dev/null; then
               python -m unittest discover -s "$suite" -p 'test_*.py' -v
             fi
@@ -74,6 +74,22 @@ jobs:
       - name: Verify handover hashes (static)
         shell: cmd
         run: apps\gld-operator\python-embed\python.exe -B tools\verify_handover.py --repo-root . --static-only
+
+  operator-tests:
+    # Windows-only operator code (WinDLL Wi-Fi backend, bundled python-embed).
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: GLD Operator and Operator Hub unit tests
+        shell: cmd
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          apps\gld-operator\python-embed\python.exe -m unittest discover -s apps\gld-operator\tests -p "test_*.py"
+          if errorlevel 1 exit /b 1
+          apps\gld-operator\python-embed\python.exe -m unittest discover -s apps\operator-hub\tests -p "test_*.py"
 
   platformio-build:
     runs-on: ubuntu-latest

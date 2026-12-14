@@ -85,3 +85,5 @@ Desktop.ini
 *.xlsx.inspect.ndjson
 
 tools/sandbox/log.txt
+tools/sandbox/report-*.json
+tools/sandbox/diag-*

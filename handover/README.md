@@ -57,7 +57,9 @@ Jalankan berurutan. Setiap langkah punya tanda berhasil dan tindakan jika gagal.
    12 GB (repo 3,3 GB + salinan uji 3 GB), kabel USB data. `setup-pc-baru.bat`
    menolak jalan jika ruang kosong di drive kurang dari 10 GB. Setiap verifikasi
    yang gagal meninggalkan salinan sekitar 3 GB di `output\handover-verification`;
-   hapus folder itu sebelum mengulang jika disk menipis.
+   hapus folder itu sebelum mengulang jika disk menipis. Uji stack juga memakai
+   folder kerja pendek `<drive>\gv\vXXXX` (menghindari batas 260 karakter Windows
+   jika jalur panjang tidak diaktifkan); folder itu aman dihapus setelah verifikasi.
 2. **Clone**: `git clone https://github.com/fadlurrahmanf/PertaminaGLD C:\GLD\PertaminaGLD`
    (jangan Download ZIP dan jangan path panjang).
 3. **Setup otomatis**: klik dua kali `setup-pc-baru.bat` (satu-satunya file yang

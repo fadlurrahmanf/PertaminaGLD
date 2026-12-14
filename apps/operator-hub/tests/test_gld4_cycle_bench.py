@@ -60,8 +60,21 @@ class GLD4CycleBench(TestCase):
                 self.execute({**self.payload, **changes})
         bad = {**self.state, "info": {**self.state["info"], "power": {"mode": "battery", "externalPower": False}}}
         with self.assertRaises(RuntimeError): self.execute(state=bad)
-        bad = {**self.state, "info": {**self.state["info"], "model": {"activeNullingProfileId": 0}}}
-        with self.assertRaises(RuntimeError): self.execute(state=bad)
+        # A never-nulled board may be re-uploaded: NVS is preserved, nothing to lose.
+        fresh = {**self.state, "info": {**self.state["info"], "model": {"activeNullingProfileId": 0}}}
+        self.execute(state=fresh)
+
+    def test_unidentified_board_uploads_as_blank_without_waiting_for_identity(self):
+        env = "gld_atex_model_1_running_dataset_candidate"
+        self.package["manifest"] = {**self.package["manifest"], "environment": env}
+        payload = {**self.payload, "model": "gld4_model_1_bench"}
+        blank = {**self.state, "info": None}
+        with mock.patch.object(hub, "validate_selected_package", return_value=self.package["manifest"]), \
+             mock.patch.object(hub, "validated_gld4_bench_profile", return_value=self.verified["info"]["modelProfileId"]):
+            calls = self.execute(payload, state=blank)
+        upload = [data for path, data in calls if path == "/api/firmware/upload"][0]
+        self.assertTrue(upload["freshBoard"])
+        self.assertFalse(upload["resetNvs"])
 
     def test_wrong_post_flash_board_or_model_is_not_success(self):
         for changes in ({"boardProfile": "GLD2"}, {"modelProfileId": "wrong"}):

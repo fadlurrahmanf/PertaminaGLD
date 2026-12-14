@@ -1695,6 +1695,11 @@ class Handler(SimpleHTTPRequestHandler):
             raise RuntimeError("connect the device first")
         if state.get("port") != port:
             raise RuntimeError("selected port must match the connected device")
+        if (not fresh_board and not initial_firmware and not recovery and not reset_nvs and
+                env in GLD4_MODEL_BENCH_ENVIRONMENTS and not state.get("info")):
+            # Upload must not wait for or depend on board identity: a board that
+            # does not answer is treated as blank and gets the complete flash set.
+            fresh_board = True
         if not initial_firmware and not recovery and not fresh_board and not state.get("info"):
             raise RuntimeError("connect and identify the device first")
         if fresh_board and state.get("info"):
@@ -1719,9 +1724,10 @@ class Handler(SimpleHTTPRequestHandler):
                 isinstance(stream, str) and bool(stream)
             )
             if ((board_profile not in {"GLD3 WROOM-1U-N16R8", "GLD ATEX MotherBoardGLDVer2"} and not legacy_com7_study) or
-                    power.get("mode") != "24v" or not power.get("externalPower") or
-                    (env != GLD4_THERMAL_STUDY_ENV and nulling_missing)):
-                raise RuntimeError("Kandidat GLD4 memerlukan board fisik terkonfirmasi, firmware yang dikenali, catu 24 V dan profil nulling aktif")
+                    power.get("mode") != "24v" or not power.get("externalPower")):
+                # A missing nulling profile does not block re-uploading the app:
+                # NVS is preserved and a never-nulled board has nothing to lose.
+                raise RuntimeError("Kandidat GLD4 memerlukan board fisik terkonfirmasi, firmware yang dikenali, dan catu 24 V")
             if board_profile == "GLD ATEX MotherBoardGLDVer2":
                 target_id = expected_identity_after_upload(device, info.get("deviceId"), False)
                 identity = read_atex_identity(host, state, port, target_id)

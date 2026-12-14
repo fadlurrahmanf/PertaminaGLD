@@ -43,7 +43,7 @@ jobs:
           python -m unittest discover -s firmware/tools/tests -p 'test_*.py' -v
           python -m unittest discover -s tools/tests -p 'test_*.py' -v
           for suite in server/nodered/tests apps/gld-operator/tests; do
-            if [[ -d "$suite" ]]; then
+            if compgen -G "$suite/test_*.py" > /dev/null; then
               python -m unittest discover -s "$suite" -p 'test_*.py' -v
             fi
           done

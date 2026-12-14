@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 APP = REPO / "apps/gld-operator"
-sys.path.insert(0, str(REPO / "tmp/wireless-stage2/e2e"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(APP))
 from wire_peer import Engine, PASSWORD
 from wireless_dataset_replay import WirelessDatasetReplayCollector

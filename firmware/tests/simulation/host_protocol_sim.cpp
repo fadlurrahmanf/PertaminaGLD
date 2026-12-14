@@ -12,8 +12,8 @@
 // Topology simulated:
 //   GLD1 (0xF001) --STAR-->  CH-B (0x0064, depth 2)
 //   GLD2 (0xF002) --STAR-->  CH-B
-//   CH-B --MESH--> CH-A (0x0001, depth 1, CH-B's configured parent)
-//   CH-A --MESH--> Gateway (0x006F)
+//   CH-B --MESH--> CH-A (0x0065, depth 1, CH-B's configured parent)
+//   CH-A --MESH--> Gateway (0x0001)
 //
 // The CH-A uplink-relay + hop-by-hop child ACK logic (the H1 fix merged into
 // firmware/ch/src/ChStarMeshRuntimeMain.cpp) is Arduino-bound and can't be
@@ -153,8 +153,8 @@ int main(int argc, char** argv) {
     constexpr uint16_t GLD1_ID = 0xF001;
     constexpr uint16_t GLD2_ID = 0xF002;
     constexpr uint16_t CH_B_ID = 0x0064;  // depth-2 CH, direct parent of both GLDs
-    constexpr uint16_t CH_A_ID = 0x0001;  // depth-1 CH, CH-B's configured parent
-    constexpr uint16_t GATEWAY_ID = 0x006F;
+    constexpr uint16_t CH_A_ID = 0x0065;  // depth-1 CH, CH-B's configured parent
+    constexpr uint16_t GATEWAY_ID = 0x0001;  // GwConfig.h GATEWAY_ID; server accepts 0x0001-0x000F
 
     std::printf("=== SCENARIO 1: end-to-end alarm relay through a 2-hop CH mesh (H1 regression) ===\n");
 

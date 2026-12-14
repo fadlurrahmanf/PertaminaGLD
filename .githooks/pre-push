@@ -1,0 +1,17 @@
+#!/bin/sh
+# Blokir push jika hash handover tidak cocok dengan file aslinya.
+# Pemeriksaan statis saja (~10 detik): tidak menyentuh perangkat atau jaringan.
+root="$(git rev-parse --show-toplevel)"
+py="$root/apps/gld-operator/python-embed/python.exe"
+[ -x "$py" ] || py="$(command -v python3 || command -v python)"
+echo "pre-push: memeriksa integritas handover..."
+if ! PYTHONUTF8=1 "$py" -B "$root/tools/verify_handover.py" --repo-root "$root" --static-only >/tmp/pgl-prepush.log 2>&1; then
+  grep -E "✗|RINGKASAN|KESIMPULAN" /tmp/pgl-prepush.log
+  echo ""
+  echo "PUSH DIBATALKAN: handover tidak konsisten."
+  echo "Jika Anda mengubah file di handover/state, perbarui hash di"
+  echo "handover/state/snapshot-manifest.json dan handover/plaintext-authorization.json."
+  echo "(Darurat saja: git push --no-verify)"
+  exit 1
+fi
+echo "pre-push: handover OK."

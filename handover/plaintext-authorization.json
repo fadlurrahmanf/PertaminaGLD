@@ -7,7 +7,7 @@
     "handover/state/config/system.json": "cb24a81fa24bf6132a46b4fc0164160a7de0cbcd1b882d4fb54752c9a00e70b7",
     "handover/state/config/source-server.env": "833cd46075b814857dfdc1ff506c62060bc06a82cc7c441254daa1f30ae0e564",
     "handover/state/config/source-broker.json": "d202a20f708aecbcf5cc1aa1e55ba8d3894f486e635d38ec6a8f1d68cfc1353b",
-    "handover/state/nodered/settings.js": "dc9acbca8586752894534dd285d45fd9b829fd87de17fc6616e1862e9ae7687e",
+    "handover/state/nodered/settings.js": "1243f7c36ad88e70cc8214a49339abcf0b7ac12e83f320fce58caa4197f6297a",
     "handover/state/nodered/flows.json": "4020e20b7f703866c751c5f6099e885786f908a4506b72e387014d17dbcdbbea",
     "handover/state/nodered/flows_cred.json": "bfcb40f9d10e0452885530cc464c51513dce771ace4fa6b9ed54460b3129c351",
     "handover/state/nodered/.config.runtime.json": "6187a60c941f1957636395eeb014d6e661d7c5f38ec8b0a4c59640cd174d9c56",

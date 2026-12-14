@@ -9,3 +9,6 @@ handover/runtime/** -text
 handover/drivers/** -text
 handover/deployment.json -text
 handover/plaintext-authorization.json -text
+
+# Git hooks harus LF agar dapat dijalankan sh di Windows.
+.githooks/* text eol=lf

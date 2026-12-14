@@ -178,3 +178,17 @@ New version entries go in `firmware/versions/version.md` and must update `firmwa
 - Only update `docs/chat/fullchat.md` and `docs/chat/summary.md` when the user explicitly says `save`.
 - For large or risky tasks, ask 10–25 clarifying questions before implementing.
 - **Activity log:** Before non-trivial work, read `ActivityAI/codexactivity.md` to check for Codex conflicts. Before changing files/state, using hardware/COM ports, deploying, touching databases, or running long work, write `PLANNED` or `ACTIVE` in `ActivityAI/claudeactivity.md` with exact scope/files/resources. After work completes or blocks, append/update `DONE` or `BLOCKED` in `ActivityAI/claudeactivity.md`. See `ActivityAI/claudeactivity.md` for format and ownership table.
+
+## Handover Integrity Guard
+
+Setiap perubahan pada `handover/state/**` WAJIB diikuti pembaruan hash di
+`handover/state/snapshot-manifest.json` (sha256, size, totalBytes) dan
+`handover/plaintext-authorization.json`. Jalankan sebelum push:
+
+```powershell
+apps\gld-operator\python-embed\python.exe -B tools\verify_handover.py --repo-root . --static-only
+```
+
+Aktifkan penjaga otomatis sekali per clone dengan `tools\install_git_hooks.bat`
+(hook `.githooks/pre-push` memblokir push jika hash tidak cocok). CI job
+`handover-integrity` menjalankan pemeriksaan yang sama di GitHub.

@@ -25,8 +25,8 @@
     },
     {
       "path": "nodered/settings.js",
-      "size": 26766,
-      "sha256": "dc9acbca8586752894534dd285d45fd9b829fd87de17fc6616e1862e9ae7687e",
+      "size": 26783,
+      "sha256": "1243f7c36ad88e70cc8214a49339abcf0b7ac12e83f320fce58caa4197f6297a",
       "role": "nodered-profile",
       "sourcePath": "C:\\Users\\MSI\\.node-red\\settings.js"
     },
@@ -1536,5 +1536,5 @@
       "sourcePath": "D:\\Github\\PertaminaGLD\\apps\\gld-operator\\output\\datasets\\workflow_e3b7b84359f045348a81085c0976bb41.jsonl"
     }
   ],
-  "totalBytes": 446216422
+  "totalBytes": 446216439
 }

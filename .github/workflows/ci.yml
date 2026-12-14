@@ -63,6 +63,16 @@ jobs:
       - name: Verify generated files and patch hygiene
         run: git diff --check
 
+  handover-integrity:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify handover hashes (static)
+        shell: cmd
+        run: apps\gld-operator\python-embed\python.exe -B tools\verify_handover.py --repo-root . --static-only
+
   platformio-build:
     runs-on: ubuntu-latest
     timeout-minutes: 35

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Panduan Pakai di PC Tujuan - Sistem GLD</title>
+<style>
+@page{size:A4;margin:16mm}
+body{font-family:Segoe UI,Arial,sans-serif;font-size:11pt;color:#111;line-height:1.45}
+h1{font-size:19pt;margin:0 0 2pt}.sub{color:#555;margin:0 0 10pt}
+h2{font-size:13pt;margin:13pt 0 4pt;border-bottom:2px solid #1a5fb4;padding-bottom:2pt}
+.box{border:1px solid #999;border-radius:4px;padding:6pt 9pt;margin:4pt 0}
+.ok{background:#eaf6ea;border-color:#5a9}.warn{background:#fff6e0;border-color:#c93}
+code{font-family:Consolas,monospace;background:#f1f1f1;padding:0 3px;border-radius:3px}
+pre{font-family:Consolas,monospace;background:#f1f1f1;padding:6pt 8pt;border-radius:4px;margin:4pt 0}
+table{border-collapse:collapse;width:100%;margin-top:4pt}td,th{border:1px solid #999;padding:4pt 6pt;text-align:left;vertical-align:top}
+th{background:#e8eef7}li{margin:2pt 0}.chk{font-size:13pt}
+</style></head><body>
+<h1>Panduan Pakai di PC Tujuan</h1>
+<p class="sub">Sistem GLD (Hub, MQTT, Node-RED, database, driver CH340). Teruji lulus 24/24 di Windows bersih, commit 4673c446.</p>
+
+<h2>Sebelum mulai</h2>
+<ul>
+<li class="chk">&#9744; Windows 10/11 64-bit</li>
+<li class="chk">&#9744; <b>Git for Windows</b> sudah terpasang</li>
+<li class="chk">&#9744; Ruang kosong minimal <b>12 GB</b> di drive tujuan</li>
+<li class="chk">&#9744; Kabel USB <b>data</b> (bukan kabel khusus charger) dan koneksi internet untuk clone</li>
+</ul>
+
+<h2>Langkah 1. Ambil proyek</h2>
+<p>Buka PowerShell atau Git Bash, jalankan:</p>
+<pre>git clone https://github.com/fadlurrahmanf/PertaminaGLD C:\GLD\PertaminaGLD</pre>
+<p>Pakai jalur pendek seperti di atas. Jangan Download ZIP dan jangan memakai folder yang dalam.</p>
+
+<h2>Langkah 2. Setup otomatis</h2>
+<p>Buka folder <code>C:\GLD\PertaminaGLD</code>, klik dua kali <b><code>setup-pc-baru.bat</code></b>. Ini satu-satunya file yang perlu dijalankan di tahap ini.</p>
+<ul><li>Saat muncul izin administrator (UAC) untuk driver CH340, pilih <b>Yes</b>.</li><li>Tunggu sekitar 5 menit.</li></ul>
+<div class="box ok"><b>Berhasil bila</b> tampil <code>[OK] Semua langkah lulus</code> dan <code>24/24</code>.</div>
+
+<h2>Langkah 3. Jalankan sistem</h2>
+<p>Klik dua kali <b><code>start-handover.bat</code></b>. Biarkan jendela terminal tetap terbuka. Browser membuka Hub di <code>http://127.0.0.1:5173/</code>. Jangan menjalankan dua launcher sekaligus.</p>
+
+<h2>Langkah 4. Pakai perangkat</h2>
+<ul>
+<li>Colok CH dan GLD lewat USB. Di Hub pilih port COM yang benar, lalu klik <b>Connect</b>.</li>
+<li>Dataset lewat Wi-Fi: catu 24 V, sambungkan Wi-Fi PC ke hotspot GLD.</li>
+<li>Akhiri rekaman dengan <b>Stop</b> sebelum menutup aplikasi.</li>
+<li>Menutup sistem: tekan <b>Ctrl+C</b> di terminal launcher.</li>
+</ul>
+<div class="box warn"><b>Belum dibuktikan oleh uji otomatis:</b> koneksi perangkat fisik (GLD, CH, Gateway) dan firmware. Pertama kali, colok satu CH dan satu GLD, klik Connect, lihat log serial. Jika gagal, foto layarnya.</div>
+
+<h2>Jika ada yang gagal</h2>
+<table>
+<tr><th style="width:42%">Gejala</th><th>Tindakan</th></tr>
+<tr><td><code>[GAGAL] Ruang kosong ... hanya X GB</code></td><td>Kosongkan disk sampai minimal 12 GB, atau pakai drive lain.</td></tr>
+<tr><td><code>clone</code> gagal: "Filename too long"</td><td><code>git config --global core.longpaths true</code>, lalu clone ke <code>C:\GLD</code>.</td></tr>
+<tr><td>Driver CH340 tidak terpasang</td><td>Jalankan <code>tools\install_ch340_driver.bat</code>, setujui UAC.</td></tr>
+<tr><td><code>.bat</code> error "label not found"</td><td>Clone ulang dari GitHub. Jangan menyalin file lewat ZIP.</td></tr>
+<tr><td>Disk menipis setelah beberapa kali verifikasi</td><td>Hapus isi <code>output\handover-verification</code> dan folder <code>C:\gv</code>.</td></tr>
+<tr><td>Setup berhenti di tengah / pesan lain</td><td>Foto layar penuh, kirim ke pengembang. Detail: <code>handover\README.md</code>, bagian "Jika ada yang tidak sesuai".</td></tr>
+</table>
+</body></html>

@@ -495,7 +495,9 @@ def verify(repo_root, *, static_only=False, output_root=None, git_executable=Non
             render_completed(report, printed)
             executable = clean / "apps/gld-operator/python-embed/python.exe"
             require(executable.is_file() and (clean / "tools/handover_stack.py").is_file(), "COPIED_STACK_RUNTIME_UNAVAILABLE")
-            work = clean / "archive/apps/runtime/verification"
+            # Short on purpose: Windows without LongPathsEnabled (default on many PCs) breaks the
+            # deep node_modules tree extracted under this folder (found by blank-PC sandbox test).
+            work = clean / "w"
             command = [str(executable), "-B", str(clean / "tools/handover_stack.py"), "--self-test", "--local-only",
                        "--port-offset", "10000", "--repo-root", str(clean), "--work-root", str(work), "--no-browser"]
             print("Menguji stack salinan pada port terpisah; database sumber tidak dipakai...", flush=True)

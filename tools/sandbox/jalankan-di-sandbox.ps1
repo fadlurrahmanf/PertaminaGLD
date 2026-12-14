@@ -19,9 +19,13 @@ cmd.exe /c ".\setup-pc-baru.bat < nul" 2>&1 | ForEach-Object { L "$_" }
 L "Kode keluar setup: $LASTEXITCODE"
 L '--- driver CH340 terpasang? ---'
 pnputil /enum-drivers | Select-String -Context 0,4 'ch341ser' | ForEach-Object { L "$_" }
+L '--- uji stack dengan traceback ---'
+$py = "$dest\apps\gld-operator\python-embed\python.exe"
+& $py -B C:\Hasil\trace_wrapper.py $dest 2>&1 | Out-File -Encoding utf8 C:\Hasil\diag-trace.txt
+L "trace selesai, kode: $LASTEXITCODE"
 L '--- salin laporan diagnostik ---'
 $rep = Get-ChildItem "$dest\output\handover-verification" -Recurse -Filter report.json -ErrorAction SilentlyContinue
 foreach ($r in $rep) { Copy-Item $r.FullName "C:\Hasil\report-$($r.Directory.Name).json" -Force; L "disalin: $($r.FullName)" }
-Get-ChildItem "$dest\output" -Recurse -Include *.log,*.txt -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { Copy-Item $_.FullName ("C:\Hasil\diag-" + $_.Name) -Force -ErrorAction SilentlyContinue; L "diag: $($_.FullName)" }
+Get-ChildItem "$dest\output\handover-verification" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch 'clean-checkout\\(apps|tools|docs|handover)' -and ($_.Name -in 'stack-diagnostic.log','stack-result.json' -or $_.Extension -eq '.log') } | Select-Object -First 30 | ForEach-Object { Copy-Item $_.FullName ("C:\Hasil\diag-" + $_.Name) -Force -ErrorAction SilentlyContinue; L "diag: $($_.FullName)" }
 Get-WinEvent -FilterHashtable @{LogName='Application';Level=2;StartTime=(Get-Date).AddMinutes(-30)} -MaxEvents 15 -ErrorAction SilentlyContinue | ForEach-Object { L "EVT: $($_.ProviderName): $($_.Message.Split([char]10)[0])" }
 L "Selesai: $(Get-Date -Format s)"

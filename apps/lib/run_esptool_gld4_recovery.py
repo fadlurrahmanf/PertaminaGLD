@@ -14,7 +14,12 @@ import zlib
 from pathlib import Path
 
 LIB = Path(__file__).resolve().parent
-sys.path.insert(0, str(LIB / "esptool" / "vendor"))
+# The bundled vendor/ wheels are Windows builds. Keep them first on Windows (unchanged
+# behaviour) but only as a fallback elsewhere, so host tests/CI use system packages.
+if sys.platform == "win32":
+    sys.path.insert(0, str(LIB / "esptool" / "vendor"))
+else:
+    sys.path.append(str(LIB / "esptool" / "vendor"))
 sys.path.insert(0, str(LIB / "esptool"))
 
 import esptool

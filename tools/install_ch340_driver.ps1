@@ -53,7 +53,7 @@ try {
       Say 'Memerlukan izin Administrator. Setujui prompt UAC yang muncul...' 'INFO'
       try {
         $args = @('-NoProfile','-ExecutionPolicy','Bypass','-File',"`"$PSCommandPath`"",'-Elevated','-NoPause')
-        $proc = Start-Process powershell.exe -Verb RunAs -ArgumentList $args -Wait -PassThru
+        $proc = Start-Process (Join-Path $PSHOME 'powershell.exe') -Verb RunAs -ArgumentList $args -Wait -PassThru
         if ($proc.ExitCode -eq 0) { Say 'Pemasangan selesai (lihat jendela admin). Memeriksa ulang...' 'OK' }
         else { Say "Pemasangan oleh jendela admin gagal (kode $($proc.ExitCode))." 'GAGAL'; Done 1 }
       } catch {

@@ -54,7 +54,10 @@ broker dari luar PC; sambungkan LAN yang sesuai untuk operasi jaringan penuh.
 Jalankan berurutan. Setiap langkah punya tanda berhasil dan tindakan jika gagal.
 
 1. **Prasyarat PC**: Windows 10/11 64-bit, Git for Windows, ruang kosong minimal
-   12 GB (repo 3,3 GB + ekstraksi runtime), kabel USB data.
+   12 GB (repo 3,3 GB + salinan uji 3 GB), kabel USB data. `setup-pc-baru.bat`
+   menolak jalan jika ruang kosong di drive kurang dari 10 GB. Setiap verifikasi
+   yang gagal meninggalkan salinan sekitar 3 GB di `output\handover-verification`;
+   hapus folder itu sebelum mengulang jika disk menipis.
 2. **Clone**: `git clone https://github.com/fadlurrahmanf/PertaminaGLD C:\GLD\PertaminaGLD`
    (jangan Download ZIP dan jangan path panjang).
 3. **Setup otomatis**: klik dua kali `setup-pc-baru.bat` (satu-satunya file yang

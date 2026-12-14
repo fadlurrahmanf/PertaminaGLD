@@ -8,6 +8,25 @@ cd /d "%~dp0"
 set "PAUSE_OFF=1"
 set "FAILED="
 
+echo ==== 0/3 Prasyarat ====
+set "PSX=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+if not exist "%PSX%" set "PSX=powershell.exe"
+set "FREEGB="
+set "DRV=%~d0"
+set "DRV=%DRV:~0,1%"
+"%PSX%" -NoProfile -Command "exit [int][math]::Floor((Get-PSDrive -Name %DRV%).Free/1GB)"
+set "FREEGB=%errorlevel%"
+if not defined GLD_MIN_FREE_GB set "GLD_MIN_FREE_GB=10"
+if %FREEGB% LSS %GLD_MIN_FREE_GB% goto :space_low
+echo [OK] Ruang kosong %FREEGB% GB.
+goto :space_done
+:space_low
+echo [GAGAL] Ruang kosong di drive ini hanya %FREEGB% GB. Verifikasi menyalin sekitar 3 GB dan butuh minimal %GLD_MIN_FREE_GB% GB kosong.
+echo Kosongkan disk atau pindahkan folder ini ke drive lain, lalu jalankan ulang.
+pause
+exit /b 1
+:space_done
+
 echo ==== 1/3 Penjaga push (hook Git) ====
 call "%~dp0tools\install_git_hooks.bat"
 if errorlevel 1 set "FAILED=%FAILED% hook-git"

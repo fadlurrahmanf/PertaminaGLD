@@ -4,11 +4,13 @@ rem   tools\install_ch340_driver.bat            -> pasang (otomatis minta UAC ji
 rem   tools\install_ch340_driver.bat /check     -> hanya periksa, tidak memasang
 setlocal EnableExtensions
 cd /d "%~dp0.."
+set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+if not exist "%PS%" set "PS=powershell.exe"
 set "NOPAUSE="
 if defined PAUSE_OFF set "NOPAUSE=-NoPause"
 if /i "%~1"=="/check" (
-  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install_ch340_driver.ps1" -CheckOnly %NOPAUSE%
+  "%PS%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0install_ch340_driver.ps1" -CheckOnly %NOPAUSE%
 ) else (
-  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install_ch340_driver.ps1" %NOPAUSE%
+  "%PS%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0install_ch340_driver.ps1" %NOPAUSE%
 )
 exit /b %ERRORLEVEL%

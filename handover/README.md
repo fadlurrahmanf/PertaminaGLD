@@ -57,16 +57,15 @@ Jalankan berurutan. Setiap langkah punya tanda berhasil dan tindakan jika gagal.
    12 GB (repo 3,3 GB + ekstraksi runtime), kabel USB data.
 2. **Clone**: `git clone https://github.com/fadlurrahmanf/PertaminaGLD C:\GLD\PertaminaGLD`
    (jangan Download ZIP dan jangan path panjang).
-3. **Aktifkan penjaga push**: `tools\install_git_hooks.bat`. Tanda berhasil:
-   `[OK] Uji hook lulus`. (`verifikasi-handover.bat` dan `start-handover.bat`
-   juga mengaktifkannya otomatis.)
-4. **Driver CH340**: `tools\install_ch340_driver.bat`. Tanda berhasil:
-   `[OK] Driver CH340 terpasang` atau `sudah ada di Driver Store`.
-5. **Verifikasi**: `verifikasi-handover.bat`. Tanda berhasil: `24/24` dan
-   `SOFTWARE HANDOVER LULUS`.
-6. **Jalankan**: `start-handover.bat`, atau `apps\operator-hub\run-operator-hub.bat`
+3. **Setup otomatis**: klik dua kali `setup-pc-baru.bat` (satu-satunya file yang
+   perlu dijalankan). Ia mengaktifkan penjaga push, memasang driver CH340
+   (setujui prompt UAC), lalu menjalankan verifikasi handover. Tanda berhasil:
+   `[OK] Semua langkah lulus` dan `24/24`.
+   File di `tools\` (`install_git_hooks.bat`, `install_ch340_driver.bat`) hanyalah
+   bagian dalam skrip ini; jalankan sendiri hanya untuk mengulang satu langkah.
+4. **Jalankan**: `start-handover.bat`, atau `apps\operator-hub\run-operator-hub.bat`
    untuk Hub saja. Buka `http://127.0.0.1:5173/`, pilih COM, Connect.
-7. **Bukti perangkat**: colok satu CH dan satu GLD, Connect, lihat log serial.
+5. **Bukti perangkat**: colok satu CH dan satu GLD, Connect, lihat log serial.
    Ini satu-satunya langkah yang tidak dibuktikan oleh verifikasi otomatis.
 
 ### Jika ada yang tidak sesuai

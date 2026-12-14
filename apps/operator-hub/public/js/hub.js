@@ -289,7 +289,7 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false, g
         const workflowMatch = /^(gld|gld_atex)_model_([123])_dataset_workflow_wifi$/.exec(option.environment);
         const backupWorkflow = option.environment === "gld_model_1_h2_dataset_workflow_wifi";
         const disabled = item?.available !== true || (initialFirmware &&
-          (isGld4BenchEnvironment(option.environment) || (hotspot && !workflowMatch && !backupWorkflow)));
+          ((isGld4BenchEnvironment(option.environment) && item?.completeFlashSet !== true) || (hotspot && !workflowMatch && !backupWorkflow)));
         const gld4ModelMatch = /^gld_atex_model_([123])_running_dataset_candidate$/.exec(option.environment);
         const label = gld4ModelMatch ? `GLD4 Model ${gld4ModelMatch[1]} — LPG, Clean Air`
           : workflowMatch ? `${workflowMatch[1] === "gld_atex" ? "GLD ATEX " : ""}Model ${workflowMatch[2]} - Board ${workflowMatch[2]} (LPG, Clean Air)` : option.label;
@@ -418,8 +418,8 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false, g
         return;
       }
       const bench = isGld4BenchEnvironment(selectedEnvironment);
-      if (bench && (initialFirmware || reset.checked)) {
-        error.textContent = "Paket GLD4 ini memerlukan upload biasa dengan Reset NVS mati.";
+      if (bench && reset.checked) {
+        error.textContent = "Paket GLD4 ini memerlukan Reset NVS mati.";
         error.hidden = false;
         return;
       }
@@ -444,9 +444,10 @@ function requestFirmwareUploadOptions({ device, port, initialFirmware = false, g
         reset.focus();
         return;
       }
-      const resetNvs = initialFirmware || reset.checked;
+      const resetNvs = (initialFirmware && !bench) || reset.checked;
       const result = { model: model?.value || "", resetNvs, resetNvsConfirmation: resetNvs ? "RESET NVS" : "" };
       if (bench) result.benchConfirmed = true;
+      if (bench && initialFirmware) result.freshBoard = true;
       if (requiresBoard) result.boardFormFactor = board.value;
       if (device === "gw") result.mqttTransport = transport.value;
       finish(result);
@@ -1039,7 +1040,7 @@ async function initialFirmwareUpload() {
   if (!options) return show("Upload firmware awal dibatalkan.");
   try {
     show("Mengunggah firmware awal; progres dan log flash ditampilkan di bawah.");
-    const result = await runFirmwareUpload({ device: active, port, initialFirmware: true, ...options });
+    const result = await runFirmwareUpload({ device: active, port, ...options, initialFirmware: !options.freshBoard });
     if (isPendingHotspotUpload(result)) return result;
     initialFirmwareRequired = false;
     await refresh(true);

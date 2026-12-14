@@ -582,9 +582,9 @@ def validated_gld4_bench_profile(package: dict[str, object], manifest: dict[str,
     """Tie device readback to the child-verified application image."""
     evidence = package.get("gld4BenchEvidence")
     files = manifest.get("flashFiles")
-    if not isinstance(evidence, dict) or not isinstance(files, list) or len(files) != 1:
+    if not isinstance(evidence, dict) or not isinstance(files, list) or len(files) not in (1, 4):
         raise RuntimeError("GLD4 candidate validation evidence unavailable")
-    file = files[0]
+    file = files[-1]
     profile = evidence.get("profileId")
     digest = evidence.get("sha256")
     if (not isinstance(file, dict) or file.get("path") != "firmware.bin" or
@@ -649,6 +649,7 @@ def package_manifest_summary(environment: str) -> dict[str, object]:
             "firmwareVersion": version,
             "protocolVersion": manifest.get("protocolVersion"),
             "requiresNvsResetBeforeBoot": requires_gld1_nvs_reset_before_boot(manifest),
+            "completeFlashSet": isinstance(manifest.get("flashFiles"), list) and len(manifest["flashFiles"]) == 4,
         }
     )
     return summary
@@ -1664,6 +1665,10 @@ class Handler(SimpleHTTPRequestHandler):
         require_atex_release(env)
         initial_firmware = bool(payload.get("initialFirmware"))
         recovery = payload.get("gld4Recovery") is True
+        fresh_board = payload.get("freshBoard") is True
+        if fresh_board and (device != "gld" or env not in GLD4_MODEL_BENCH_ENVIRONMENTS or initial_firmware or
+                            payload.get("resetNvs") or recovery):
+            raise ValueError("Upload board GLD4 baru hanya untuk paket Model GLD4 tanpa Reset NVS")
         if recovery and (device != "gld" or env not in GLD4_BENCH_ENVIRONMENTS):
             raise ValueError("Pilihan ini hanya untuk firmware kandidat GLD4")
         reset_nvs = True if initial_firmware else bool(payload.get("resetNvs"))
@@ -1685,14 +1690,16 @@ class Handler(SimpleHTTPRequestHandler):
         if local_package.get("requiresNvsResetBeforeBoot") and not reset_nvs:
             raise ValueError("GLD1 v0.8.38 rollback wajib Reset NVS; konfigurasi, nulling dan binding model akan dihapus")
         host = self.server.server_address[0] or "127.0.0.1"
-        state = simple_device_state(host, device, query=not initial_firmware and not recovery)
+        state = simple_device_state(host, device, query=not initial_firmware and not recovery and not fresh_board)
         if not state.get("connected"):
             raise RuntimeError("connect the device first")
         if state.get("port") != port:
             raise RuntimeError("selected port must match the connected device")
-        if not initial_firmware and not recovery and not state.get("info"):
+        if not initial_firmware and not recovery and not fresh_board and not state.get("info"):
             raise RuntimeError("connect and identify the device first")
-        if env in GLD4_BENCH_ENVIRONMENTS and not recovery:
+        if fresh_board and state.get("info"):
+            raise RuntimeError("Board ini sudah berisi firmware; gunakan upload kandidat GLD4 biasa")
+        if env in GLD4_BENCH_ENVIRONMENTS and not recovery and not fresh_board:
             info = state.get("info") if isinstance(state.get("info"), dict) else {}
             power = info.get("power") if isinstance(info.get("power"), dict) else {}
             model_status = info.get("model") if isinstance(info.get("model"), dict) else {}
@@ -1734,7 +1741,9 @@ class Handler(SimpleHTTPRequestHandler):
         if env in GLD4_BENCH_ENVIRONMENTS:
             request["benchConfirmed"] = True
             stream = state.get("telemetryStream")
-            if isinstance(stream, str) and stream:
+            if fresh_board:
+                request["freshBoard"] = True
+            elif isinstance(stream, str) and stream:
                 request["expectedTelemetryStream"] = stream
             elif env in GLD4_MODEL_BENCH_ENVIRONMENTS or env == GLD4_THERMAL_STUDY_ENV:
                 raise RuntimeError("GLD4 selected serial stream is unavailable")
@@ -1744,7 +1753,7 @@ class Handler(SimpleHTTPRequestHandler):
             request["resetNvsConfirmation"] = "RESET NVS"
         info = state.get("info") if isinstance(state.get("info"), dict) else {}
         current_identifier = info.get("deviceId" if device == "gld" else "chId" if device == "ch" else "gatewayId")
-        expected_identifier = "" if recovery else expected_identity_after_upload(device, current_identifier, reset_nvs)
+        expected_identifier = "" if recovery else expected_identity_after_upload(device, current_identifier, reset_nvs or fresh_board)
         request["targetDeviceId"] = expected_identifier
         # A packaged ESP flash normally takes far longer than the short API timeout
         # used for status/configuration calls. Keep this bounded, but do not mark a

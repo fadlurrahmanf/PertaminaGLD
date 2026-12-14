@@ -1839,6 +1839,12 @@ def _firmware_upload_reserved(payload: dict[str, Any], slot: int = 1, *, _reserv
                 payload.get("initialFirmware") is True):
             raise RuntimeError("GLD4 bench upload requires confirmed board and preflight")
         validate_gld4_bench_image(manifest, verified_files, target_id, reset_nvs)
+        if payload.get("freshBoard") is True:
+            if len(verified_files) != 4 or reset_nvs:
+                raise RuntimeError("GLD4 board baru memerlukan paket lengkap dan Reset NVS OFF")
+        elif len(verified_files) == 4:
+            # Running boards keep their bootloader and partition table.
+            verified_files = [verified_files[-1]]
     if any(b"GLD ATEX MotherBoardGLDVer2" in data or
            hashlib.sha256(data).hexdigest() in ATEX_KNOWN_BLOCKED_FIRMWARE_SHA256
            for _item, data in verified_files):
@@ -2209,8 +2215,9 @@ class Handler(SimpleHTTPRequestHandler):
                 manifest = json.loads((package_dir / "manifest.json").read_text(encoding="utf-8"))
                 if package_env in GLD4_BENCH_ENVIRONMENTS:
                     entries = manifest.get("flashFiles") if isinstance(manifest, dict) else None
-                    if (not isinstance(entries, list) or len(entries) != 1 or
-                            not isinstance(entries[0], dict) or entries[0].get("path") != "firmware.bin"):
+                    expected_paths = (["firmware.bin"], ["bootloader.bin", "partitions.bin", "boot_app0.bin", "firmware.bin"])
+                    if (not isinstance(entries, list) or
+                            [item.get("path") if isinstance(item, dict) else None for item in entries] not in expected_paths):
                         raise RuntimeError("invalid GLD4 candidate file list")
                 if package_env in ATEX_WORKFLOW_MODELS:
                     entries = manifest.get("flashFiles") if isinstance(manifest, dict) else None

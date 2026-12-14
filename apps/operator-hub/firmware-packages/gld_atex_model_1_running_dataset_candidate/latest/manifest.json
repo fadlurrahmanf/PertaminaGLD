@@ -20,8 +20,26 @@
     "packagedAtUtc": "20261210T054457Z",
     "buildCommand": "pio run -e gld_atex_model_1_running_dataset_candidate"
   },
-  "flashSetSha256": "0e2ddc2e59b0231d91eb56f841a24ddb088ee0920a4012a447aba8d85d63d7bc",
+  "flashSetSha256": "ebfcc0ac70e532ff2799329a65819ff44230818b050889181bd776005839c01f",
   "flashFiles": [
+    {
+      "path": "bootloader.bin",
+      "offset": "0x00000000",
+      "size": 15104,
+      "sha256": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+    },
+    {
+      "path": "partitions.bin",
+      "offset": "0x00008000",
+      "size": 3072,
+      "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+    },
+    {
+      "path": "boot_app0.bin",
+      "offset": "0x0000E000",
+      "size": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+    },
     {
       "path": "firmware.bin",
       "offset": "0x00010000",

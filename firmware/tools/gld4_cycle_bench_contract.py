@@ -78,9 +78,12 @@ def validate(manifest, verified_files, target_id, reset_nvs):
         raise RuntimeError("GLD4 candidate target mismatch")
     if manifest.get("baud") != 57600:
         raise RuntimeError("GLD4 candidate requires the low-baud upload setting")
-    if len(verified_files) != 1:
-        raise RuntimeError("GLD4 candidate must contain only the application image")
-    item, binary = verified_files[0]
+    boot_set = [("bootloader.bin", "0x00000000"), ("partitions.bin", "0x00008000"),
+                ("boot_app0.bin", "0x0000E000"), ("firmware.bin", "0x00010000")]
+    if len(verified_files) not in (1, 4) or (
+            len(verified_files) == 4 and [(f.get("path"), f.get("offset")) for f, _ in verified_files] != boot_set):
+        raise RuntimeError("GLD4 candidate must be the application image or the complete boot set plus application")
+    item, binary = verified_files[-1]
     if not 0 < len(binary) <= 0x640000:
         raise RuntimeError("GLD4 candidate exceeds the application partition")
     if item.get("path") != "firmware.bin" or item.get("offset") != "0x00010000":

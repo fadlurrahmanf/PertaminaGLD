@@ -53,23 +53,34 @@ class BenchContract(unittest.TestCase):
             with self.subTest(environment=environment):
                 folder = ROOT / "apps/operator-hub/firmware-packages" / environment / "latest"
                 manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-                image = (folder / "firmware.bin").read_bytes()
-                encoded = {"firmware.bin": base64.b64encode(image).decode("ascii")}
+                encoded = {item["path"]: base64.b64encode((folder / item["path"]).read_bytes()).decode("ascii")
+                           for item in manifest["flashFiles"]}
+                self.assertEqual([item["path"] for item in manifest["flashFiles"]],
+                                 ["bootloader.bin", "partitions.bin", "boot_app0.bin", "firmware.bin"])
                 _, files = child.validate_firmware_package(manifest, encoded, environment, "1001")
                 evidence = child.validate_gld4_bench_image(manifest, files, "1001", False)
                 self.assertEqual(evidence["profileId"], profile)
                 self.assertEqual(manifest["firmwareVersion"], contract.MODEL_CANDIDATE_VERSION)
-                self.assertEqual(manifest["flashFiles"][0]["offset"], "0x00010000")
+                self.assertEqual(manifest["flashFiles"][-1]["offset"], "0x00010000")
                 self.assertIn(environment, child.GLD4_MODEL_BENCH_ENVIRONMENTS)
                 profiles[environment] = (manifest, files)
                 with self.assertRaisesRegex(RuntimeError, "preserve NVS"):
                     child.validate_gld4_bench_image(manifest, files, "1001", True)
-        self.assertEqual(len({item[0]["flashFiles"][0]["sha256"] for item in profiles.values()}), 3)
+        self.assertEqual(len({item[0]["flashFiles"][-1]["sha256"] for item in profiles.values()}), 3)
         for environment, (manifest, _) in profiles.items():
             for other, (_, other_files) in profiles.items():
                 if other != environment:
                     with self.subTest(environment=environment, other=other), self.assertRaisesRegex(RuntimeError, "image hash"):
                         child.validate_gld4_bench_image(manifest, other_files, "1001", False)
+
+    def test_complete_boot_set_is_accepted_but_partial_or_reordered_sets_are_not(self):
+        folder = ROOT / "apps/operator-hub/firmware-packages/gld_atex_model_2_running_dataset_candidate" / "latest"
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        files = [(item, (folder / item["path"]).read_bytes()) for item in manifest["flashFiles"]]
+        self.assertEqual(contract.validate(manifest, files, "1001", False)["sha256"], files[-1][0]["sha256"])
+        for broken in (files[1:], files[::-1], files[:2] + files[-1:]):
+            with self.assertRaises(RuntimeError):
+                contract.validate(manifest, broken, "1001", False)
 
     def test_model_1_current_and_preserved_backup_are_explicitly_pinned(self):
         root = ROOT / "apps/operator-hub/firmware-packages/gld_atex_model_1_running_dataset_candidate"

@@ -452,8 +452,9 @@ async function loadBuiltinPackage(environment) {
     if (requestId !== builtinPackageRequestId) return;
     if (GLD4_BENCH_ENVIRONMENTS.has(packageEnvironment)) {
       const evidence = result.gld4BenchEvidence;
-      const image = result.manifest?.flashFiles?.[0];
-      if (result.manifest?.environment !== packageEnvironment || result.manifest?.flashFiles?.length !== 1 ||
+      const files = result.manifest?.flashFiles;
+      const image = files?.[files.length - 1];
+      if (result.manifest?.environment !== packageEnvironment || ![1, 4].includes(files?.length) ||
           image?.path !== "firmware.bin" || image?.offset !== "0x00010000" ||
           !evidence?.profileId || !/^[a-f0-9]{64}$/.test(evidence.sha256 || "") || evidence.sha256 !== image.sha256) {
         throw new Error("Paket kandidat GLD4 tidak lolos verifikasi.");
@@ -478,7 +479,7 @@ async function loadBuiltinPackage(environment) {
     const selectionText = gld4Firmware ? `GLD4 · ${gld4Firmware.label} (kandidat uji)` : model
       ? `${environment === "gld_atex" ? "GLD ATEX" : "GLD1"} · ${model.label} — ${model.detail} · package ${state.manifest.environment}`
       : `Environment ${state.manifest.environment}`;
-    $("firmwareUploadPackage").textContent = `Firmware terpilih: ${selectionText} · v${state.manifest.firmwareVersion}${gld4Firmware ? " · Paket hanya aplikasi; board pabrik juga memerlukan bootloader dan tabel partisi." : ""}`;
+    $("firmwareUploadPackage").textContent = `Firmware terpilih: ${selectionText} · v${state.manifest.firmwareVersion}${gld4Firmware ? " · Paket lengkap (bootloader, partisi, aplikasi); board yang sudah berfirmware hanya diperbarui aplikasinya." : ""}`;
   } catch (error) {
     if (requestId !== builtinPackageRequestId) return;
     state.manifest = null;
@@ -523,6 +524,12 @@ async function performGld4BenchUpload(manifest, port) {
     const warning = validateManifestForUpload(manifest, manifest.environment, targetDeviceId);
     if (warning) throw new Error(warning);
     const packageFiles = await readPackageFiles(manifest);
+    // A board that does not answer GET_INFO has no firmware yet: write the full
+    // boot set. A board that answers keeps its bootloader and partition table.
+    let freshBoard = false;
+    if (manifest.flashFiles?.length === 4) {
+      try { await readNativeWorkflowInfo(port, slot, 2_500, serial.telemetryStream); } catch { freshBoard = true; }
+    }
     const currentSerial = await readSerialStatus();
     if (!onPort(currentSerial) || currentSerial.telemetryStream !== serial.telemetryStream) {
       throw new Error("Koneksi GLD4 berubah sebelum upload. Pilih kembali port dan ulangi.");
@@ -530,7 +537,7 @@ async function performGld4BenchUpload(manifest, port) {
     setUploadDialogStatus(`Mengunggah kandidat GLD4 ke ${port} dengan Reset NVS mati…`, "loading");
     const result = await bridgeFetch("/api/firmware/upload", {
       method: "POST", timeoutMs: 750_000,
-      body: JSON.stringify({ env: manifest.environment, port, targetDeviceId, resetNvs: false, benchConfirmed: true,
+      body: JSON.stringify({ env: manifest.environment, port, targetDeviceId, resetNvs: false, benchConfirmed: true, freshBoard,
         expectedTelemetryStream: serial.telemetryStream, manifest, packageFiles, slot })
     });
     if (result.ok !== true || result.nvsReset !== false) throw new Error("Hasil flash tidak dapat diverifikasi.");

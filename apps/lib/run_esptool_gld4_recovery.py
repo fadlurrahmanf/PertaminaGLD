@@ -49,8 +49,12 @@ def install_reader_fix():
     loader.ESPLoader.read = recoverable_read
 
 
-def verify_application_partition(esp):
-    table = esp.read_flash(PARTITION_TABLE, 0x1000)
+BOOT_SET_ADDRESSES = (0x0, PARTITION_TABLE, 0xE000, APP_ADDRESS)
+
+
+def verify_application_partition(esp, table=None):
+    if table is None:
+        table = esp.read_flash(PARTITION_TABLE, 0x1000)
     app_found = False
     nvs_found = False
     for offset in range(0, len(table) - 31, 32):
@@ -128,18 +132,52 @@ def write_verified_app(esp, args):
         raise FatalError("GLD4 recovery requires a plain ESP32-S3 ROM connection")
     if esp.flash_id() >> 16 != 0x18:
         raise FatalError("GLD4 recovery requires a detected 16 MB flash")
-    if len(args.addr_filename) != 1 or args.addr_filename[0][0] != APP_ADDRESS:
-        raise FatalError("GLD4 recovery accepts a single app image at 0x10000")
-    data = args.addr_filename[0][1].read()
+    addresses = tuple(address for address, _ in args.addr_filename)
+    complete_set = addresses == BOOT_SET_ADDRESSES
+    if not complete_set and addresses != (APP_ADDRESS,):
+        raise FatalError("GLD4 recovery accepts one app image at 0x10000 or the complete boot set")
+    contents = {address: handle.read() for address, handle in args.addr_filename}
+    data = contents[APP_ADDRESS]
     if not 0 < len(data) <= APP_PARTITION_SIZE:
         raise FatalError("GLD4 app image does not fit its partition")
     image = LoadFirmwareImage(esp.CHIP_NAME, io.BytesIO(data))
     if image.chip_id != esp.IMAGE_CHIP_ID:
         raise FatalError("GLD4 app image is not for ESP32-S3")
-    verify_application_partition(esp)
     expected_mac = tuple(esp.read_mac())
     if expected_mac in ((0,) * 6, (255,) * 6):
         raise FatalError("GLD4 recovery could not read the ESP32-S3 identity")
+    if complete_set:
+        # Blank board: the shipped partition table is validated before any write.
+        verify_application_partition(esp, contents[PARTITION_TABLE].ljust(0x1000, b"\xff"))
+        # A board that already has a table must keep its NVS location, or its
+        # calibration would be orphaned. A blank board reads as 0xFF.
+        def nvs_of(table):
+            for offset in range(0, len(table) - 31, 32):
+                magic, kind, subtype, address, size = struct.unpack_from("<HBBII", table, offset)
+                if magic != 0x50AA:
+                    break
+                if (kind, subtype) == (1, 2):
+                    return address, size
+            return None
+        existing = nvs_of(esp.read_flash(PARTITION_TABLE, 0x1000))
+        if existing is not None and existing != nvs_of(contents[PARTITION_TABLE]):
+            raise FatalError("GLD4 board already has a different NVS layout; use the app-only upload")
+        if LoadFirmwareImage(esp.CHIP_NAME, io.BytesIO(contents[0x0])).chip_id != esp.IMAGE_CHIP_ID:
+            raise FatalError("GLD4 bootloader is not for ESP32-S3")
+        # Application first, bootloader last: an interrupted write never leaves
+        # a bootloader that points at a missing application.
+        for address in (APP_ADDRESS, 0xE000, PARTITION_TABLE, 0x0):
+            blob = contents[address]
+            for start in range(0, len(blob), CHUNK_SIZE):
+                write_verified_chunk(esp, address + start, blob[start:start + CHUNK_SIZE], expected_mac)
+                done = min(99, 100 * (start + CHUNK_SIZE) // len(blob))
+                print(f"Writing at 0x{address + start:08x}... ({done} %)", flush=True)
+            if esp.flash_md5sum(address, len(blob)).lower() != hashlib.md5(blob).hexdigest():
+                raise FatalError(f"GLD4 flash hash differs at 0x{address:08x}")
+            print(f"Wrote and verified {len(blob)} bytes at 0x{address:08x}", flush=True)
+        print("Hash of data verified.", flush=True)
+        return
+    verify_application_partition(esp)
 
     for start in range(0, len(data), CHUNK_SIZE):
         chunk = data[start:start + CHUNK_SIZE]

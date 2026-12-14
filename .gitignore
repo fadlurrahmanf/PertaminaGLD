@@ -87,3 +87,4 @@ Desktop.ini
 tools/sandbox/log.txt
 tools/sandbox/report-*.json
 tools/sandbox/diag-*
+tools/sandbox/log-*.txt

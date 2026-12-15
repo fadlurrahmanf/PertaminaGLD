@@ -160,6 +160,11 @@
                 <button id="manualAlarmOnBtn" class="secondary alarm-test-on" type="button" disabled>Test Alarm ON</button>
                 <button id="manualAlarmOffBtn" class="secondary" type="button" disabled>Test Alarm OFF</button>
               </div>
+              <div class="alarm-control-grid alarm-enable-row">
+                <div id="alarmEnableState" class="alarm-physical-state">Alarm: menunggu status firmware</div>
+                <button id="alarmEnableBtn" class="secondary" type="button" disabled>Alarm ON/OFF</button>
+              </div>
+              <p id="alarmEnableHelp" class="alarm-control-help"></p>
               <p id="alarmControlHelp" class="alarm-control-help">Kontrol tetap terkunci sampai firmware melaporkan status alarm lengkap. Saat ON, firmware memberi steady 24 V; perangkat alarm eksternal membentuk pola 1 detik ON / 1 detik OFF secara internal.</p>
             </section>
           </div>

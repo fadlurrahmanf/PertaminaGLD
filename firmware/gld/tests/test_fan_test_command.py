@@ -39,3 +39,30 @@ class SkipWarmupSourceTests(unittest.TestCase):
         self.assertIn("onSkipWarmup();", main)
         self.assertIn("cycle24v.skipWarmup()", main)
         self.assertIn("bool skipWarmup()", cycle)
+
+
+class AlarmEnableSourceTests(unittest.TestCase):
+    def test_command_and_state(self):
+        self.assertIn("SetAlarmEnableJson,", HEADER)
+        self.assertIn('strncmp(line, "SET_ALARM_ENABLE_JSON ", 22) == 0', PARSER)
+        self.assertIn("bool alarmEnabled = true;", MAIN)  # volatile, boot default ON
+        self.assertIn("onSetAlarmEnableJson(command.payload);", MAIN)
+        self.assertIn('"SET_ALARM_ENABLE"', MAIN)
+        self.assertIn("GLD_ALARM_ENABLE_APPLY enabled=", MAIN)
+        self.assertNotIn("writeGldAlarmEnable", MAIN)  # never persisted
+
+    def test_single_correction_point_before_alarm_use(self):
+        helper = MAIN.index("void applyAlarmEnableOverride()")
+        body = MAIN[helper:helper + 700]
+        self.assertIn("lastResult = {pgl::protocol::GLD_GAS_CLEAR, 100};", body)
+        self.assertIn("rawInferenceResult = lastResult;", body)
+        # Both scan paths and the GLD1 path correct the result before sensorFault/alarm use.
+        import re
+        calls = re.findall(r"^    applyAlarmEnableOverride\(\);\r?$", MAIN, re.M)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(re.findall(r"^    applyAlarmEnableOverride\(\);\r?\n    sensorFaultActive", MAIN, re.M)), 3)
+
+    def test_telemetry_reports_raw_and_enabled(self):
+        for key in ('telemetry["alarmEnabled"]', 'telemetry["rawGasClass"]',
+                    'telemetry["rawConfidence"]', 'alarmControl["alarmEnabled"]'):
+            self.assertIn(key, MAIN)

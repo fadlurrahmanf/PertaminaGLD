@@ -234,6 +234,44 @@ class AlarmEndpointTests(unittest.TestCase):
         self.assertEqual(after["info"]["alarmControl"]["gpio41CommandLevel"], "LOW")
         self.assertEqual(after["info"]["alarmControl"]["j2LampExpectedLevel"], "HIGH")
 
+    def test_alarm_enable_sends_command_and_verifies_readback(self) -> None:
+        before = alarm_state("auto")
+        before["info"]["alarmControl"]["alarmEnabled"] = True
+        after = alarm_state("auto")
+        after["info"]["alarmControl"]["alarmEnabled"] = False
+        with (
+            mock.patch.object(bridge, "simple_device_state", side_effect=[before, after]),
+            mock.patch.object(bridge, "send_and_confirm", return_value={"ack": "SET_ALARM_ENABLE ok"}) as send,
+            mock.patch.object(bridge, "add_activity"),
+            mock.patch.object(bridge, "json_response") as respond,
+        ):
+            handler()._simple_config_alarm_enable({"device": "gld", "enabled": False})
+        send.assert_called_once_with(
+            "127.0.0.1", "gld", 'SET_ALARM_ENABLE_JSON {"enabled":false}', "SET_ALARM_ENABLE"
+        )
+        self.assertIs(respond.call_args.args[1]["readback"], after)
+
+    def test_alarm_enable_rejects_old_firmware_and_bad_readback(self) -> None:
+        old = alarm_state("auto")  # no alarmEnabled field
+        with (
+            mock.patch.object(bridge, "simple_device_state", return_value=old),
+            mock.patch.object(bridge, "send_and_confirm") as send,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "alarmEnabled"):
+                handler()._simple_config_alarm_enable({"device": "gld", "enabled": False})
+        send.assert_not_called()
+        with self.assertRaises(ValueError):
+            handler()._simple_config_alarm_enable({"device": "gld", "enabled": "no"})
+        same = alarm_state("auto")
+        same["info"]["alarmControl"]["alarmEnabled"] = True
+        with (
+            mock.patch.object(bridge, "simple_device_state", side_effect=[same, same]),
+            mock.patch.object(bridge, "send_and_confirm", return_value={}),
+            mock.patch.object(bridge, "add_activity"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "read-back differs"):
+                handler()._simple_config_alarm_enable({"device": "gld", "enabled": False})
+
     def test_incomplete_pullup_status_blocks_commands(self) -> None:
         state = alarm_state("manual", output_drive=PULLUP_DRIVE)
         del state["info"]["alarmControl"]["requiresExternalPullup"]
@@ -321,7 +359,7 @@ class AlarmUiContractTests(unittest.TestCase):
     def test_gpio48_command_label_and_gld2_fallback(self) -> None:
         hub_js = HUB_DIR / "public" / "js" / "hub.js"
         expert_js = HUB_DIR.parent / "gld-operator" / "js" / "serial-protocol.js"
-        program = js_function(hub_js, "validGldAlarmControl") + "\n" + js_function(hub_js, "renderAlarmControls")
+        program = js_function(hub_js, "validGldAlarmControl") + "\n" + js_function(hub_js, "renderAlarmEnable") + "\n" + js_function(hub_js, "renderAlarmControls")
         program += "\n" + js_function(expert_js, "alarmControlContract") + "\n" + js_function(expert_js, "renderManualAlarmControls")
         program += """
 const nodes = {}; function $(id) { return nodes[id] ||= {dataset:{}, classList:{toggle(){},remove(){},add(){}}, addEventListener(){}}; }
@@ -343,6 +381,24 @@ console.log(JSON.stringify(results));
         self.assertEqual("", gpio[3])  # teks status AUTO sengaja dihilangkan
         self.assertIn("24 V", gld2[1])
         self.assertEqual("", gld2[3])
+
+    def test_simple_hub_alarm_enable_label_and_warning(self) -> None:
+        hub_js = HUB_DIR / "public" / "js" / "hub.js"
+        program = js_function(hub_js, "renderAlarmEnable") + """
+const nodes = {}; function $(id) { return nodes[id] ||= {textContent:"", disabled:false, classList:{toggle(){}}}; }
+let alarmActionBusy = false;
+const out = [true, false, undefined].map(v => {
+  renderAlarmEnable({alarmControl: v === undefined ? {} : {alarmEnabled: v}}, true);
+  return [nodes.alarmEnableBtn.textContent, nodes.alarmEnableBtn.disabled,
+          nodes.alarmEnableState.textContent, nodes.alarmEnableHelp.textContent];
+});
+console.log(JSON.stringify(out));
+"""
+        on, off, unknown = run_node(program)
+        self.assertIn("OFF", on[0]); self.assertFalse(on[1]); self.assertEqual("Alarm: ON", on[2])
+        self.assertIn("ON", off[0]); self.assertIn("selalu clean air", off[2])
+        self.assertIn("PERINGATAN", off[3]); self.assertIn("Reboot mengembalikan ON", off[3])
+        self.assertTrue(unknown[1])
 
     def test_executable_simple_and_expert_contract_validators(self) -> None:
         cases = alarm_contract_cases()

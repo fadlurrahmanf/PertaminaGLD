@@ -655,6 +655,48 @@ function validGldAlarmControl(info) {
   return alarm;
 }
 
+function renderAlarmEnable(info, isGld) {
+  const button = $("alarmEnableBtn");
+  const stateEl = $("alarmEnableState");
+  const help = $("alarmEnableHelp");
+  if (!button) return;
+  const alarm = info?.alarmControl;
+  const known = isGld && typeof alarm?.alarmEnabled === "boolean";
+  const enabled = alarm?.alarmEnabled === true;
+  button.disabled = !known || alarmActionBusy;
+  button.textContent = known ? (enabled ? "Matikan Alarm (OFF)" : "Nyalakan Alarm (ON)") : "Alarm ON/OFF";
+  stateEl.textContent = known ? `Alarm: ${enabled ? "ON" : "OFF — selalu clean air"}` : "Alarm: firmware belum melaporkan status";
+  stateEl.classList.toggle("commanded", known && !enabled);
+  help.textContent = !known
+    ? "Upgrade firmware GLD4 untuk kontrol Alarm ON/OFF."
+    : enabled
+      ? "Alarm ON: hasil inferensi asli dilaporkan; LPG atau gas lain memicu alarm."
+      : "PERINGATAN: Alarm OFF — hasil selalu clean air (tampilan, kirim data, dan alarm fisik) walau ada gas. Reboot mengembalikan ON.";
+  help.classList.toggle("bad", known && !enabled);
+}
+
+async function toggleAlarmEnable() {
+  const alarm = overview.devices?.gld?.info?.alarmControl;
+  if (active !== "gld" || typeof alarm?.alarmEnabled !== "boolean") {
+    return show("Firmware belum melaporkan status Alarm ON/OFF.", "bad");
+  }
+  const next = !alarm.alarmEnabled;
+  if (!next) {
+    const approved = await requestConfirmation({
+      title: "Matikan alarm?",
+      message: "Saat alarm OFF, hasil inferensi SELALU clean air — termasuk di layar, data yang dikirim, dan alarm fisik — walau ada gas. Reboot mengembalikan ON.",
+      actionLabel: "Matikan Alarm",
+      phrase: "OFF",
+    });
+    if (!approved) return;
+  }
+  await runAlarmAction(
+    "/api/simple/config/alarm-enable",
+    { device: "gld", enabled: next },
+    `Alarm ${next ? "ON" : "OFF (selalu clean air)"} diterapkan untuk sesi ini dan terverifikasi dari status baru. Reboot kembali ke ON.`,
+  );
+}
+
 function renderAlarmControls(info) {
   const card = $("gldAlarmControlCard");
   const select = $("alarmModeSelect");
@@ -666,6 +708,7 @@ function renderAlarmControls(info) {
   const help = $("alarmControlHelp");
   const isGld = active === "gld";
   card.hidden = !isGld;
+  renderAlarmEnable(info, isGld);
   if (!isGld) {
     select.disabled = apply.disabled = on.disabled = off.disabled = true;
     return;
@@ -1168,6 +1211,7 @@ async function init() {
   $("saveFreqBtn").onclick = () => action("/api/simple/config/star-frequency", { device: active, freqMHz: $("freqInput").value }, "STAR Frequency tersimpan dan terverifikasi.");
   $("saveTargetChBtn").onclick = () => action("/api/simple/config/target-ch", { device: "gld", value: $("targetChInput").value }, "Target CH tersimpan dan terverifikasi.");
   $("applyAlarmModeBtn").onclick = applyAlarmMode;
+  $("alarmEnableBtn").onclick = toggleAlarmEnable;
   $("manualAlarmOnBtn").onclick = () => setManualAlarm(true);
   $("manualAlarmOffBtn").onclick = () => setManualAlarm(false);
   $("saveRootGatewayBtn").onclick = () => action("/api/simple/config/root-gateway", { device: "ch", value: $("rootGatewayInput").value }, "Root Gateway tersimpan dan terverifikasi.");

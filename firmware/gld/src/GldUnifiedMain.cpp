@@ -518,6 +518,11 @@ bool workflowDeferredDatasetRestart = false;
 // result available yet / ML unavailable), so a dead classifier never looks
 // like a genuine "clear air, 100%" reading. See runScan().
 pgl::gld::GldClassifyResult lastResult{pgl::protocol::GLD_GAS_ANOMALY, 0};
+// Alarm enable (volatile, session only; every boot starts ON). While OFF the
+// reported/transmitted/alarming result is forced to clean air; the model's
+// real output is kept in rawInferenceResult for dataset and debugging.
+bool alarmEnabled = true;
+pgl::gld::GldClassifyResult rawInferenceResult{pgl::protocol::GLD_GAS_ANOMALY, 0};
 bool     debugEnabled    = true;
 int16_t  lastLoraBeginState = 0;
 int16_t  lastLoraTxState = 0;
@@ -1868,6 +1873,10 @@ void addTelemetry(JsonObject telemetry) {
     telemetry["gasClass"] = lastResult.gasClass;
     telemetry["gasName"] = pgl::gld::gldGasClassName(lastResult.gasClass);
     telemetry["confidence"] = lastResult.confidence;
+    telemetry["alarmEnabled"] = alarmEnabled;
+    telemetry["rawGasClass"] = rawInferenceResult.gasClass;
+    telemetry["rawGasName"] = pgl::gld::gldGasClassName(rawInferenceResult.gasClass);
+    telemetry["rawConfidence"] = rawInferenceResult.confidence;
     // `alarm` remains the inference/product alarm; a manual hardware test
     // must never be misreported as a detected gas alarm.
     telemetry["alarm"] = lastAlarm;
@@ -2366,6 +2375,7 @@ void emitStatusJson() {
         alarmControlMode == pgl::gld::GldAlarmControlMode::Manual;
     alarmControl["manualCommanded"] = manualAlarmCommanded;
     alarmControl["inferenceAlarm"] = lastAlarm;
+    alarmControl["alarmEnabled"] = alarmEnabled;
     alarmControl["physicalCommanded"] = physicalAlarmCommanded;
 #if PGL_GLD_BOARD_PROFILE_GLD2
     alarmControl["outputDrive"] = "steady_24v";
@@ -3261,6 +3271,7 @@ void onSetManualAlarmJson(const char* payload) {
 
 void onFanTest(const char* payload);
 void onSkipWarmup();
+void onSetAlarmEnableJson(const char* payload);
 void serviceFanTest(uint32_t now);
 
 // This command is deliberately separate from SET_MODE. It records an
@@ -4034,6 +4045,7 @@ const char* workflowCommandName(pgl::gld::GldSerialCommandType type) {
         case Type::VerifyCleanAirForNulling: return "VERIFY_CLEAN_AIR_FOR_NULLING";
         case Type::FanTest: return "FAN_TEST";
         case Type::SkipWarmup: return "SKIP_WARMUP";
+        case Type::SetAlarmEnableJson: return "SET_ALARM_ENABLE";
         case Type::RetryNulling: return "RETRY_NULLING";
         case Type::RetryFailedNulling: return "RETRY_FAILED_NULLING";
         case Type::BindModelToActiveNullingProfile: return "BIND_MODEL_TO_ACTIVE_NULLING_PROFILE";
@@ -4239,6 +4251,9 @@ void handleSerialCommand(const pgl::gld::GldSerialCommand& command) {
             break;
         case pgl::gld::GldSerialCommandType::SkipWarmup:
             onSkipWarmup();
+            break;
+        case pgl::gld::GldSerialCommandType::SetAlarmEnableJson:
+            onSetAlarmEnableJson(command.payload);
             break;
         case pgl::gld::GldSerialCommandType::RetryNulling:
             requestNullingRetryFromSerialCommand();
@@ -7641,6 +7656,19 @@ bool modelProfileMatchesActiveNulling() {
            modelBinding.nullingProfileId == nullingProfileId;
 }
 
+// Single correction point: call right after a valid inference and before the
+// result feeds lastAlarm, status, telemetry, LoRa or the physical output.
+void applyAlarmEnableOverride() {
+    rawInferenceResult = lastResult;
+    if (alarmEnabled || !lastInferenceValid ||
+        lastResult.gasClass == pgl::protocol::GLD_GAS_CLEAR) return;
+    logPrintf("GLD_ALARM_ENABLE_OVERRIDE rawGasClass=%u(%s) rawConfidence=%u reported=clean_air\n",
+              rawInferenceResult.gasClass,
+              pgl::gld::gldGasClassName(rawInferenceResult.gasClass),
+              rawInferenceResult.confidence);
+    lastResult = {pgl::protocol::GLD_GAS_CLEAR, 100};
+}
+
 bool runInference(const float mavVoltage[8]) {
     if (!mlReady || !network->isInitialized()) {
         return false;
@@ -7721,6 +7749,7 @@ void evaluateCapturedScan(bool allValid, bool primed, const float mavVoltage[8])
                              runInference(mavVoltage);
 #endif
     }
+    applyAlarmEnableOverride();
     sensorFaultActive = FIELDTEST_MODEL_UNVERIFIED ? !(allValid && primed)
                                                    : !lastInferenceValid;
     // The model output is classification confidence, not a calibrated %LEL
@@ -7973,6 +8002,7 @@ bool runScan(bool requireCompleteBatch = false, const volatile bool* rxInterrupt
                              runInference(mavVoltage);
 #endif
     }
+    applyAlarmEnableOverride();
     sensorFaultActive = FIELDTEST_MODEL_UNVERIFIED ? !(allValid && primed)
                                                    : !lastInferenceValid;
     // The model output is classification confidence, not a calibrated %LEL
@@ -9679,6 +9709,7 @@ void predictDatasetWorkflow(const pgl::gld::datasetworkflowwifi::RawSample& samp
     result.status = PredictionStatus::Valid;
     lastResult = {result.gasClass, static_cast<uint8_t>(confidence * 100.0f)};
     lastInferenceValid = true;
+    applyAlarmEnableOverride();
     sensorFaultActive = false;
     lastGld1InferenceReadiness.executionSucceeded = true;
     (void)updateAlarmOutputs(lastResult.gasClass != pgl::protocol::GLD_GAS_CLEAR);
@@ -9901,6 +9932,37 @@ bool fanTestAllowed() {
     if (state != pgl::gld::Gld24vCycle::State::Idle && state != pgl::gld::Gld24vCycle::State::Fault) return false;
 #endif
     return true;
+}
+
+void onSetAlarmEnableJson(const char* payload) {
+    StaticJsonDocument<96> doc;
+    if (deserializeJson(doc, payload)) {
+        emitCommandAck("SET_ALARM_ENABLE", "error", "invalid json", false);
+        return;
+    }
+    if (!doc.containsKey("enabled") || !doc["enabled"].is<bool>()) {
+        emitCommandAck("SET_ALARM_ENABLE", "rejected", "enabled must be true or false", false);
+        return;
+    }
+    alarmEnabled = doc["enabled"].as<bool>();
+    logPrintf("GLD_ALARM_ENABLE_APPLY enabled=%u sessionOnly=1 persisted=0 bootDefault=1 %s\n",
+              alarmEnabled ? 1u : 0u,
+              alarmEnabled ? "reported=model_result"
+                           : "reported=always_clean_air WARNING=gas_not_reported");
+    // Re-resolve the current result so an OFF takes effect immediately.
+    if (!alarmEnabled && lastInferenceValid &&
+        lastResult.gasClass != pgl::protocol::GLD_GAS_CLEAR) {
+        applyAlarmEnableOverride();
+        (void)updateAlarmOutputs(false);
+    } else if (alarmEnabled && lastInferenceValid) {
+        lastResult = rawInferenceResult;
+        (void)updateAlarmOutputs(lastResult.gasClass != pgl::protocol::GLD_GAS_CLEAR);
+    }
+    emitCommandAck("SET_ALARM_ENABLE", "ok",
+                   alarmEnabled ? "alarm ON: hasil inferensi asli dilaporkan; boot default ON"
+                                : "alarm OFF: hasil selalu clean air (gas tidak dilaporkan); reboot mengembalikan ON",
+                   false);
+    emitStatusJson();
 }
 
 void onSkipWarmup() {

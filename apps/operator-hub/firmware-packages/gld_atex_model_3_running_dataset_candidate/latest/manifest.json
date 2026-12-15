@@ -9,18 +9,18 @@
   "configSchemaVersion": "0.1.0",
   "chip": "esp32s3",
   "baud": 57600,
-  "createdAtUtc": "20261215T084952Z",
+  "createdAtUtc": "20261215T110625Z",
   "source": {
     "gitCommit": "c2994184339af8fc85b8756a7d589714969ab3db",
     "gitTreeState": "build-output",
     "gitTreeStateScope": "firmware/",
-    "firmwareTreeSnapshotSha256": "7d098759e1323907600bde8befd86fd0946ef202288d100b9af8507685d62a41",
+    "firmwareTreeSnapshotSha256": "8c920d870bd77ae2db4092e88fb3ba8ae45c88567fe79b0e1e67d2cc8e567378",
     "platformioCoreVersion": "6.1.19",
     "platformioIniSha256": "a7ee867738a2e577725cca26d1834e2d6dd126194f627953f0cfa72a0bfa55d7",
-    "packagedAtUtc": "20261215T084952Z",
+    "packagedAtUtc": "20261215T110625Z",
     "buildCommand": "pio run -e gld_atex_model_3_running_dataset_candidate"
   },
-  "flashSetSha256": "a9818434ab2e148d1cb15c3243b19cf1649b297e88075f97be0a64dbc0c4f15a",
+  "flashSetSha256": "e510498799321363179e1cac3cab1483a470dc1e8cfbfa8a1bd66b6e93695e7f",
   "flashFiles": [
     {
       "path": "bootloader.bin",
@@ -43,8 +43,8 @@
     {
       "path": "firmware.bin",
       "offset": "0x00010000",
-      "size": 1197136,
-      "sha256": "f8af8fe69f5c8f87c6df1918451b19470963eecc575014378e857c56880f8f15"
+      "size": 1198336,
+      "sha256": "019e50ad63743927ff06c3fd89d36dc31afe45a8f6bdcbf555e28167a128d3be"
     }
   ]
 }

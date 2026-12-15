@@ -34,6 +34,7 @@ enum class GldSerialCommandType : uint8_t {
     SetSessionMcpJson,
     SetSensorPowerJson,
     SetAlarmModeJson,
+    SetAlarmEnableJson,
     SetManualAlarmJson,
     VerifyCleanAirForNulling,
     FanTest,

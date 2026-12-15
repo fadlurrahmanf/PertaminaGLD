@@ -96,6 +96,11 @@
                     <button id="manualAlarmOffBtn" type="button" disabled>Alarm OFF</button>
                     <span id="controlAvailability" class="tag">Menunggu status board &amp; alarm</span>
                   </div>
+                  <div class="sensor-power-all-controls" aria-label="Alarm inferensi">
+                    <button id="alarmEnableToggleBtn" type="button" disabled>Alarm Inferensi: -</button>
+                    <span id="alarmEnableTag" class="tag">Menunggu status board</span>
+                  </div>
+                  <small id="alarmEnableNote" class="sensor-power-status" aria-live="polite"></small>
                   <small id="sensorPowerStatus" class="sensor-power-status">Hubungkan GLD2 untuk membaca status power modul sensor.</small>
                   <small id="alarmControlStatus" class="sensor-power-status" aria-live="polite">AUTO selalu aktif setelah boot; MANUAL TEST bersifat sementara dan reboot mengembalikan AUTO. Firmware lama tetap mendapat kontrol manual ON/OFF setelah terdeteksi.</small>
                 </div>

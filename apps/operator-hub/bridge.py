@@ -1335,6 +1335,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._simple_config_alarm_mode(payload)
             if path == "/api/simple/config/manual-alarm":
                 return self._simple_config_manual_alarm(payload)
+            if path == "/api/simple/config/alarm-enable":
+                return self._simple_config_alarm_enable(payload)
             if path == "/api/simple/config/root-gateway":
                 return self._simple_config_root_gateway(payload)
             if path == "/api/simple/config/wifi":
@@ -1551,6 +1553,33 @@ class Handler(SimpleHTTPRequestHandler):
             "gld",
             "Set Alarm Mode",
             f"{state.get('port')}; {mode.upper()} applied for this session and read back; reboot restores AUTO",
+        )
+        json_response(self, {"ok": True, "confirmation": result, "readback": readback})
+
+    def _simple_config_alarm_enable(self, payload: dict[str, object]) -> None:
+        # Inference alarm enable (volatile; every boot starts ON). OFF makes the
+        # firmware report clean air whatever the model says. Independent of the
+        # AUTO/MANUAL physical-output mode above.
+        if self._simple_device(payload) != "gld":
+            raise ValueError("Alarm enable is a GLD setting")
+        enabled = payload.get("enabled")
+        if type(enabled) is not bool:
+            raise ValueError("alarm enabled must be boolean")
+        host = self.server.server_address[0] or "127.0.0.1"
+        state = simple_device_state(host, "gld", query=True)
+        current = require_gld_alarm_control(state)
+        if type(current.get("alarmEnabled")) is not bool:
+            raise RuntimeError("GLD firmware does not report alarmEnabled; upgrade firmware first")
+        command = f"SET_ALARM_ENABLE_JSON {json.dumps({'enabled': enabled}, separators=(',', ':'))}"
+        result = send_and_confirm(host, "gld", command, "SET_ALARM_ENABLE")
+        readback = simple_device_state(host, "gld", query=True)
+        stored = require_gld_alarm_control(readback)
+        if stored.get("alarmEnabled") is not enabled:
+            raise RuntimeError("firmware ACK was received but alarmEnabled read-back differs")
+        add_activity(
+            "gld",
+            "Set Alarm Enable",
+            f"{state.get('port')}; alarm {'ON' if enabled else 'OFF (always clean air)'} for this session and read back; reboot restores ON",
         )
         json_response(self, {"ok": True, "confirmation": result, "readback": readback})
 

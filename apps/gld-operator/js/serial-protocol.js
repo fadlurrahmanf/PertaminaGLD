@@ -402,6 +402,7 @@ function updateStatus(status) {
   renderSensorPowerControls(status.sensorPower || status.pcf8574);
   confirmSensorPowerState(status.sensorPower || status.pcf8574);
   renderManualAlarmControls(status.alarmControl);
+  renderAlarmEnableControl(status.alarmControl);
   renderControlAvailability(status.sensorPower || status.pcf8574, status.alarmControl);
 
   renderModelBindingStatus(status);
@@ -1491,6 +1492,51 @@ export async function setManualAlarmAndWait(enabled) {
   } finally {
     manualAlarmApplyPending = false;
     renderManualAlarmControls(state.status?.alarmControl);
+  }
+}
+
+let alarmEnableApplyPending = false;
+
+// Inference alarm enable (volatile; boot default ON). OFF = firmware reports
+// clean air regardless of the model output. Separate from AUTO/MANUAL above.
+export function renderAlarmEnableControl(alarmControl) {
+  const button = $("alarmEnableToggleBtn");
+  const tag = $("alarmEnableTag");
+  const note = $("alarmEnableNote");
+  if (!button) return;
+  const known = typeof alarmControl?.alarmEnabled === "boolean";
+  const enabled = alarmControl?.alarmEnabled === true;
+  button.disabled = !known || alarmEnableApplyPending;
+  button.textContent = known ? `Alarm Inferensi: ${enabled ? "ON" : "OFF"}` : "Alarm Inferensi: -";
+  if (tag) {
+    tag.textContent = !known ? "Firmware belum mendukung" : enabled ? "Alarm ON" : "Alarm OFF";
+    tag.classList.toggle("bad", known && !enabled);
+  }
+  if (note) {
+    note.textContent = !known
+      ? "Upgrade firmware GLD4 untuk kontrol Alarm Inferensi."
+      : enabled
+        ? "Alarm ON: hasil inferensi asli dilaporkan (LPG atau gas lain bisa memicu alarm)."
+        : "PERINGATAN — Alarm OFF: hasil yang ditampilkan, dikirim, dan memicu output alarm SELALU clean air walau ada gas. Hasil asli model hanya dicatat sebagai raw. Reboot mengembalikan ON.";
+  }
+}
+
+export async function setAlarmEnableAndWait(enabled) {
+  if (typeof state.status?.alarmControl?.alarmEnabled !== "boolean") {
+    throw new Error("firmware belum melaporkan Alarm Inferensi; upgrade firmware terlebih dahulu");
+  }
+  alarmEnableApplyPending = true;
+  renderAlarmEnableControl(state.status.alarmControl);
+  try {
+    const ack = await sendCommandAndWaitAck(
+      `SET_ALARM_ENABLE_JSON {"enabled":${enabled === true}}`,
+      "SET_ALARM_ENABLE"
+    );
+    if (ack.status !== "ok") throw new Error(ack.message || ack.status || "perintah ditolak");
+    sendCommand("GET_STATUS");
+  } finally {
+    alarmEnableApplyPending = false;
+    renderAlarmEnableControl(state.status?.alarmControl);
   }
 }
 

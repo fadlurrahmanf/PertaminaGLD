@@ -23,9 +23,9 @@ MODEL_CANDIDATES = {
 }
 # Deliberately separate from manifest digests, which may arrive via an upload request.
 MODEL_CANDIDATE_SHA256 = {
-    "gld_atex_model_1_running_dataset_candidate": "fb2d00f350245e7b40edb303f29010a2489b93059112ebd955b6ad8af9d8e292",
-    "gld_atex_model_2_running_dataset_candidate": "03875384a4c54fe2a5ff1323edcbeda744c237e3f7ea86cd9c3897039c069085",
-    "gld_atex_model_3_running_dataset_candidate": "f8af8fe69f5c8f87c6df1918451b19470963eecc575014378e857c56880f8f15",
+    "gld_atex_model_1_running_dataset_candidate": "c8a9b1fffffd66494e9ed3cd17bb9fd9b139a0785b4efb2e786a8cae467d77ff",
+    "gld_atex_model_2_running_dataset_candidate": "e9447637d52baa6718d1c5053093c2add9b6dc508bcdf4c41767323aabd128da",
+    "gld_atex_model_3_running_dataset_candidate": "019e50ad63743927ff06c3fd89d36dc31afe45a8f6bdcbf555e28167a128d3be",
 }
 # Earlier Model 1 candidate is retained for the preserved backup package.
 MODEL_1_PREVIOUS_SAME_VERSION_SHA256 = "cfa27f1eb4032a8b21bf115db4e25e1e0a8d102600a44b7344ccca67731cd46a"

@@ -13,7 +13,7 @@ import {
 import { requireUnlock } from "./security.js";
 import { modelBindingState } from "./model-binding.js";
 import {
-  sendCommand, applyAndAlert, setSensorPowerAndWait, setAlarmModeAndWait, setManualAlarmAndWait, togglePolling, stopPolling, renderSensorCheck, toggleAlarmMute, updateAlarmState, updateTelemetryCollectionProgress
+  sendCommand, applyAndAlert, setSensorPowerAndWait, setAlarmModeAndWait, setAlarmEnableAndWait, setManualAlarmAndWait, togglePolling, stopPolling, renderSensorCheck, toggleAlarmMute, updateAlarmState, updateTelemetryCollectionProgress
 } from "./serial-protocol.js?v=20261201-target-ch-readback";
 import { drawChart, renderLegend, exportCsv } from "./chart.js";
 import { resetNullingChart, renderNullingChart } from "./nulling-chart.js";
@@ -251,6 +251,24 @@ function setupEvents() {
       });
     } catch (error) {
       showBanner(`Mode alarm ${mode.toUpperCase()} belum diterapkan: ${error.message}`, "warn");
+    }
+  });
+  $("alarmEnableToggleBtn")?.addEventListener("click", async () => {
+    if (!await requireUnlock()) return;
+    const button = $("alarmEnableToggleBtn");
+    const next = state.status?.alarmControl?.alarmEnabled !== true;
+    if (!next) {
+      const ok = await showConfirm(
+        "Matikan Alarm Inferensi? Saat OFF, hasil inferensi SELALU dilaporkan clean air (UI, MQTT/Gateway/LoRa, dan output alarm fisik) walau ada gas. Reboot mengembalikan ON.",
+        "warn", "Alarm Inferensi OFF");
+      if (!ok) return;
+    }
+    try {
+      await withBusy(button, "Menunggu…", async () => {
+        await setAlarmEnableAndWait(next);
+      });
+    } catch (error) {
+      showBanner(`Alarm Inferensi ${next ? "ON" : "OFF"} belum diterapkan: ${error.message}`, "warn");
     }
   });
   for (const [id, enabled] of [["manualAlarmOnBtn", true], ["manualAlarmOffBtn", false]]) {

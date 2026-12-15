@@ -1257,7 +1257,7 @@ function renderSensorPowerControls(sensorPower) {
     ? "Kontrol tersedia pada board dengan PCF8574 EN0–EN7."
     : !ready
       ? "PCF8574 tidak merespons; perubahan power diblokir. Periksa I2C dan supply 3V3."
-      : "Status ini adalah perintah PCF8574 yang tersinkron setelah setiap perubahan EN; bukan pembuktian tegangan +5 V fisik pada modul.";
+      : "";
 
 }
 
@@ -1379,7 +1379,7 @@ function renderManualAlarmControls(alarmControl) {
       : legacyManualOnly
         ? `Firmware lama terdeteksi: mode terkunci MANUAL dan tombol ON/OFF lama tetap dapat dipakai. Upgrade firmware untuk kontrol AUTO/MANUAL; perintah mode baru tidak akan dikirim. Test output=${commanded ? "ON" : "OFF"}.`
       : mode === "auto"
-      ? `AUTO (default setiap boot): inferensi valid mengendalikan output fisik. Inferensi=${inferenceAlarm ? "ALARM" : "clear"}; ${outputDescription}=${physicalCommanded ? "ON" : "OFF"}.`
+      ? ""
         : `MANUAL TEST sementara: hanya aktif selama sesi ini dan reboot mengembalikan AUTO. Inferensi tetap dilaporkan (${inferenceAlarm ? "ALARM" : "clear"}) tetapi tidak mengendalikan output fisik. ${outputDescription} test=${commanded ? "ON" : "OFF"}.`;
   }
 }

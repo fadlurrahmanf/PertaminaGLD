@@ -3259,6 +3259,9 @@ void onSetManualAlarmJson(const char* payload) {
     emitStatusJson();
 }
 
+void onFanTest(const char* payload);
+void serviceFanTest(uint32_t now);
+
 // This command is deliberately separate from SET_MODE. It records an
 // operator's explicit clean-air acknowledgement and clears only the persisted
 // alarm latch. It never silences physical alarm outputs; the following mode
@@ -4028,6 +4031,7 @@ const char* workflowCommandName(pgl::gld::GldSerialCommandType type) {
         case Type::SetAlarmModeJson: return "SET_ALARM_MODE";
         case Type::SetManualAlarmJson: return "SET_MANUAL_ALARM";
         case Type::VerifyCleanAirForNulling: return "VERIFY_CLEAN_AIR_FOR_NULLING";
+        case Type::FanTest: return "FAN_TEST";
         case Type::RetryNulling: return "RETRY_NULLING";
         case Type::RetryFailedNulling: return "RETRY_FAILED_NULLING";
         case Type::BindModelToActiveNullingProfile: return "BIND_MODEL_TO_ACTIVE_NULLING_PROFILE";
@@ -4227,6 +4231,9 @@ void handleSerialCommand(const pgl::gld::GldSerialCommand& command) {
             break;
         case pgl::gld::GldSerialCommandType::VerifyCleanAirForNulling:
             onVerifyCleanAirForNulling();
+            break;
+        case pgl::gld::GldSerialCommandType::FanTest:
+            onFanTest(command.payload);
             break;
         case pgl::gld::GldSerialCommandType::RetryNulling:
             requestNullingRetryFromSerialCommand();
@@ -9869,6 +9876,67 @@ bool serviceAtexWorkflowRadio() {
 #endif
 #endif
 
+// Manual fan test for hardware diagnosis: "FAN_TEST ON [ms]" drives the fan
+// pin HIGH for ms (default 5000, max 600000) then LOW again; "FAN_TEST OFF"
+// drives it LOW at once. Only in Running (inference) mode and only while the
+// 24 V cycle is idle/faulted, so it never fights the sampling cycle. If the
+// cycle leaves idle during a test the test is cancelled without touching the
+// pin, leaving the fan to the cycle.
+uint32_t fanTestUntilMs = 0;
+bool fanTestActive = false;
+
+bool fanTestAllowed() {
+    if (!pgl::gld::board::HAS_DC_FAN) return false;
+    if (currentMode != pgl::gld::GldMode::INFERENCE) return false;
+#if defined(PGL_GLD4_STUDY) && PGL_GLD4_STUDY
+    return false;
+#endif
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
+    const auto state = cycle24v.state();
+    if (state != pgl::gld::Gld24vCycle::State::Idle && state != pgl::gld::Gld24vCycle::State::Fault) return false;
+#endif
+    return true;
+}
+
+void onFanTest(const char* payload) {
+    char word[8]{};
+    unsigned long ms = 5000;
+    const int fields = sscanf(payload ? payload : "", "%7s %lu", word, &ms);
+    const bool on = fields >= 1 && strcasecmp(word, "ON") == 0;
+    const bool off = fields >= 1 && strcasecmp(word, "OFF") == 0;
+    if (!on && !off) {
+        emitCommandAck("FAN_TEST", "rejected", "format: FAN_TEST ON [ms] atau FAN_TEST OFF", false);
+        return;
+    }
+    if (!fanTestAllowed()) {
+        emitCommandAck("FAN_TEST", "rejected", "tes kipas hanya di mode Running saat siklus idle (Menunggu siklus berikutnya)", false);
+        return;
+    }
+    if (ms < 100) ms = 100;
+    if (ms > 600000) ms = 600000;
+    if (on) {
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, HIGH);
+        fanTestActive = true;
+        fanTestUntilMs = millis() + static_cast<uint32_t>(ms);
+    } else {
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+        fanTestActive = false;
+    }
+    logPrintf("GLD_FAN_TEST state=%s ms=%lu pin=%d\n", on ? "on" : "off", on ? ms : 0ul,
+              static_cast<int>(pgl::gld::board::PIN_DC_FAN));
+    emitCommandAck("FAN_TEST", "ok", on ? "kipas ON (pin HIGH), otomatis OFF setelah waktu habis" : "kipas OFF (pin LOW)", false);
+}
+
+void serviceFanTest(uint32_t now) {
+    if (!fanTestActive) return;
+    if (!fanTestAllowed()) { fanTestActive = false; return; }
+    if (static_cast<int32_t>(now - fanTestUntilMs) >= 0) {
+        optionalDigitalWrite(pgl::gld::board::PIN_DC_FAN, LOW);
+        fanTestActive = false;
+        logPrintln("GLD_FAN_TEST state=auto_off");
+    }
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -10454,6 +10522,7 @@ void loop() {
     maintainBootReportRecovery();
 #endif
 
+    serviceFanTest(millis());
 #if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
     if ((cycle24vStarted || cycle24vWaitingForBinding) && (batteryPowerMode || !external24VPowerMode ||
                              currentMode != pgl::gld::GldMode::INFERENCE)) {

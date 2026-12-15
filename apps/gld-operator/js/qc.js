@@ -724,6 +724,20 @@ function trackTplLogEntry(entry, line) {
 
 let tplLogSubscribed = false;
 
+async function qcFanCommand(on) {
+  try {
+    const ack = await sendCommandAndWaitAck(on ? "FAN_TEST ON 600000" : "FAN_TEST OFF", "FAN_TEST");
+    if (ack.status !== "ok") await showAlert(`Kipas ${on ? "ON" : "OFF"} ditolak: ${ack.message || ack.status}`, "error", "Tes Kipas");
+  } catch (error) {
+    await showAlert(`Kipas ${on ? "ON" : "OFF"} gagal: ${error.message}`, "error", "Tes Kipas");
+  }
+}
+
+function initQcFanButtons() {
+  $("qcFanOnBtn")?.addEventListener("click", () => { void qcFanCommand(true); });
+  $("qcFanOffBtn")?.addEventListener("click", () => { void qcFanCommand(false); });
+}
+
 async function injectTplDoneOnce() {
   try {
     await sendCommandAndWaitAck("INJECT_TPL_DONE", "INJECT_TPL_DONE");
@@ -1404,6 +1418,7 @@ export function renderQcNullingViews() {
 }
 
 export function initQcTab() {
+  initQcFanButtons();
   const groupTrack = $("qcGroupNavTrack");
   if (groupTrack) {
     groupTrack.innerHTML = "";

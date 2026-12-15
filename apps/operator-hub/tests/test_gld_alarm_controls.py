@@ -340,9 +340,9 @@ console.log(JSON.stringify(results));
         self.assertFalse(gpio[0])
         self.assertIn("GPIO48 HIGH", gpio[1])
         self.assertIn("bukan pengukuran tegangan", gpio[2])
-        self.assertIn("GPIO48 HIGH", gpio[3])
+        self.assertEqual("", gpio[3])  # teks status AUTO sengaja dihilangkan
         self.assertIn("24 V", gld2[1])
-        self.assertIn("24 V steady GLD2", gld2[3])
+        self.assertEqual("", gld2[3])
 
     def test_executable_simple_and_expert_contract_validators(self) -> None:
         cases = alarm_contract_cases()

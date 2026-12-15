@@ -170,6 +170,12 @@ bool decodeLine(const char* line, GldSerialCommand& outCommand) {
         outCommand.payload[sizeof(outCommand.payload) - 1] = '\0';
         return true;
     }
+    if (strncmp(line, "FAN_TEST ", 9) == 0) {
+        outCommand.type = GldSerialCommandType::FanTest;
+        strncpy(outCommand.payload, line + 9, sizeof(outCommand.payload) - 1);
+        outCommand.payload[sizeof(outCommand.payload) - 1] = '\0';
+        return true;
+    }
     if (strcmp(line, "VERIFY_CLEAN_AIR_FOR_NULLING") == 0) {
         outCommand.type = GldSerialCommandType::VerifyCleanAirForNulling;
         return true;

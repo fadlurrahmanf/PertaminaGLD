@@ -127,6 +127,7 @@ export const state = {
   dataset: initialDatasetSession(),
   datasetWizard: ["pending", "pending", "pending", "pending", "pending", "pending"],
   nullingLogs: [],
+  cycleSamplingSpans: [],
   nullingLogPaused: false,
   nullingLogPausedCount: 0,
   nullingExpandedChannels: new Set(),

@@ -5,6 +5,7 @@ import { $, elements, state, encoder, SENSOR_NAMES, SENSOR_MUX_CHANNELS, SENSOR_
 import { setText, setBadge, appendLog, getField, setField, wait, showAlert, showBanner, saveUiSession } from "./ui.js";
 import { syncDeviceSummary, renderFleetPanel } from "./fleet.js";
 import { pruneHistory, drawChart, isSensorChartSeriesVisible, toggleSensorChartSeries } from "./chart.js";
+import { recordCyclePhase } from "./cycle-spans.js";
 import { feedNullingChart } from "./nulling-chart.js";
 import { renderNullingChannels, latestFeatureOrderForNulling, updateNullingMeta, appendNulling, invalidateNullingRunContext } from "./nulling.js";
 import {
@@ -347,6 +348,7 @@ export function renderModelBindingStatus(status) {
 }
 
 function updateCycleStatus(cycle) {
+  recordCyclePhase(state.cycleSamplingSpans, cycle?.phase, Date.now());
   const wasVisible = gld4CycleStatus.isVisible();
   if (gld4CycleStatus.render(cycle) && !wasVisible) warmupNotice.reset();
 }

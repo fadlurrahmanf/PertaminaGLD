@@ -5,6 +5,7 @@
 // stay pixel-for-pixel consistent.
 
 import { $, elements, state, CHART_COLORS, SENSOR_NAMES } from "./state.js";
+import { cycleSpansForDraw } from "./cycle-spans.js";
 import { csvCell, downloadText, stamp } from "./ui.js";
 
 // The range dropdowns are display zoom only. Keep enough browser-side history
@@ -54,6 +55,7 @@ function drawRunningChart(skipLegend = false) {
     history: marked,
     now,
     gaps,
+    bands: cycleSpansForDraw(state.cycleSamplingSpans, now),
     skipLegend,
   });
 }
@@ -492,6 +494,24 @@ export function drawOneChart(canvas, rangeSelect, legendEl, markers = [], channe
     ctx.fillStyle = "#ff6b6b";
     ctx.font = "11px 'Segoe UI', sans-serif";
     ctx.fillText(`Data terputus ${((gap.end - gap.start) / 1000).toFixed(1)}s`, x + 4, pad.top + 13);
+  }
+
+  // Rentang sampling ML (fase "sampling" firmware): area berwarna + label.
+  for (const band of dataSource?.bands || []) {
+    if (band.end < rangeStart || band.start > now) continue;
+    const x1 = pad.left + ((Math.max(band.start, rangeStart) - rangeStart) / rangeMs) * width;
+    const x2 = pad.left + ((Math.min(band.end, now) - rangeStart) / rangeMs) * width;
+    ctx.fillStyle = "rgba(62, 207, 142, 0.13)";
+    ctx.fillRect(x1, pad.top, Math.max(2, x2 - x1), height);
+    ctx.strokeStyle = "rgba(62, 207, 142, 0.7)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x1, pad.top); ctx.lineTo(x1, pad.top + height);
+    if (!band.open) { ctx.moveTo(x2, pad.top); ctx.lineTo(x2, pad.top + height); }
+    ctx.stroke();
+    ctx.fillStyle = "#3ecf8e";
+    ctx.font = "600 12px 'Segoe UI', sans-serif";
+    ctx.fillText(band.open ? "Sampling ML ▶" : "Sampling ML", x1 + 4, pad.top + height - 6);
   }
 
   // Vertical session markers (dataset START/STOP) drawn under the series

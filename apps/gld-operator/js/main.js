@@ -16,6 +16,7 @@ import {
   sendCommand, applyAndAlert, setSensorPowerAndWait, setAlarmModeAndWait, setManualAlarmAndWait, togglePolling, stopPolling, renderSensorCheck, toggleAlarmMute, updateAlarmState, updateTelemetryCollectionProgress
 } from "./serial-protocol.js?v=20261201-target-ch-readback";
 import { drawChart, renderLegend, exportCsv } from "./chart.js";
+import { resetNullingChart, renderNullingChart } from "./nulling-chart.js";
 import { applyNullingConfig, requestFullNulling, requestManualNullingRetry, requestFailedNullingRetry, updateNullingMeta, renderNullingChannels, toggleNullingLogPause, applyNullingLogPauseVisibility, copyNullingLog, exportNullingLog, resetNullingMcpIndicator } from "./nulling.js";
 import {
   renderDatasetSession, applyGldSettings, publishDatasetCommand, confirmDatasetConfig,
@@ -135,6 +136,7 @@ function setupEvents() {
     state.nullingLogs = [];
     state.nullingLogPausedCount = 0;
     elements.nullingLog.textContent = "";
+    resetNullingChart();
     applyNullingLogPauseVisibility();
     elements.nullingSummary.textContent = "No nulling activity.";
     resetNullingMcpIndicator();
@@ -364,6 +366,7 @@ async function bootstrap() {
   setInterval(refreshDatasetWaitingState, 1000);
   updateNullingMeta();
   renderNullingChannels();
+  renderNullingChart();
   applyNullingLogPauseVisibility();
   initQcTab();
   renderSensorCheck();

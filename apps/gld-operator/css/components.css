@@ -1246,3 +1246,13 @@ button.is-busy::before {
 :root[data-theme="dark"] .chart-analysis-table td.gld4-status-up { color: #ffad5c; }
 :root[data-theme="dark"] .chart-analysis-table td.gld4-status-down { color: #66c9ff; }
 :root[data-theme="dark"] .chart-analysis-table td.gld4-status-collecting { color: #b4c0bc; }
+
+.nulling-chart-wrap {
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+
+.nulling-chart-wrap canvas {
+  display: block;
+  width: 100%;
+}

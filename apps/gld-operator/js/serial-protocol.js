@@ -5,6 +5,7 @@ import { $, elements, state, encoder, SENSOR_NAMES, SENSOR_MUX_CHANNELS, SENSOR_
 import { setText, setBadge, appendLog, getField, setField, wait, showAlert, showBanner, saveUiSession } from "./ui.js";
 import { syncDeviceSummary, renderFleetPanel } from "./fleet.js";
 import { pruneHistory, drawChart, isSensorChartSeriesVisible, toggleSensorChartSeries } from "./chart.js";
+import { feedNullingChart } from "./nulling-chart.js";
 import { renderNullingChannels, latestFeatureOrderForNulling, updateNullingMeta, appendNulling, invalidateNullingRunContext } from "./nulling.js";
 import {
   updateDatasetFromStatus, maybeCaptureDatasetTelemetry, trackDatasetRuntimeLine, handleDatasetSerialLine
@@ -1910,6 +1911,7 @@ export function handleLine(rawLine, receivedMs = Date.now()) {
     handleDatasetSerialLine(line);
   } else if (line.startsWith("NULLING_")) {
     appendNulling(line);
+    feedNullingChart(line);
     // NULLING_RUNTIME_RESULT is emitted after the service has either saved a
     // complete profile or deliberately retained the prior one. Refresh the
     // NVS snapshot so cards never treat a transient candidate as saved.

@@ -211,6 +211,8 @@ export const elements = {
   datasetNullingFirst: $("datasetNullingFirst"),
   datasetRowsBody: $("datasetRowsBody"),
   nullingLog: $("nullingLog"),
+  nullingChart: $("nullingChart"),
+  nullingChartTitle: $("nullingChartTitle"),
   pauseNullingLogBtn: $("pauseNullingLogBtn"),
   copyNullingLogBtn: $("copyNullingLogBtn"),
   downloadNullingLogBtn: $("downloadNullingLogBtn"),

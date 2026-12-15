@@ -438,7 +438,7 @@ export function drawOneChart(canvas, rangeSelect, legendEl, markers = [], channe
   // being flattened by the other 7 channels' scale.
   let min;
   let max;
-  const fixedAxis = $("chartYAxisFixed")?.checked === true;
+  const fixedAxis = !dataSource?.autoY && $("chartYAxisFixed")?.checked === true;
   if (fixedAxis) {
     const fixedMin = Number($("chartYAxisMin")?.value);
     const fixedMax = Number($("chartYAxisMax")?.value);

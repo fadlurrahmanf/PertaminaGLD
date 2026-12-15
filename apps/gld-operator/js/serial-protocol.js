@@ -348,7 +348,7 @@ export function renderModelBindingStatus(status) {
 }
 
 function updateCycleStatus(cycle) {
-  recordCyclePhase(state.cycleSamplingSpans, cycle?.phase, Date.now());
+  recordCyclePhase(state.cycleSamplingSpans, cycle?.phase, Date.now(), cycle?.batches, cycle?.batchesTotal);
   const wasVisible = gld4CycleStatus.isVisible();
   if (gld4CycleStatus.render(cycle) && !wasVisible) warmupNotice.reset();
 }

@@ -5,7 +5,7 @@
 // stay pixel-for-pixel consistent.
 
 import { $, elements, state, CHART_COLORS, SENSOR_NAMES } from "./state.js";
-import { cycleSpansForDraw } from "./cycle-spans.js";
+import { cycleSpansForDraw, cycleSpanLabel } from "./cycle-spans.js";
 import { csvCell, downloadText, stamp } from "./ui.js";
 
 // The range dropdowns are display zoom only. Keep enough browser-side history
@@ -511,7 +511,19 @@ export function drawOneChart(canvas, rangeSelect, legendEl, markers = [], channe
     ctx.stroke();
     ctx.fillStyle = "#3ecf8e";
     ctx.font = "600 12px 'Segoe UI', sans-serif";
-    ctx.fillText(band.open ? "Sampling ML ▶" : "Sampling ML", x1 + 4, pad.top + height - 6);
+    ctx.fillText(cycleSpanLabel(band), x1 + 4, pad.top + height - 6);
+    // Saat hasil rata-rata dikirim ke inferensi (fase "inference" pertama terlihat).
+    if (Number.isFinite(band.inferAt) && band.inferAt >= rangeStart && band.inferAt <= now) {
+      const xi = pad.left + ((band.inferAt - rangeStart) / rangeMs) * width;
+      ctx.beginPath();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "#f3c969";
+      ctx.moveTo(xi, pad.top); ctx.lineTo(xi, pad.top + height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#f3c969";
+      ctx.fillText("Inferensi", xi + 4, pad.top + 28);
+    }
   }
 
   // Vertical session markers (dataset START/STOP) drawn under the series

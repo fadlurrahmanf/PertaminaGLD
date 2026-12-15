@@ -176,6 +176,10 @@ bool decodeLine(const char* line, GldSerialCommand& outCommand) {
         outCommand.payload[sizeof(outCommand.payload) - 1] = '\0';
         return true;
     }
+    if (strcmp(line, "SKIP_WARMUP") == 0) {
+        outCommand.type = GldSerialCommandType::SkipWarmup;
+        return true;
+    }
     if (strcmp(line, "VERIFY_CLEAN_AIR_FOR_NULLING") == 0) {
         outCommand.type = GldSerialCommandType::VerifyCleanAirForNulling;
         return true;

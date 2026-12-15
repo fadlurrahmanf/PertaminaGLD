@@ -21,6 +21,9 @@ import { createGld4CycleStatus } from "./gld4-cycle-status.js";
 
 const warmupNotice = createWarmupNotice($("sensorWarmupNotice"), SENSOR_NAMES);
 const gld4CycleStatus = createGld4CycleStatus($("gld4CycleStatus"));
+$("gld4SkipWarmupBtn")?.addEventListener("click", () => {
+  void sendCommandAndWaitAck("SKIP_WARMUP", "SKIP_WARMUP").catch((error) => showBanner?.(`Skip gagal: ${error.message}`, "warn"));
+});
 let gld4StabilityExpiryTimer = null;
 
 function noteGld4StabilitySnapshot(status, receivedMs) {

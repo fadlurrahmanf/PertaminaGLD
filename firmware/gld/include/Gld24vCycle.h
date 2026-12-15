@@ -32,6 +32,13 @@ public:
         batches_ = 0;
         state_ = State::PowerOn;
     }
+    // Operator skip: end the warm-up wait now and continue with the fan/sampling.
+    bool skipWarmup() {
+        if (state_ != State::Warmup) return false;
+        warmedUp_ = true;
+        state_ = State::FanOn;
+        return true;
+    }
     void reset(bool keepWarm = false) { state_ = State::Idle; batches_ = 0; scheduled_ = false; if (!keepWarm) warmedUp_ = false; }
     void tick(uint32_t now) {
         if (state_ == State::Idle && scheduled_ && now - cycleStart_ >= periodMs_) start(now);

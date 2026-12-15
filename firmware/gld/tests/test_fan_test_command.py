@@ -28,3 +28,14 @@ class FanTestCommandSource(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SkipWarmupSourceTests(unittest.TestCase):
+    def test_skip_warmup_command_is_wired(self):
+        parser = PARSER
+        main = MAIN
+        cycle = (ROOT / "include" / "Gld24vCycle.h").read_text(encoding="utf8")
+        self.assertIn('strcmp(line, "SKIP_WARMUP") == 0', parser)
+        self.assertIn("onSkipWarmup();", main)
+        self.assertIn("cycle24v.skipWarmup()", main)
+        self.assertIn("bool skipWarmup()", cycle)

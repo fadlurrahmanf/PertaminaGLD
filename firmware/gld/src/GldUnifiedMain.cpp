@@ -3260,6 +3260,7 @@ void onSetManualAlarmJson(const char* payload) {
 }
 
 void onFanTest(const char* payload);
+void onSkipWarmup();
 void serviceFanTest(uint32_t now);
 
 // This command is deliberately separate from SET_MODE. It records an
@@ -4032,6 +4033,7 @@ const char* workflowCommandName(pgl::gld::GldSerialCommandType type) {
         case Type::SetManualAlarmJson: return "SET_MANUAL_ALARM";
         case Type::VerifyCleanAirForNulling: return "VERIFY_CLEAN_AIR_FOR_NULLING";
         case Type::FanTest: return "FAN_TEST";
+        case Type::SkipWarmup: return "SKIP_WARMUP";
         case Type::RetryNulling: return "RETRY_NULLING";
         case Type::RetryFailedNulling: return "RETRY_FAILED_NULLING";
         case Type::BindModelToActiveNullingProfile: return "BIND_MODEL_TO_ACTIVE_NULLING_PROFILE";
@@ -4234,6 +4236,9 @@ void handleSerialCommand(const pgl::gld::GldSerialCommand& command) {
             break;
         case pgl::gld::GldSerialCommandType::FanTest:
             onFanTest(command.payload);
+            break;
+        case pgl::gld::GldSerialCommandType::SkipWarmup:
+            onSkipWarmup();
             break;
         case pgl::gld::GldSerialCommandType::RetryNulling:
             requestNullingRetryFromSerialCommand();
@@ -9896,6 +9901,17 @@ bool fanTestAllowed() {
     if (state != pgl::gld::Gld24vCycle::State::Idle && state != pgl::gld::Gld24vCycle::State::Fault) return false;
 #endif
     return true;
+}
+
+void onSkipWarmup() {
+#if defined(PGL_GLD_24V_CYCLE_CANDIDATE) && PGL_GLD_24V_CYCLE_CANDIDATE
+    if (currentMode == pgl::gld::GldMode::INFERENCE && cycle24vStarted && cycle24v.skipWarmup()) {
+        logPrintln("GLD_24V_CYCLE_WARMUP_SKIPPED");
+        emitCommandAck("SKIP_WARMUP", "ok", "pemanasan dilewati, sampling dimulai", false);
+        return;
+    }
+#endif
+    emitCommandAck("SKIP_WARMUP", "rejected", "tidak sedang pemanasan siklus", false);
 }
 
 void onFanTest(const char* payload) {

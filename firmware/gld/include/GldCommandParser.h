@@ -37,6 +37,7 @@ enum class GldSerialCommandType : uint8_t {
     SetManualAlarmJson,
     VerifyCleanAirForNulling,
     FanTest,
+    SkipWarmup,
     RetryNulling,
     RetryFailedNulling,
     BindModelToActiveNullingProfile,

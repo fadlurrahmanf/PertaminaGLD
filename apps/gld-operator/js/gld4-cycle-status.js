@@ -60,6 +60,7 @@ export function createGld4CycleStatus(element) {
   const detail = element?.querySelector("[data-cycle-detail]");
   const countdown = element?.querySelector("[data-cycle-timer]");
   const samples = element?.querySelector("[data-cycle-samples]");
+  const skip = element?.querySelector("[data-cycle-skip]");
   const power = element?.querySelector("[data-cycle-power]");
   let latest = null;
   let acceptedAt = 0;
@@ -76,6 +77,8 @@ export function createGld4CycleStatus(element) {
 
     const hasCountdown = !stale && phase.countdown && Number.isFinite(latest.remainingMs) && latest.remainingMs >= 0;
     setReadout(countdown, hasCountdown ? `${phase.countdown} ${countdownText(latest.remainingMs - age)}` : "");
+
+    if (skip) skip.hidden = stale || latest.phase !== "warming";
 
     const hasBatches = !stale && latest.phase === "sampling" && Number.isInteger(latest.batches) &&
       Number.isInteger(latest.batchesTotal) && latest.batchesTotal > 0 && latest.batches >= 0 && latest.batches <= latest.batchesTotal;

@@ -23,9 +23,9 @@ MODEL_CANDIDATES = {
 }
 # Deliberately separate from manifest digests, which may arrive via an upload request.
 MODEL_CANDIDATE_SHA256 = {
-    "gld_atex_model_1_running_dataset_candidate": "2c492c8c091cc58ce23c460cc95c3bc0bd904ebed2e461f35cb5f40c6a02ff5f",
-    "gld_atex_model_2_running_dataset_candidate": "3046fed0bb1ecfe7751dff93e087d111802c0be4df20334a43f6a1d1f3aa9b29",
-    "gld_atex_model_3_running_dataset_candidate": "b376b54ff6122e964c9e089f1661baff529ec6111086864b1f9719f865584ec4",
+    "gld_atex_model_1_running_dataset_candidate": "1cdc7dab4c5db815e249d525632e4ec45c7b465ded325f6c24f6cab7edd1562d",
+    "gld_atex_model_2_running_dataset_candidate": "47f5c95c2440deb58f87a78be7fddd8a5a5bdf62c3074080765460bc7ffa627b",
+    "gld_atex_model_3_running_dataset_candidate": "334b977819061c04c3dc52167e4c727b0d88a0a1d7e78555bc2656098bcd898c",
 }
 # Earlier Model 1 candidate is retained for the preserved backup package.
 MODEL_1_PREVIOUS_SAME_VERSION_SHA256 = "cfa27f1eb4032a8b21bf115db4e25e1e0a8d102600a44b7344ccca67731cd46a"
@@ -41,6 +41,7 @@ MODEL_1_DIRECTION_GATE_BACKUP_SHA256 = "cd4e6d6e2507c7b8a02dbc9c36cae6920dea50a3
 MODEL_1_ALL_ON_BACKUP_SHA256 = "0d68eb8bb2178362a608a9c970544eded2def76dbd7e78ffc385328b6722d922"
 MODEL_1_I2C_DIAG_BACKUP_SHA256 = "7d31463ed54a3b76d32b2b574aa71b6237948921dc8bda86cd1968ec04e7cac6"
 MODEL_1_I2C_STRESS_BACKUP_SHA256 = "6aed3fdfdab6f72764d6046160a8b2483d2b15d70cf43e0185727fc1ff2c56fa"
+MODEL_1_SEQ_JUMP_BACKUP_SHA256 = "2c492c8c091cc58ce23c460cc95c3bc0bd904ebed2e461f35cb5f40c6a02ff5f"
 MODEL_1_SEQ_NULL_BACKUP_SHA256 = "2d3a062fc274772cd77a8b5801808af2e6edd2e91ef7eb83ab51fc57462b490a"
 MODEL_1_SEQ_WARMUP_BACKUP_SHA256 = "8e4a418fdb8ac30d5f32fbf6a247d551e8d944c72644ec10ee760f508ac64298"
 MODEL_1_SEQ_NOWARM_BACKUP_SHA256 = "7c54a2abe02354f882e0bcab9b18f53dc8d087907199e4f29c4c63732c80be88"
@@ -116,7 +117,8 @@ def validate(manifest, verified_files, target_id, reset_nvs):
                 MODEL_1_SEQ_REREAD_BACKUP_SHA256,
                 MODEL_1_SEQ_SKIPSWEEP_BACKUP_SHA256,
                 MODEL_1_SEQ_RUNOBSERVE_BACKUP_SHA256,
-                MODEL_1_SEQ_RAISE_BACKUP_SHA256))):
+                MODEL_1_SEQ_RAISE_BACKUP_SHA256,
+                MODEL_1_SEQ_JUMP_BACKUP_SHA256))):
         expected_sha = actual_sha
     if environment in MODEL_CANDIDATES and manifest.get("firmwareVersion") == THIRD_PREVIOUS_MODEL_CANDIDATE_VERSION:
         expected_sha = THIRD_PREVIOUS_MODEL_CANDIDATE_SHA256[environment]

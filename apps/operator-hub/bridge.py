@@ -790,8 +790,27 @@ def read_atex_identity(host: str, state: dict[str, object], port: str, target_id
     if (str(state.get("port") or "").upper() != port.upper() or
             not isinstance(stream, str) or not stream):
         raise RuntimeError("ATEX serial stream or port changed during verification")
-    result = child_request(host, "gld", "POST", "/api/serial/atex-identity",
-                           {"slot": 1, "port": port, "targetDeviceId": target_id}, timeout=15.0)
+    challenge = {"slot": 1, "port": port, "targetDeviceId": target_id}
+    try:
+        result = child_request(host, "gld", "POST", "/api/serial/atex-identity", challenge, timeout=15.0)
+    except RuntimeError as exc:
+        message = str(exc)
+        unresolved = "serial command response is unresolved" in message
+        silent = "nonce identity response timed out" in message
+        if not (unresolved or silent):
+            raise
+        # A board busy nulling answers late or not at all and must not block
+        # the upload: reopen the port once, return it to Running, verify again.
+        child_request(host, "gld", "POST", "/api/serial/connect", {"slot": 1, "port": port, "baud": 115200})
+        time.sleep(0.3)
+        status = child_request(host, "gld", "GET", "/api/serial/status?slot=1")
+        stream = status.get("telemetryStream")
+        if not status.get("connected") or not isinstance(stream, str) or not stream:
+            raise
+        state["telemetryStream"] = stream  # caller keeps using the verified stream
+        child_request(host, "gld", "POST", "/api/serial/write", {"slot": 1, "line": "SET_MODE inference"})
+        time.sleep(3.0)
+        result = child_request(host, "gld", "POST", "/api/serial/atex-identity", challenge, timeout=15.0)
     identity = result.get("identity")
     if (result.get("ok") is not True or result.get("telemetryStream") != stream or
             not isinstance(identity, dict) or
@@ -1690,7 +1709,9 @@ class Handler(SimpleHTTPRequestHandler):
         if local_package.get("requiresNvsResetBeforeBoot") and not reset_nvs:
             raise ValueError("GLD1 v0.8.38 rollback wajib Reset NVS; konfigurasi, nulling dan binding model akan dihapus")
         host = self.server.server_address[0] or "127.0.0.1"
-        state = simple_device_state(host, device, query=not initial_firmware and not recovery and not fresh_board)
+        # A previous board may have used the same COM port. Only a new reply
+        # can disqualify the selected GLD4 from the initial upload path.
+        state = simple_device_state(host, device, query=not initial_firmware and not recovery)
         if not state.get("connected"):
             raise RuntimeError("connect the device first")
         if state.get("port") != port:
@@ -1749,7 +1770,7 @@ class Handler(SimpleHTTPRequestHandler):
             stream = state.get("telemetryStream")
             if fresh_board:
                 request["freshBoard"] = True
-            elif isinstance(stream, str) and stream:
+            if isinstance(stream, str) and stream:
                 request["expectedTelemetryStream"] = stream
             elif env in GLD4_MODEL_BENCH_ENVIRONMENTS or env == GLD4_THERMAL_STUDY_ENV:
                 raise RuntimeError("GLD4 selected serial stream is unavailable")

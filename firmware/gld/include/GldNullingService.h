@@ -39,6 +39,18 @@ struct GldFullScaleSweepResult {
     uint16_t         restoredCode;
 };
 
+// Optional per-channel hooks for the GLD4 sequential nulling mode (one sensor
+// rail powered at a time). All hooks are optional; a null struct keeps the
+// original all-sensors-warm behaviour.
+//   prepare(ch)       power only this sensor, wait until stable, verify MCP; false = channel not ready
+//   commit(ch, code)  persist + read back the nulled DAC code while this rail is ON; false = not committed
+//   finish(ch)        power this sensor off again (always called after prepare)
+struct GldNullingChannelHooks {
+    bool (*prepare)(uint8_t channel) = nullptr;
+    bool (*commit)(uint8_t channel, uint16_t dacCode) = nullptr;
+    void (*finish)(uint8_t channel) = nullptr;
+};
+
 using GldNullingLogFn = void (*)(const char* line);
 using GldNullingTickFn = void (*)();
 using GldFullScaleSweepCancelFn = bool (*)();
@@ -54,7 +66,8 @@ GldNullingServiceResult runNullingService(GldAds1256Reader& ads,
                                           GldNullingLogFn logFn = nullptr,
                                           GldNullingTickFn tickFn = nullptr,
                                           const GldNullingConfig& config = GldNullingConfig{},
-                                          uint8_t channelMask = 0xFFu);
+                                          uint8_t channelMask = 0xFFu,
+                                          const GldNullingChannelHooks* hooks = nullptr);
 
 // Runs the same nulling algorithm as runNullingService(), but for exactly one
 // sensor channel (0..7) instead of all 8 - used by the QC tab to test a

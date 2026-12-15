@@ -1799,7 +1799,16 @@ def erase_verified_nvs(manifest: dict[str, Any], verified_files: list[tuple[dict
 
 def verify_atex_upload_identity(upload_bridge: Any, port: str, target_id: str, timeout: float = 8.0) -> None:
     """Require a nonce-matched identity on the same exclusive serial stream."""
-    upload_bridge.challenge_atex_identity(port, target_id, timeout)
+    try:
+        upload_bridge.challenge_atex_identity(port, target_id, timeout)
+    except RuntimeError as exc:
+        if "serial command response is unresolved" not in str(exc):
+            raise
+        # A background poll the board never answered (busy, e.g. nulling)
+        # must not block flashing: reopen the port once, then verify again.
+        upload_bridge.connect(port)
+        time.sleep(0.3)
+        upload_bridge.challenge_atex_identity(port, target_id, timeout)
 
 
 def validate_gld4_bench_image(manifest, verified_files, target_id, reset_nvs):

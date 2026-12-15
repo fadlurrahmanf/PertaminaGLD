@@ -61,9 +61,15 @@ class DatasetWifiScopeTests(unittest.TestCase):
 
     def test_existing_platformio_environments_preserved(self):
         old, current = ini(baseline(INI)), ini((ROOT / INI).read_text(encoding="utf-8"))
+        sequential = ("-DPGL_GLD4_GLD1_NULLING_TRIAL=1", "-DPGL_GLD4_SEQUENTIAL_NULLING=1")
         for section in old.sections():
             with self.subTest(section=section):
-                self.assertEqual(dict(current[section]), dict(old[section]))
+                now = dict(current[section])
+                if section.endswith("_running_dataset_candidate"):
+                    # the GLD4 sequential nulling flags are the only intended change
+                    now["build_flags"] = "\n".join(
+                        l for l in now["build_flags"].splitlines() if l.strip() not in sequential)
+                self.assertEqual(now, dict(old[section]))
 
     def test_only_three_isolated_models_enable_transport_without_packaging(self):
         config = ini((ROOT / INI).read_text(encoding="utf-8"))

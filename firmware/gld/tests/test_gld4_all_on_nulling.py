@@ -41,6 +41,7 @@ class AllOnNulling(unittest.TestCase):
 #define PGL_GLD4_GLD1_NULLING_TRIAL 1
 #define PGL_GLD_BOARD_PROFILE_GLD2 1
 #define PGL_GLD4_HOTSPOT_MODE 0
+constexpr bool GLD4_NULLING_REQUIRES_ALL_STABLE = true;  // non-sequential gate
 namespace pgl { namespace gld {
 enum class GldMode { INFERENCE, NULLING };
 enum class GldSerialCommandType { AppPing, GetInfo, GetStatus, GetTelemetry, GetQcStatus, SetMode, RetryNulling, RetryFailedNulling, RunNullingSingleJson, RunBootCheck, SetSensorPowerJson, Restart };

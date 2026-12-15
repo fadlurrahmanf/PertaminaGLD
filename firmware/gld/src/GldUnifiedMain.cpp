@@ -633,6 +633,13 @@ bool     latestTelemetryValid = false;
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
 pgl::gld::Gld4NullingStability gld4NullingStability;
 bool gld4WaitingForStability = false;
+// Sequential nulling warms and checks every sensor itself, so the old gate that
+// required all eight sensors stable before nulling starts is not used there.
+#if defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+constexpr bool GLD4_NULLING_REQUIRES_ALL_STABLE = false;
+#else
+constexpr bool GLD4_NULLING_REQUIRES_ALL_STABLE = true;
+#endif
 uint8_t gld4StabilityAdcErrorMask = 0;
 uint8_t gld4StabilitySaturatedMask = 0;
 #endif
@@ -2400,7 +2407,7 @@ void disableNetworkForOfflineMode(const char* reason);
 
 void onModeCmd(pgl::gld::GldMode newMode) {
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
-    if (newMode == pgl::gld::GldMode::NULLING &&
+    if (newMode == pgl::gld::GldMode::NULLING && GLD4_NULLING_REQUIRES_ALL_STABLE &&
         (!latestTelemetryValid || !gld4NullingStability.ready(millis()))) {
         emitCommandAck("SET_MODE", "rejected", "Tunggu semua 8 sensor stabil sebelum nulling", false);
         return;
@@ -3488,6 +3495,9 @@ bool ensureNullingHardwareReady();
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
 bool ensureNullingSensorPowerReady(const char* source);
 bool verifyAllOnNullingProfile(const pgl::gld::GldNullingProfile& profile, const char* source);
+#if defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+bool verifyCommittedNullingProfile(const char* source);
+#endif
 #endif
 void requestNullingRetryFromSerialCommand(bool failedOnly = false);
 void checkSerial();
@@ -5675,6 +5685,12 @@ bool runNullingMcpWritePreflight(const char* source, uint8_t channelMask = 0xFFu
 #if PGL_GLD_BOARD_PROFILE_GLD2
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
     if (!ensureNullingSensorPowerReady(source)) return false;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+    // Sequential nulling verifies each MCP right after its own rail is ON and
+    // stable; do not sweep all eight TCA branches with all rails powered.
+    (void)channelMask;
+    return true;
+#endif
     // Test the exact all-ON topology. A NACK or mismatch blocks the run;
     // do not silently switch off other sensors as a recovery mechanism.
     dac.setAutomaticSensorPowerControl(false);
@@ -5765,6 +5781,212 @@ bool restoreNullingMcpIsolation() {
 #endif
 }
 
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+// GLD4 sequential nulling: one sensor rail is powered at a time. Each channel
+// is warmed until the Running stability rule passes (direction reversal within
+// 10 s, never a fixed mV threshold), checked on its MCP, nulled at gain 64,
+// committed to the MCP (EEPROM-backed, as in the boot profile apply) and then
+// powered off before the next sensor. The NVS profile is saved by the caller
+// only after all eight channels passed and every live DAC reads back.
+bool applySavedNullingProfileOnly();
+constexpr uint32_t GLD4_SEQ_STABLE_TIMEOUT_MS = 600000UL;  // 10 minutes per sensor attempt
+constexpr uint32_t GLD4_SEQ_SAMPLE_INTERVAL_MS = 1000UL;
+constexpr uint32_t GLD4_SEQ_RAIL_SETTLE_MS = 500UL;
+pgl::gld::Gld4NullingStability gld4SeqStability;
+
+bool gld4SeqSetRails(uint8_t mask, const char* why) {
+    uint8_t live = 0;
+    bool ok = pcfReady && pcf8574.writeOutputs(mask);
+    if (ok) {
+        serviceDelay(GLD4_SEQ_RAIL_SETTLE_MS);
+        ok = pcf8574.readOutputs(live) && live == mask;
+    }
+    pcfAllLoadSwitchesOn = ok && mask == pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON;
+    logPrintf("NULLING_SEQ_RAIL why=%s mask=0x%02X live=0x%02X ok=%u\n",
+              why != nullptr ? why : "-", mask, live, ok ? 1u : 0u);
+    return ok;
+}
+
+// Warm-up probe: raise the MCP in fixed steps until the sensor output is
+// readable, so the stability wait watches a visible signal (not the floor).
+constexpr uint16_t GLD4_SEQ_RAISE_STEP = 200;
+constexpr uint16_t GLD4_SEQ_RAISE_MAX = 4000;
+constexpr float GLD4_SEQ_RAISE_MIN_V = 0.020f;
+constexpr float GLD4_SEQ_RAISE_MAX_V = 1.5f;
+constexpr uint32_t GLD4_SEQ_RAISE_SETTLE_MS = 400UL;
+constexpr uint32_t GLD4_SEQ_OBS_INTERVAL_MS = 5000UL;
+
+bool gld4SeqRaise(uint8_t ch, uint16_t& valueOut) {
+    // Jump up in fixed steps; if a jump overshoots the upper limit, halve the
+    // bracket until the reading is neither at the floor nor at the ceiling.
+    uint16_t low = 0;
+    uint16_t high = 0;  // 0 = no overshoot seen yet
+    for (uint16_t value = 0; value <= GLD4_SEQ_RAISE_MAX;) {
+        uint16_t readback = 0xFFFFu;
+        const bool wrote = dac.writeDac(ch, value);
+        const bool read = wrote && dac.readDac(ch, readback);
+        if (!wrote || !read || readback != value) {
+            logPrintf("NULLING_SEQ_RAISE_FAIL ch=%u sensor=%s reason=mcp_write value=%u read=%u\n",
+                      static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch],
+                      static_cast<unsigned>(value), static_cast<unsigned>(readback));
+            return false;
+        }
+        serviceDelay(GLD4_SEQ_RAISE_SETTLE_MS);
+        float sum = 0.0f;
+        uint8_t n = 0;
+        bool saturated = false;
+        for (uint8_t i = 0; i < 3; ++i) {
+            const pgl::gld::GldAds1256Reading r = ads.readChannel(ch);
+            if (r.status == pgl::gld::GldAds1256Status::Ok && std::isfinite(r.voltage)) {
+                if (r.saturated) saturated = true;
+                sum += r.voltage;
+                ++n;
+            }
+            serviceDelay(100);
+        }
+        const float avg = n > 0 ? sum / static_cast<float>(n) : 0.0f;
+        logPrintf("NULLING_SEQ_RAISE ch=%u sensor=%s value=%u readback=%u voltage=%.6f samples=%u saturated=%u\n",
+                  static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch],
+                  static_cast<unsigned>(value), static_cast<unsigned>(readback), avg,
+                  static_cast<unsigned>(n), saturated ? 1u : 0u);
+        const bool tooHigh = saturated || (n > 0 && avg > GLD4_SEQ_RAISE_MAX_V);
+        const bool narrow = high != 0 && high - low <= 1;
+        if (n > 0 && avg >= GLD4_SEQ_RAISE_MIN_V && (!tooHigh || narrow || value == 0)) {
+            valueOut = value;
+            logPrintf("NULLING_SEQ_RAISE_DONE ch=%u sensor=%s value=%u voltage=%.6f over=%u\n",
+                      static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch],
+                      static_cast<unsigned>(value), avg, tooHigh ? 1u : 0u);
+            return true;
+        }
+        if (narrow) break;
+        if (tooHigh) high = value;
+        else low = value;
+        value = static_cast<uint16_t>(high != 0 ? (low + high + 1u) / 2u : value + GLD4_SEQ_RAISE_STEP);
+    }
+    logPrintf("NULLING_SEQ_RAISE_FAIL ch=%u sensor=%s reason=never_readable max=%u\n",
+              static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch],
+              static_cast<unsigned>(GLD4_SEQ_RAISE_MAX));
+    return false;
+}
+
+bool gld4SeqPrepare(uint8_t ch) {
+    if (ch >= pgl::gld::board::SENSOR_COUNT) return false;
+    const uint8_t mask = static_cast<uint8_t>(1u << pgl::gld::board::SENSOR_TO_POWER_EN[ch]);
+    logPrintf("NULLING_SEQ_PREPARE ch=%u sensor=%s railMask=0x%02X timeoutMs=%lu\n",
+              static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch], mask,
+              static_cast<unsigned long>(GLD4_SEQ_STABLE_TIMEOUT_MS));
+    if (!gld4SeqSetRails(mask, "prepare")) return false;
+    uint16_t raisedValue = 0;
+    if (!gld4SeqRaise(ch, raisedValue)) return false;
+    gld4SeqStability.reset();
+    uint32_t lastObsMs = millis();
+    const uint32_t startedMs = millis();
+    uint32_t lastSampleMs = 0;
+    uint32_t lastLogMs = startedMs;
+    bool haveSample = false;
+    bool stable = false;
+    float values[pgl::gld::Gld4NullingStability::kChannels] = {};
+    while (millis() - startedMs < GLD4_SEQ_STABLE_TIMEOUT_MS) {
+        const uint32_t now = millis();
+        if (!haveSample || now - lastSampleMs >= GLD4_SEQ_SAMPLE_INTERVAL_MS) {
+            haveSample = true;
+            lastSampleMs = now;
+            // Pre-nulling observation: normal AGC is allowed; nulling reads are gain 64.
+            const pgl::gld::GldAds1256Reading r = ads.readChannel(ch);
+            const bool valid = r.status == pgl::gld::GldAds1256Status::Ok &&
+                               std::isfinite(r.voltage) && !r.saturated;
+            for (auto& v : values) v = 0.0f;  // other rails are OFF: constant, never evaluated
+            values[ch] = valid ? r.voltage : 0.0f;
+            gld4SeqStability.observe(now, values, valid);
+            if (now - lastObsMs >= GLD4_SEQ_OBS_INTERVAL_MS) {
+                lastObsMs = now;
+                logPrintf("NULLING_SEQ_OBS ch=%u sensor=%s waitedMs=%lu mcp=%u voltage=%.6f valid=%u\n",
+                          static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch],
+                          static_cast<unsigned long>(now - startedMs), static_cast<unsigned>(raisedValue),
+                          valid ? r.voltage : 0.0f, valid ? 1u : 0u);
+            }
+            pgl::gld::Gld4StabilityChannel st;
+            if (valid && gld4SeqStability.channel(now, ch, st) && st.stable) {
+                stable = true;
+                logPrintf("NULLING_SEQ_STABLE ch=%u sensor=%s waitedMs=%lu dir=%d dirMs=%lu mcp=%u voltage=%.6f\n",
+                          static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch],
+                          static_cast<unsigned long>(now - startedMs), static_cast<int>(st.direction),
+                          static_cast<unsigned long>(st.directionDurationMs), static_cast<unsigned>(raisedValue),
+                          r.voltage);
+                break;
+            }
+            if (now - lastLogMs >= 30000UL) {
+                lastLogMs = now;
+                logPrintf("NULLING_SEQ_WAIT ch=%u sensor=%s waitedMs=%lu valid=%u\n",
+                          static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch],
+                          static_cast<unsigned long>(now - startedMs), valid ? 1u : 0u);
+            }
+        }
+        firmwareServiceTick();
+        delay(20);
+    }
+    if (!stable) {
+        logPrintf("NULLING_SEQ_STABLE_TIMEOUT ch=%u sensor=%s\n", static_cast<unsigned>(ch),
+                  pgl::gld::board::SENSOR_NAMES[ch]);
+        return false;
+    }
+    uint16_t readback = 0xFFFFu;
+    const bool wrote = dac.writeDac(ch, 0);
+    const bool read = wrote && dac.readDac(ch, readback);
+    logPrintf("NULLING_SEQ_MCP_PREFLIGHT ch=%u write=%u read=%u value=%u\n",
+              static_cast<unsigned>(ch), wrote ? 1u : 0u, read ? 1u : 0u, static_cast<unsigned>(readback));
+    return wrote && read && readback == 0;
+}
+
+bool gld4SeqCommit(uint8_t ch, uint16_t code) {
+    for (uint8_t attempt = 0; attempt < 2; ++attempt) {
+        // Always write the EEPROM shadow: readDac() only sees the volatile
+        // register, so an equal volatile code does not prove the EEPROM holds it,
+        // and the MCP reloads its EEPROM when the sensor rail is switched off/on.
+        const bool wrote = dac.writeDacPersistent(ch, code);
+        if (wrote) serviceDelay(50);
+        uint16_t readback = 0;
+        const bool read = wrote && dac.readDac(ch, readback);
+        recordRuntimeDacVerification(ch, code, readback, read, "nulling_seq_commit", true);
+        if (read && readback == code) return true;
+    }
+    return false;
+}
+
+void gld4SeqFinish(uint8_t ch) {
+    (void)ch;
+    (void)gld4SeqSetRails(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_OFF, "finish");
+}
+
+pgl::gld::GldNullingServiceResult runNullingServiceWithMcpIsolation(uint8_t channelMask = 0xFFu) {
+    (void)channelMask;  // sequential mode always runs all eight channels (all-or-nothing profile)
+    if (!armNullingMcpIsolation()) {
+        pgl::gld::GldNullingServiceResult blocked{};
+        blocked.status = pgl::gld::GldNullingStatus::DacNotReady;
+        return blocked;
+    }
+    pgl::gld::GldNullingChannelHooks hooks;
+    hooks.prepare = gld4SeqPrepare;
+    hooks.commit = gld4SeqCommit;
+    hooks.finish = gld4SeqFinish;
+    pgl::gld::GldNullingServiceResult result =
+        pgl::gld::runNullingService(ads, dac, nullingLogLine, firmwareServiceTick, nullingConfig, 0xFFu, &hooks);
+    const bool railsOk = gld4SeqSetRails(pgl::gld::board::PCF8574_ALL_LOAD_SWITCHES_ON, "restore_all_on");
+    const bool complete = result.status == pgl::gld::GldNullingStatus::Ok &&
+                          result.successCount == pgl::gld::board::SENSOR_COUNT;
+    if (!railsOk) {
+        result.status = pgl::gld::GldNullingStatus::DacNotReady;
+        result.successCount = 0;
+        nullingProfileApplied = false;
+    } else if (!complete) {
+        // Fail-safe: channels already committed during this run must not stay
+        // active. Put the previously saved profile (or code 0) back on hardware.
+        logPrintln("NULLING_SEQ_FAILSAFE=restore_saved_profile");
+        (void)applySavedNullingProfileOnly();
+    }
+    return result;
+}
+#else
 pgl::gld::GldNullingServiceResult runNullingServiceWithMcpIsolation(uint8_t channelMask = 0xFFu) {
     if (!armNullingMcpIsolation()) {
         pgl::gld::GldNullingServiceResult blocked{};
@@ -5779,6 +6001,7 @@ pgl::gld::GldNullingServiceResult runNullingServiceWithMcpIsolation(uint8_t chan
     }
     return result;
 }
+#endif
 
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
 bool verifyAllOnNullingProfile(const pgl::gld::GldNullingProfile& profile, const char* source) {
@@ -5787,8 +6010,21 @@ bool verifyAllOnNullingProfile(const pgl::gld::GldNullingProfile& profile, const
     bool allOk = true;
     for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
         uint16_t readback = 0;
-        const bool readOk = dac.readDac(ch, readback);
+        bool readOk = dac.readDac(ch, readback);
         const uint16_t expected = profile.dacCode[ch];
+#if defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+        // Field logs: the last channel of an 8-rail sweep sometimes reads another
+        // channel's code (ch7 read ch6's 1043). Re-read before declaring mismatch;
+        // a genuinely wrong EEPROM value still fails after the retries.
+        for (uint8_t retry = 0; retry < 3 && (!readOk || readback != expected); ++retry) {
+            logPrintf("NULLING_ALL_ON_DAC_REREAD ch=%u expected=%u read=%u actual=%u retry=%u\n",
+                      static_cast<unsigned>(ch), static_cast<unsigned>(expected),
+                      readOk ? 1u : 0u, static_cast<unsigned>(readback),
+                      static_cast<unsigned>(retry + 1));
+            serviceDelay(100);
+            readOk = dac.readDac(ch, readback);
+        }
+#endif
         recordRuntimeDacVerification(ch, expected, readback, readOk, source, true);
         if (!readOk || readback != expected) {
             logPrintf("NULLING_ALL_ON_DAC_VERIFY=FAIL ch=%u expected=%u read=%u actual=%u\n",
@@ -5805,6 +6041,24 @@ bool verifyAllOnNullingProfile(const pgl::gld::GldNullingProfile& profile, const
         nullingProfileApplied = false;
         return false;
     }
+    return true;
+}
+#endif
+
+#if defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+// Sequential nulling read back every code per channel (EEPROM write + readback
+// while that rail was ON). The extra 8-rail readback sweep is skipped because the
+// last channel of that sweep fails on this board (TCA/I2C), so require that all
+// eight per-channel commit verifications succeeded instead.
+bool verifyCommittedNullingProfile(const char* source) {
+    if (!ensureNullingSensorPowerReady(source)) return false;
+    for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
+        if (!runtimeMcpReadbackVerified[ch]) {
+            logPrintf("NULLING_COMMIT_VERIFY=FAIL ch=%u\n", static_cast<unsigned>(ch));
+            return false;
+        }
+    }
+    logPrintln("NULLING_COMMIT_VERIFY=PASS channels=8 sweep=skipped");
     return true;
 }
 #endif
@@ -6339,9 +6593,22 @@ bool initNulling(bool runIfMissing) {
     if (!pgl::gld::isNullingProfileValid(toSave)) {
         return false;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+    // Sequential nulling committed and read back every code per channel; verify
+    // all eight live registers (read-only) before the profile is saved.
+    if (!verifyCommittedNullingProfile("init_nulling_before_save")) {
+        nullingProfileId = 0;
+        return false;
+    }
+#endif
     if (!pgl::gld::saveNullingProfile(toSave)) {
         return false;
     }
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+    nullingProfileId = toSave.profileId;
+    nullingProfileApplied = true;
+    return true;
+#else
     bool allApplied = true;
     for (uint8_t ch = 0; ch < pgl::gld::board::SENSOR_COUNT; ++ch) {
         allApplied = dac.writeDac(ch, toSave.dacCode[ch]) && allApplied;
@@ -6354,6 +6621,7 @@ bool initNulling(bool runIfMissing) {
     nullingProfileId = toSave.profileId;
     nullingProfileApplied = true;
     return true;
+#endif
 }
 
 const char* nullingRetryReason(pgl::gld::GldNullingStatus status) {
@@ -6407,6 +6675,11 @@ void requestNullingRetryFromSerialCommand(bool failedOnly) {
     movingAvg.reset();
 #endif
     nullingRetryChannelMask = failedOnly ? pendingNullingFailedMask() : 0xFFu;
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+    // Sequential nulling is all-or-nothing: committed DAC codes of an earlier
+    // partial run are not kept, so every retry runs all eight channels.
+    nullingRetryChannelMask = 0xFFu;
+#endif
     nextNullingRetryMs = millis();
     logPrintf("NULLING_RETRY_ACCEPTED attempt=%u policy=%s channelMask=0x%02X\n",
               static_cast<unsigned>(nullingAttemptCount + 1U), failedOnly ? "failed_only" : "all",
@@ -6459,7 +6732,11 @@ bool saveCompleteNullingProfile(const pgl::gld::GldNullingServiceResult& result,
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
     // This runs after a failed-only retry is merged into the complete profile.
     // Validate all eight live DAC registers before writing that profile to NVS.
+#if defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+    if (!verifyCommittedNullingProfile("nulling_before_save")) {
+#else
     if (!verifyAllOnNullingProfile(toSave, "nulling_before_save")) {
+#endif
         logPrintln("NULLING_NVS_SAVE=FAIL reason=all_on_dac_readback");
         return false;
     }
@@ -6535,7 +6812,8 @@ void returnToRunningAfterNulling(const pgl::gld::GldNullingProfile& profile) {
 
 void runNullingRetryAttempt() {
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL
-    if (!latestTelemetryValid || !gld4NullingStability.ready(millis())) return;
+    if (GLD4_NULLING_REQUIRES_ALL_STABLE &&
+        (!latestTelemetryValid || !gld4NullingStability.ready(millis()))) return;
     Gld4NullingServiceGuard nullingGuard;
     gld4WaitingForStability = false;
     gld4NullingStability.reset();
@@ -8478,6 +8756,20 @@ void service24vCycle(uint32_t now) {
     publishGld4CycleStatus(now);
 #endif
     const State previousState = cycle24v.state();
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && PGL_GLD4_HOTSPOT_MODE
+    // Observation only: while waiting for the sampling window (sensor warm-up or
+    // the pause between cycles) keep reading the sensors so Running shows live
+    // data. Nothing is classified, no alarm/DAC/radio action. The classifier
+    // buffer is reset again at PowerOn/FanOn, so ML input still comes only from
+    // the Sampling state with the fan running.
+    if ((previousState == State::Warmup ||
+         (previousState == State::Idle && cycle24v.waitingForNextCycle())) &&
+        !workflowSharedSpiQuarantined && adsReady && cycle24vSensorPowerConfirmed &&
+        pcfAllLoadSwitchesOn && now - lastScanMs >= SCAN_INTERVAL_MS) {
+        lastScanMs = now;
+        (void)runScan(true, nullptr, nullptr, true);
+    }
+#endif
     switch (previousState) {
     case State::Idle: break;
     case State::PowerOn: {

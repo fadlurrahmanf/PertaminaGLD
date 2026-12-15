@@ -12,6 +12,19 @@
 #include "BoardPins.h"
 #include "Gld4AdaptiveNullingExperiment.h"
 
+// Test build: after a large MCP jump the sensor output shows a transient that
+// has not decayed after the normal 10 ms settle. Wait longer before reading.
+#if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+#define GLD4_JUMP_SETTLE 1
+#else
+#define GLD4_JUMP_SETTLE 0
+#endif
+#if GLD4_JUMP_SETTLE
+constexpr uint16_t GLD4_JUMP_CODES = 8;
+constexpr uint32_t GLD4_JUMP_SETTLE_MS = 1000;
+static bool g_jumpSettlePending = false;
+#endif
+
 #ifndef PGL_GLD4_GLD1_NULLING_TRIAL
 #define PGL_GLD4_GLD1_NULLING_TRIAL 0
 #endif
@@ -213,6 +226,17 @@ void serviceTick(GldNullingTickFn tickFn) {
 
 void settle(GldNullingTickFn tickFn) {
     serviceTick(tickFn);
+#if GLD4_JUMP_SETTLE
+    if (g_jumpSettlePending) {
+        g_jumpSettlePending = false;
+        uint32_t waited = 0;
+        while (waited < GLD4_JUMP_SETTLE_MS) {
+            delay(50);
+            waited += 50;
+            serviceTick(tickFn);
+        }
+    }
+#endif
 #if PGL_GLD4_ADAPTIVE_NULLING_EXPERIMENT
     delay(trialSettleMs);
 #else
@@ -236,6 +260,13 @@ void pauseForMonitor(GldNullingTickFn tickFn, uint32_t durationMs = STAGE_TRANSI
 bool writeDacRamped(GldDacMux& dac, uint8_t ch, uint16_t target,
                     GldNullingTickFn tickFn) {
     uint16_t current = dac.lastValue(ch);
+#if GLD4_JUMP_SETTLE
+    {
+        const uint16_t from = current;
+        const uint16_t diff = from > target ? static_cast<uint16_t>(from - target) : static_cast<uint16_t>(target - from);
+        if (diff > GLD4_JUMP_CODES) g_jumpSettlePending = true;
+    }
+#endif
     if (current < target) {
         while (static_cast<uint32_t>(target) - current > DAC_RAMP_STEP) {
             current = static_cast<uint16_t>(current + DAC_RAMP_STEP);
@@ -745,7 +776,11 @@ constexpr uint8_t  GLD1_LEGACY_AVG_COUNT = 8;
 constexpr uint8_t  GLD1_LEGACY_CONFIRM_COUNT = 10;
 constexpr uint16_t GLD1_LEGACY_BASELINE_MAX = 10;
 constexpr uint16_t GLD1_LEGACY_EXP_MAX_STEP = 2048;
+#if defined(PGL_GLD4_SEQUENTIAL_NULLING) && PGL_GLD4_SEQUENTIAL_NULLING
+constexpr uint8_t  GLD1_LEGACY_CONFIRM_POSITIVE_SIDE = 10;  // confirm 10 codes each side
+#else
 constexpr uint8_t  GLD1_LEGACY_CONFIRM_POSITIVE_SIDE = 5;
+#endif
 constexpr uint8_t  GLD1_LEGACY_CONFIRM_NEGATIVE_SIDE = 10;
 
 Snapshot readGld1LegacyExactAverage(GldAds1256Reader& ads, uint8_t ch,
@@ -889,9 +924,12 @@ bool gld4ConfirmCrossing(GldAds1256Reader& ads, uint8_t ch, uint16_t code,
 bool gld1LegacyFindRange(GldAds1256Reader& ads, GldDacMux& dac,
                          uint8_t ch, float target,
                          uint16_t& outLow, uint16_t& outHigh,
-                         GldNullingLogFn logFn, GldNullingTickFn tickFn) {
-    uint16_t previous = 0;
-    uint16_t current = 1;
+                         GldNullingLogFn logFn, GldNullingTickFn tickFn,
+                         uint16_t startCode = 0) {
+    uint16_t previous = startCode;
+    uint32_t offset = 1;
+    uint16_t current = static_cast<uint16_t>(
+        startCode < board::GLD_DAC_CODE_MAX ? startCode + 1u : board::GLD_DAC_CODE_MAX);
     emitLog(logFn, "NULLING_EXP_START ch=%u sensor=%s target=%.6f maxStep=%u",
             static_cast<unsigned>(ch), sensorName(ch), target,
             static_cast<unsigned>(GLD1_LEGACY_EXP_MAX_STEP));
@@ -916,13 +954,23 @@ bool gld1LegacyFindRange(GldAds1256Reader& ads, GldDacMux& dac,
         bool crossed = sample.voltage >= target || saturatedUpperBound;
 #if PGL_GLD4_GLD1_NULLING_TRIAL
         bool mixedRecheck = false;
+#if PGL_GLD4_SEQUENTIAL_NULLING
+        // Readings that straddle the target mean this code is at the crossing:
+        // hand it to binary search. Two low rechecks only mean "keep going".
+        if (crossed && !gld4ConfirmCrossing(ads, ch, current, target, true,
+                                            crossed, logFn, tickFn, nullptr, nullptr, &mixedRecheck)) {
+#else
         if (crossed && (!gld4ConfirmCrossing(ads, ch, current, target, true,
                                              crossed, logFn, tickFn, nullptr, nullptr, &mixedRecheck) ||
                         mixedRecheck || !crossed)) {
+#endif
             emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=exponential reason=adc_invalid_recheck code=%u",
                     static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(current));
             return false;
         }
+#if PGL_GLD4_SEQUENTIAL_NULLING
+        if (mixedRecheck) crossed = true;
+#endif
         if (!crossed && sample.voltage < target && !saturatedUpperBound) {
             // A false-low exponential sample would move the lower bound past
             // the true crossing; refuse to advance on inconsistent evidence.
@@ -935,6 +983,12 @@ bool gld1LegacyFindRange(GldAds1256Reader& ads, GldDacMux& dac,
                         static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(current),
                         static_cast<unsigned>(attempt), check.voltage, target,
                         check.valid ? 1u : 0u, saturated ? 1u : 0u);
+#if PGL_GLD4_SEQUENTIAL_NULLING
+                if (saturated || (check.valid && check.voltage >= target)) {
+                    crossed = true;  // at the crossing, not an error
+                    break;
+                }
+#endif
                 if (!check.valid || saturated || check.voltage >= target) {
                     emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=exponential reason=inconsistent_or_invalid_recheck code=%u",
                             static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(current));
@@ -957,8 +1011,9 @@ bool gld1LegacyFindRange(GldAds1256Reader& ads, GldDacMux& dac,
         // Probe the DAC at powers of two: 1, 2, 4, ..., 2048.  One final
         // 4095 probe preserves full DAC coverage without exceeding the
         // specified 2048 exponential step.
-        if (current < GLD1_LEGACY_EXP_MAX_STEP) {
-            current = static_cast<uint16_t>(current * 2u);
+        offset *= 2u;
+        if (offset <= GLD1_LEGACY_EXP_MAX_STEP && startCode + offset < board::GLD_DAC_CODE_MAX) {
+            current = static_cast<uint16_t>(startCode + offset);
         } else {
             current = board::GLD_DAC_CODE_MAX;
         }
@@ -1031,6 +1086,17 @@ bool gld1LegacyBinarySearch(GldAds1256Reader& ads, GldDacMux& dac,
                             static_cast<unsigned>(retry), resample.voltage, target, resample.valid ? 1u : 0u);
                     const bool side = retryUpper || resample.voltage >= target;
                     if ((!resample.valid && !retryUpper) || (retry > 1 && side != retrySide)) {
+#if PGL_GLD4_SEQUENTIAL_NULLING
+                        // Noise around the target: let confirm look at the window;
+                        // without a crossing there the whole search repeats.
+                        if (resample.valid) {
+                            outCode = mid;
+                            emitLog(logFn, "NULLING_BIN_AMBIGUOUS_TO_CONFIRM ch=%u sensor=%s low=%u high=%u code=%u target=%.9f",
+                                    static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(low),
+                                    static_cast<unsigned>(high), static_cast<unsigned>(mid), target);
+                            return true;
+                        }
+#endif
                         emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=binary reason=ambiguous_crossing code=%u",
                                 static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(mid));
                         return false;
@@ -1055,7 +1121,8 @@ bool gld1LegacyConfirm(GldAds1256Reader& ads, GldDacMux& dac,
                        uint8_t ch, float baselineV, float target,
                        uint16_t binaryCode, uint16_t& outCode, float& outVoltage,
                        GldNullingLogFn logFn, GldNullingTickFn tickFn,
-                       const GldNullingConfig& config) {
+                       const GldNullingConfig& config,
+                       int* retryFrom = nullptr) {
     const uint8_t side = baselineV >= 0.0f
         ? GLD1_LEGACY_CONFIRM_POSITIVE_SIDE
         : GLD1_LEGACY_CONFIRM_NEGATIVE_SIDE;
@@ -1068,6 +1135,7 @@ bool gld1LegacyConfirm(GldAds1256Reader& ads, GldDacMux& dac,
     uint16_t bestCode = 0;
     float bestVoltage = 0.0f;
     uint8_t candidateCount = 0;
+    uint8_t belowTarget = 0;
     emitLog(logFn, "NULLING_CONFIRM_START ch=%u sensor=%s binary=%u candidates=%u target=%.9f minFinalV=%.9f",
             static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(binaryCode),
 #if PGL_GLD4_GLD1_NULLING_TRIAL
@@ -1116,6 +1184,7 @@ bool gld1LegacyConfirm(GldAds1256Reader& ads, GldDacMux& dac,
                     static_cast<unsigned>(ch), sensorName(ch), code);
             return false;
         }
+        if (sample.voltage < target) ++belowTarget;
         if (sample.voltage < target || sample.voltage < config.minFinalV) continue;
         const float overshoot = sample.voltage - target;
         if (!found || overshoot < bestOvershoot) {
@@ -1129,7 +1198,7 @@ bool gld1LegacyConfirm(GldAds1256Reader& ads, GldDacMux& dac,
     // MQ5 and MQ2 can move their crossing beyond the initial confirm window.
     // Track the measured crossing instead of hard-coding a sweep DAC value.
     // Stop on any invalid measurement or I2C failure; never accept saturation.
-    if (!found && (ch == 3u || ch == 7u)) {
+    if (retryFrom == nullptr && !found && (ch == 3u || ch == 7u)) {
         constexpr int kMaxExtraCodes = 60;
         emitLog(logFn, "NULLING_KNEE_TRACK ch=%u sensor=%s dir=up from=%d limit=%d target=%.9f",
                 static_cast<unsigned>(ch), sensorName(ch), end + 1, kMaxExtraCodes, target);
@@ -1165,6 +1234,15 @@ bool gld1LegacyConfirm(GldAds1256Reader& ads, GldDacMux& dac,
         }
     }
 #endif
+    if (retryFrom != nullptr && (!found || belowTarget == 0)) {
+        // No crossing inside the window: the caller repeats exponential and
+        // binary search. Upward from the window when everything stayed below.
+        *retryFrom = (!found && belowTarget == candidateCount) ? end : 0;
+        emitLog(logFn, "NULLING_CONFIRM_NO_CROSS ch=%u sensor=%s from=%d to=%d below=%u retryFrom=%d",
+                static_cast<unsigned>(ch), sensorName(ch), start, end,
+                static_cast<unsigned>(belowTarget), *retryFrom);
+        return false;
+    }
     if (!found) {
         emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=confirm reason=no_valid_candidate count=%u",
                 static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(candidateCount));
@@ -1217,6 +1295,28 @@ ChannelResult nullOneChannelGld1Legacy(GldAds1256Reader& ads, GldDacMux& dac,
     float baselineMin = INFINITY;
     float baselineMax = -INFINITY;
 #endif
+#if PGL_GLD4_SEQUENTIAL_NULLING
+    constexpr uint8_t kBaselineReads = 10;
+    for (uint8_t index = 0; index < kBaselineReads; ++index) {
+        const Snapshot sample = readGld1LegacyExactAverage(
+            ads, ch, 1, "baseline", 0, logFn, tickFn);
+        emitLog(logFn, "NULLING_BASELINE_STEP ch=%u sensor=%s code=0 sample=%u voltage=%.9f valid=%u samples=1",
+                static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(index + 1u),
+                sample.voltage, sample.valid ? 1u : 0u);
+        if (!sample.valid) {
+            result.errorCode = 2;
+            emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=baseline reason=adc_invalid code=0",
+                    static_cast<unsigned>(ch), sensorName(ch));
+            return result;
+        }
+        baselineSum += sample.voltage;
+        baselineMin = fminf(baselineMin, sample.voltage);
+        baselineMax = fmaxf(baselineMax, sample.voltage);
+    }
+    result.baselineV = baselineSum / static_cast<float>(kBaselineReads);
+    constexpr unsigned baselinePoints = 1u;
+    constexpr unsigned baselineSamples = kBaselineReads;
+#else
     for (uint16_t code = 0; code <= GLD1_LEGACY_BASELINE_MAX; ++code) {
         if (!writeGld1LegacyCode(dac, ch, code, tickFn)) {
             result.errorCode = 1;
@@ -1243,6 +1343,9 @@ ChannelResult nullOneChannelGld1Legacy(GldAds1256Reader& ads, GldDacMux& dac,
 #endif
     }
     result.baselineV = baselineSum / static_cast<float>(GLD1_LEGACY_BASELINE_MAX + 1u);
+    constexpr unsigned baselinePoints = GLD1_LEGACY_BASELINE_MAX + 1u;
+    constexpr unsigned baselineSamples = GLD1_LEGACY_AVG_COUNT;
+#endif
     float threshold = gld1LegacyThreshold(result.baselineV, config);
     float target = gld1LegacyTarget(result.baselineV, config);
 #if PGL_GLD4_GLD1_NULLING_TRIAL
@@ -1263,16 +1366,44 @@ ChannelResult nullOneChannelGld1Legacy(GldAds1256Reader& ads, GldDacMux& dac,
 #endif
     emitLog(logFn, "NULLING_BASELINE_DONE ch=%u sensor=%s baseline=%.9f target=%.9f threshold=%.9f points=%u samples=%u",
             static_cast<unsigned>(ch), sensorName(ch), result.baselineV, target, threshold,
-            static_cast<unsigned>(GLD1_LEGACY_BASELINE_MAX + 1u),
-            static_cast<unsigned>(GLD1_LEGACY_AVG_COUNT));
+            baselinePoints, baselineSamples);
 
     uint16_t low = 0;
     uint16_t high = 0;
+    uint16_t selected = 0;
+#if PGL_GLD4_SEQUENTIAL_NULLING
+    constexpr uint8_t kMaxSearchRounds = 8;
+    int searchFrom = 0;
+    bool confirmed = false;
+    for (uint8_t round = 1; round <= kMaxSearchRounds && !confirmed; ++round) {
+        if (!gld1LegacyFindRange(ads, dac, ch, target, low, high, logFn, tickFn,
+                                 static_cast<uint16_t>(searchFrom)) ||
+            !gld1LegacyBinarySearch(ads, dac, ch, target, low, high, selected, logFn, tickFn)) {
+            result.errorCode = 3;
+            return result;
+        }
+        int retryFrom = -1;
+        confirmed = gld1LegacyConfirm(ads, dac, ch, result.baselineV, target, selected,
+                                      selected, result.afterV, logFn, tickFn, config, &retryFrom);
+        if (!confirmed) {
+            if (retryFrom < 0) {  // hard failure, already logged
+                result.errorCode = 4;
+                return result;
+            }
+            searchFrom = retryFrom;
+        }
+    }
+    if (!confirmed) {
+        result.errorCode = 4;
+        emitLog(logFn, "NULLING_CH_FAIL ch=%u sensor=%s stage=confirm reason=no_cross_after_repeat rounds=%u",
+                static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(kMaxSearchRounds));
+        return result;
+    }
+#else
     if (!gld1LegacyFindRange(ads, dac, ch, target, low, high, logFn, tickFn)) {
         result.errorCode = 3;
         return result;
     }
-    uint16_t selected = 0;
     if (!gld1LegacyBinarySearch(ads, dac, ch, target, low, high, selected, logFn, tickFn)) {
         result.errorCode = 3;
         return result;
@@ -1282,6 +1413,7 @@ ChannelResult nullOneChannelGld1Legacy(GldAds1256Reader& ads, GldDacMux& dac,
         result.errorCode = 4;
         return result;
     }
+#endif
     result.dacCode = selected;
     result.success = true;
     emitLog(logFn, "NULLING_CH_OK ch=%u sensor=%s dac=%u baseline=%.9f after=%.9f target=%.9f",
@@ -1563,7 +1695,8 @@ GldNullingServiceResult runNullingService(GldAds1256Reader& ads,
                                           GldNullingLogFn logFn,
                                           GldNullingTickFn tickFn,
                                           const GldNullingConfig& config,
-                                          uint8_t channelMask) {
+                                          uint8_t channelMask,
+                                          const GldNullingChannelHooks* hooks) {
     GldNullingServiceResult out{};
     out.status = GldNullingStatus::Ok;
 
@@ -1640,7 +1773,11 @@ GldNullingServiceResult runNullingService(GldAds1256Reader& ads,
     // module if an all-rails-on I2C path is not electrically reliable.
     emitLog(logFn, "NULLING_SENSOR_POWER_MODE=all_on_warmup_dac_policy=caller_managed warmupMs=%lu",
             static_cast<unsigned long>(NULLING_ALL_SENSORS_WARMUP_MS));
-    warmupAllSensorsWithCountdown(logFn, tickFn);
+    if (hooks == nullptr || hooks->prepare == nullptr) {
+        warmupAllSensorsWithCountdown(logFn, tickFn);
+    } else {
+        emitLog(logFn, "NULLING_SEQUENTIAL mode=one_sensor_at_a_time channels=%u", static_cast<unsigned>(out.attemptedCount));
+    }
 
     uint8_t successes = 0;
 #if PGL_GLD4_ADAPTIVE_NULLING_EXPERIMENT
@@ -1660,7 +1797,25 @@ GldNullingServiceResult runNullingService(GldAds1256Reader& ads,
         emitLog(logFn, "NULLING_ATTEMPT_START ch=%u sensor=%s attempt=1 max=2",
                 static_cast<unsigned>(ch), sensorName(ch));
 #endif
-        ChannelResult cr = nullOneChannel(ads, dac, ch, logFn, tickFn, config);
+        const bool sequential = hooks != nullptr && hooks->prepare != nullptr;
+        ChannelResult cr{};
+        bool prepared = true;
+        if (sequential) {
+            // Rail ON + stable + MCP check; a failed preparation is retried once.
+            prepared = hooks->prepare(ch);
+            if (!prepared) {
+                emitLog(logFn, "NULLING_SEQ_PREPARE_RETRY ch=%u sensor=%s attempt=2 max=2",
+                        static_cast<unsigned>(ch), sensorName(ch));
+                prepared = hooks->prepare(ch);
+            }
+            if (!prepared) {
+                emitLog(logFn, "NULLING_SEQ_PREPARE_FAILED ch=%u sensor=%s", static_cast<unsigned>(ch), sensorName(ch));
+                cr.success = false;
+                cr.errorCode = 1;
+            }
+        }
+        if (prepared) {
+        cr = nullOneChannel(ads, dac, ch, logFn, tickFn, config);
 #if PGL_GLD4_GLD1_NULLING_TRIAL
         emitLog(logFn, "NULLING_ATTEMPT_DONE ch=%u sensor=%s attempt=1 max=2 success=%u error=%u code=%u",
                 static_cast<unsigned>(ch), sensorName(ch), cr.success ? 1u : 0u,
@@ -1676,6 +1831,13 @@ GldNullingServiceResult runNullingService(GldAds1256Reader& ads,
                     static_cast<unsigned>(cr.errorCode), static_cast<unsigned>(cr.dacCode));
         }
 #endif
+        if (sequential && cr.success && hooks->commit != nullptr && !hooks->commit(ch, cr.dacCode)) {
+            emitLog(logFn, "NULLING_SEQ_COMMIT_FAILED ch=%u sensor=%s code=%u",
+                    static_cast<unsigned>(ch), sensorName(ch), static_cast<unsigned>(cr.dacCode));
+            cr.success = false;
+        }
+        }
+        if (sequential && hooks->finish != nullptr) hooks->finish(ch);
         out.profile.dacCode[ch]   = cr.dacCode;
         out.profile.baselineV[ch] = cr.baselineV;
         out.profile.afterV[ch]    = cr.afterV;

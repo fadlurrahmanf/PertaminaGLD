@@ -21,7 +21,29 @@ constexpr uint8_t DAC_WRITE_ATTEMPTS = 3;
 // Bounded per boot so an unplugged or stuck bus cannot flood the serial link.
 uint8_t gld4I2cDiagLines = 0;
 int gld4LastMcpWriteError = -1;
-void logGld4I2cFailure(const char* stage, uint8_t channel, uint8_t muxChannel,
+// Address-only ACK probe plus a TCA control-register read. No register write,
+// so it cannot select/deselect a branch or change any PCF output.
+int gld4ProbeAck(TwoWire& i2c, uint8_t addr) {
+    i2c.beginTransmission(addr);
+    return i2c.endTransmission();
+}
+void logGld4RootProbe(TwoWire* i2c) {
+    if (i2c == nullptr) return;
+    const int tcaAck = gld4ProbeAck(*i2c, board::TCA9548A_ADDR);
+    const int sht = gld4ProbeAck(*i2c, 0x44);
+    const int pcf = gld4ProbeAck(*i2c, 0x20);
+    int tcaCtl = -1;
+    if (i2c->requestFrom(static_cast<uint8_t>(board::TCA9548A_ADDR), static_cast<uint8_t>(1)) == 1 && i2c->available()) {
+        tcaCtl = i2c->read();
+    }
+    char line[160];
+    snprintf(line, sizeof(line), "GLD4_DAC_I2C_PROBE ms=%lu tca71=%d sht44=%d pcf20=%d tcaCtl=%d sda=%d scl=%d\n",
+             static_cast<unsigned long>(millis()), tcaAck, sht, pcf, tcaCtl,
+             digitalRead(board::PIN_I2C_SDA), digitalRead(board::PIN_I2C_SCL));
+    Serial.print(line);
+    Serial0.print(line);
+}
+void logGld4I2cFailure(TwoWire* i2c, const char* stage, uint8_t channel, uint8_t muxChannel,
                        uint16_t code, uint8_t attempt, int wireError) {
     if (gld4I2cDiagLines >= 32) return;
     ++gld4I2cDiagLines;
@@ -32,6 +54,7 @@ void logGld4I2cFailure(const char* stage, uint8_t channel, uint8_t muxChannel,
              digitalRead(board::PIN_I2C_SDA), digitalRead(board::PIN_I2C_SCL));
     Serial.print(line);
     Serial0.print(line);
+    if (stage[0] != 'r') logGld4RootProbe(i2c);  // first failure only, not recovery_*
 }
 #endif
 
@@ -49,7 +72,7 @@ void recoverTcaRootBus(TwoWire& i2c, uint8_t channel = 255, uint8_t muxChannel =
     i2c.write(static_cast<uint8_t>(0x00));
     const int deselectError = i2c.endTransmission();
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(ARDUINO_ARCH_ESP32)
-    if (channel != 255) logGld4I2cFailure("recovery_deselect", channel, muxChannel, code, attempt, deselectError);
+    if (channel != 255) logGld4I2cFailure(&i2c, "recovery_deselect", channel, muxChannel, code, attempt, deselectError);
 #else
     (void)deselectError; (void)channel; (void)muxChannel; (void)code; (void)attempt;
 #endif
@@ -116,12 +139,12 @@ bool GldDacMux::writeDac(uint8_t sensorChannel, uint16_t value) {
         }
         const bool selected = selectMux(muxChannel);
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(ARDUINO_ARCH_ESP32)
-        if (attempt == 0 && !selected) logGld4I2cFailure("tca_select", sensorChannel, muxChannel, value,
+        if (attempt == 0 && !selected) logGld4I2cFailure(i2c_, "tca_select", sensorChannel, muxChannel, value,
                                          static_cast<uint8_t>(attempt + 1), mux ? mux->getError() : -1);
 #endif
         writeOk = selected && writeRaw(value);
 #if defined(PGL_GLD4_GLD1_NULLING_TRIAL) && PGL_GLD4_GLD1_NULLING_TRIAL && defined(ARDUINO_ARCH_ESP32)
-        if (attempt == 0 && selected && !writeOk) logGld4I2cFailure("mcp_write", sensorChannel, muxChannel, value,
+        if (attempt == 0 && selected && !writeOk) logGld4I2cFailure(i2c_, "mcp_write", sensorChannel, muxChannel, value,
                                                     static_cast<uint8_t>(attempt + 1), gld4LastMcpWriteError);
 #endif
     }

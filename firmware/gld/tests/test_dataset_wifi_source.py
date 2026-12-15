@@ -64,12 +64,13 @@ class DatasetWifiScopeTests(unittest.TestCase):
         sequential = ("-DPGL_GLD4_GLD1_NULLING_TRIAL=1", "-DPGL_GLD4_SEQUENTIAL_NULLING=1")
         for section in old.sections():
             with self.subTest(section=section):
-                now = dict(current[section])
+                now, before = dict(current[section]), dict(old[section])
                 if section.endswith("_running_dataset_candidate"):
-                    # the GLD4 sequential nulling flags are the only intended change
-                    now["build_flags"] = "\n".join(
-                        l for l in now["build_flags"].splitlines() if l.strip() not in sequential)
-                self.assertEqual(now, dict(old[section]))
+                    # ignore the GLD4 sequential nulling flags (added on purpose)
+                    for values in (now, before):
+                        values["build_flags"] = "\n".join(
+                            l for l in values["build_flags"].splitlines() if l.strip() not in sequential)
+                self.assertEqual(now, before)
 
     def test_only_three_isolated_models_enable_transport_without_packaging(self):
         config = ini((ROOT / INI).read_text(encoding="utf-8"))

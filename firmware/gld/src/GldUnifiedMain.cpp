@@ -5906,6 +5906,19 @@ bool gld4SeqPrepare(uint8_t ch) {
                           valid ? r.voltage : 0.0f, valid ? 1u : 0u);
             }
             pgl::gld::Gld4StabilityChannel st;
+            if (valid && gld4SeqStability.channel(now, ch, st) && st.stable &&
+                (r.voltage < GLD4_SEQ_RAISE_MIN_V || r.voltage > GLD4_SEQ_RAISE_MAX_V)) {
+                // Flat at the bottom (or pinned at the top) is not a usable rise:
+                // raise the MCP again and wait for a new stable reading.
+                logPrintf("NULLING_SEQ_OUT_OF_RANGE ch=%u sensor=%s waitedMs=%lu mcp=%u voltage=%.6f\n",
+                          static_cast<unsigned>(ch), pgl::gld::board::SENSOR_NAMES[ch],
+                          static_cast<unsigned long>(now - startedMs), static_cast<unsigned>(raisedValue),
+                          r.voltage);
+                if (!gld4SeqRaise(ch, raisedValue)) return false;
+                gld4SeqStability.reset();
+                lastObsMs = millis();
+                continue;
+            }
             if (valid && gld4SeqStability.channel(now, ch, st) && st.stable) {
                 stable = true;
                 logPrintf("NULLING_SEQ_STABLE ch=%u sensor=%s waitedMs=%lu dir=%d dirMs=%lu mcp=%u voltage=%.6f\n",

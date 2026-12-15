@@ -169,6 +169,14 @@ class SequentialNullingTest(unittest.TestCase):
         st = body(SVC, "void settle(GldNullingTickFn tickFn) {", "// Chunked delay")
         self.assertIn("g_jumpSettlePending", st)
 
+    def test_flat_at_floor_is_not_stable(self):
+        prep = body(MAIN, "bool gld4SeqPrepare(uint8_t ch) {", "bool gld4SeqCommit(")
+        self.assertIn("r.voltage < GLD4_SEQ_RAISE_MIN_V", prep)
+        self.assertIn("NULLING_SEQ_OUT_OF_RANGE", prep)
+        # the out-of-range check must come before a reading is accepted as stable
+        self.assertLess(prep.index("NULLING_SEQ_OUT_OF_RANGE"), prep.index("NULLING_SEQ_STABLE ch"))
+        self.assertIn("gld4SeqRaise(ch, raisedValue)", prep[prep.index("NULLING_SEQ_OUT_OF_RANGE"):])
+
 
 if __name__ == "__main__":
     unittest.main()
